@@ -1,0 +1,39 @@
+.target-cell {
+  min-width: 0;
+}
+
+// Image fills the tile edge to edge; the rounded tile clips its corners
+.target-cell .target-icon {
+  flex-shrink: 0;
+  overflow: hidden;
+
+  width: 39px;
+  height: 39px;
+  border: 1px solid
+    var(--offensive-security-attack-runs-table-target-border-color-1);
+  border-radius: var(
+    --offensive-security-attack-runs-table-target-border-radius-6
+  );
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.target-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+// Name and package share one 13px scale, name semibold, package secondary
+.target-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.target-package {
+  font-size: 13px;
+}

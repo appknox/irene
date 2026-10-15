@@ -1,0 +1,62 @@
+<AkStack
+  @direction='row'
+  @justifyContent='space-between'
+  @alignItems='center'
+  local-class='global-nav-bar'
+>
+  <AkBreadcrumbs::AutoTrail
+    aria-label={{t 'offensiveSecurity.findingDetail.breadcrumb'}}
+  />
+
+  {{#if (gt this.totalFindingsCount 0)}}
+    <div local-class='finding-nav' data-test-offensiveSecurity-findingNav>
+      <AkIconButton
+        @size='small'
+        @variant='outlined'
+        disabled={{this.isFirstFinding}}
+        aria-label={{t 'offensiveSecurity.previousFinding'}}
+        {{on 'click' this.goToPreviousFinding}}
+        data-test-offensiveSecurity-findingNav-prev
+      >
+        <AkIcon @iconName='chevron-left' @size='small' />
+      </AkIconButton>
+
+      <span
+        local-class='nav-label'
+        data-test-offensiveSecurity-findingNav-label
+      >{{t 'offensiveSecurity.finding'}}</span>
+
+      <AkSelect
+        @options={{this.findingPositionOptions}}
+        @selected={{this.selectedFindingPosition}}
+        @onChange={{this.handleFindingJump}}
+        @searchEnabled={{false}}
+        aria-label={{t 'offensiveSecurity.jumpToFinding'}}
+        data-test-offensiveSecurity-findingNav-select
+        as |position|
+      >
+        <span
+          data-test-offensiveSecurity-findingNav-option={{position.value}}
+        >{{position.label}}</span>
+      </AkSelect>
+
+      <span
+        local-class='nav-total'
+        data-test-offensiveSecurity-findingNav-counter
+      >
+        {{t 'offensiveSecurity.findingNavOf' total=this.totalFindingsLabel}}
+      </span>
+
+      <AkIconButton
+        @size='small'
+        @variant='outlined'
+        disabled={{this.isLastFinding}}
+        aria-label={{t 'offensiveSecurity.nextFinding'}}
+        {{on 'click' this.goToNextFinding}}
+        data-test-offensiveSecurity-findingNav-next
+      >
+        <AkIcon @iconName='chevron-right' @size='small' />
+      </AkIconButton>
+    </div>
+  {{/if}}
+</AkStack>

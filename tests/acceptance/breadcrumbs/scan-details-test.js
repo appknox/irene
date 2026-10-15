@@ -97,9 +97,12 @@ module('Acceptance | breadcrumbs/scan-details', function (hooks) {
       analysisStatus,
       computedRisk
     ) => {
+      // The compare page reads these from mirage, so the risk can't be left to the factory
       const analysis = this.server.create('analysis', {
         file: file.id,
         vulnerability: vulnerability?.id,
+        status: analysisStatus,
+        computed_risk: computedRisk,
       });
 
       const normalizedAnalysis = store.normalize('analysis', {

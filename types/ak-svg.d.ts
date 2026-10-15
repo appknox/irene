@@ -103,6 +103,8 @@ export enum AkSvgComponentInvocationByNames {
   TpMediumRisk,
   TpHighRisk,
   PlugConnector,
+  UploadProgressRing,
+  UploadFileArrow,
 }
 
 export enum AkSvgComponentInvocationByPaths {
@@ -152,6 +154,8 @@ export enum AkSvgComponentInvocationByPaths {
   'ai-bom-upload',
   'checklist-done',
   'plug-connector',
+  'upload-progress-ring',
+  'upload-file-arrow',
 }
 
 type AkSvgComponent = ComponentLike<{

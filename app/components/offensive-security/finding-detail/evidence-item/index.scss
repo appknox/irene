@@ -1,0 +1,104 @@
+.evi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+
+  + .evi {
+    margin-top: 1em;
+  }
+}
+
+.evi-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 13px;
+}
+
+.evi-id {
+  font-family: var(
+    --offensive-security-finding-detail-evidence-item-code-font-family
+  );
+  font-size: 13px;
+  color: var(
+    --offensive-security-finding-detail-evidence-item-text-secondary-color
+  );
+}
+
+.evi-name {
+  font-family: var(
+    --offensive-security-finding-detail-evidence-item-code-font-family
+  );
+  font-size: 13px;
+  font-weight: 600;
+  color: var(
+    --offensive-security-finding-detail-evidence-item-text-primary-color
+  );
+}
+
+.evi-surface {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--offensive-security-finding-detail-evidence-item-info-main-color);
+  background-color: var(
+    --offensive-security-finding-detail-evidence-item-info-light-bg-color
+  );
+  padding: 0.14286em 0.5em;
+  border-radius: var(
+    --offensive-security-finding-detail-evidence-item-border-radius-4
+  );
+}
+
+.evi-ok {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(
+    --offensive-security-finding-detail-evidence-item-success-main-color
+  );
+  background-color: var(
+    --offensive-security-finding-detail-evidence-item-success-light-bg-color
+  );
+  padding: 0.14286em 0.5em;
+  border-radius: var(
+    --offensive-security-finding-detail-evidence-item-border-radius-4
+  );
+}
+
+.evi-fail {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(
+    --offensive-security-finding-detail-evidence-item-error-main-color
+  );
+  background-color: var(
+    --offensive-security-finding-detail-evidence-item-error-light-bg-color
+  );
+  padding: 0.14286em 0.5em;
+  border-radius: var(
+    --offensive-security-finding-detail-evidence-item-border-radius-4
+  );
+}
+
+.evi-cap {
+  margin: 0;
+  color: var(
+    --offensive-security-finding-detail-evidence-item-text-secondary-color
+  );
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.evi-code-wrapper {
+  padding: 0;
+
+  pre {
+    min-width: 0;
+    overflow-x: auto;
+    word-break: break-all;
+    white-space: pre-wrap;
+  }
+}

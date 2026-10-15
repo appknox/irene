@@ -1,0 +1,159 @@
+.new-assessment-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.28571em 1em 2.28571em;
+}
+
+.card {
+  background-color: var(--offensive-security-new-assessment-card-bg-color);
+  border: var(--offensive-security-new-assessment-card-border);
+  border-radius: var(--offensive-security-new-assessment-card-border-radius);
+}
+
+.header-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.28571em;
+  min-height: 72px;
+  padding: 0.92857em 1.28571em;
+  margin-bottom: 1.71429em;
+}
+
+.header-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--offensive-security-new-assessment-text-primary-color);
+}
+
+.header-subtitle {
+  font-size: 14px;
+  line-height: normal;
+  color: var(--offensive-security-new-assessment-text-primary-color);
+}
+
+.step-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--offensive-security-new-assessment-text-primary-color);
+}
+
+.step-subtitle {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.build-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.build-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28571em 0.71429em;
+}
+
+.build-text {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.layout-grid {
+  display: grid;
+  align-items: start;
+  gap: 1.5em;
+  padding-bottom: 1em;
+
+  @media (min-width: 1200px) {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-column {
+  @media (min-width: 1200px) {
+    position: sticky;
+    top: 1.5em;
+  }
+}
+
+.step-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14286em;
+  margin-bottom: 0.85714em;
+  padding-top: 0.42857em;
+}
+
+.locked-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14286em;
+  padding: 1.14286em 1.71429em;
+  background-color: var(--offensive-security-new-assessment-locked-bg-color);
+}
+
+.build-card {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 1.14286em 1.42857em;
+}
+
+.platform-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--offensive-security-new-assessment-border-radius-6);
+  color: var(--offensive-security-new-assessment-platform-icon-color);
+  background-color: var(
+    --offensive-security-new-assessment-platform-icon-bg-color
+  );
+}
+
+.build-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14286em;
+  flex: 1;
+  min-width: 0;
+}
+
+.build-card-rise {
+  animation: upl-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes upl-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .build-card-rise {
+    animation: none;
+  }
+}

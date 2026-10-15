@@ -1,72 +1,124 @@
-<AkStack
-  @width='full'
-  @direction='column'
-  @spacing='2'
-  local-class='summary-card'
-  class='p-3'
-  data-test-offensiveSecurity-summaryCard
->
-  <AkStack @width='full' @justifyContent='space-between' @alignItems='center'>
-    <AkTypography @variant='body1' @fontWeight='bold'>
-      {{t 'offensiveSecurity.summary'}}
-    </AkTypography>
-
-    <AkStack @alignItems='center' @spacing='1'>
-      <AkTypography @variant='body1' @color='textSecondary'>
-        {{t 'offensiveSecurity.riskRating'}}
-      </AkTypography>
-
-      <span
-        local-class='risk-badge risk-{{@scan.riskClass}}'
-        data-test-offensiveSecurity-summaryCard-risk
+<section local-class='summary-card' data-test-offensiveSecurity-summaryCard>
+  <div local-class='summary-header'>
+    <div local-class='summary-title-group'>
+      <h3
+        local-class='summary-title'
+        data-test-offensiveSecurity-summaryCard-title
       >
-        {{t (concat 'offensiveSecurity.riskLevel.' @scan.riskClass)}}
-      </span>
-    </AkStack>
-  </AkStack>
+        {{t 'offensiveSecurity.scanSummary'}}
+      </h3>
 
-  <AkStack
-    @width='full'
-    @spacing='1.5'
-    @justifyContent='space-between'
-    @alignItems='stretch'
-    local-class='stats-row'
-  >
+      {{#if @scan.isRunning}}
+        <span
+          local-class='live-indicator'
+          data-test-offensiveSecurity-summaryCard-live
+        >
+          <span local-class='live-dot'></span>
+          {{t 'offensiveSecurity.live'}}
+        </span>
+      {{/if}}
+    </div>
+
+    <div local-class='summary-actions'>
+      {{#if @scan.isCompleted}}
+        <button
+          type='button'
+          local-class='summary-btn summary-btn-secondary'
+          {{on 'click' this.openArtifacts}}
+          data-test-offensiveSecurity-summaryCard-artifactsBtn
+        >
+          <AkIcon @iconName='description' local-class='summary-btn-icon' />
+          <span>
+            {{t 'offensiveSecurity.artifactsCount' count=this.artifactsCount}}
+          </span>
+        </button>
+      {{/if}}
+
+      <button
+        type='button'
+        local-class='summary-btn summary-btn-primary'
+        {{on 'click' @onViewResults}}
+        data-test-offensiveSecurity-scanResults-viewResultsBtn
+      >
+        <span>{{t 'offensiveSecurity.viewResults'}}</span>
+        <AkIcon @iconName='arrow-forward' local-class='summary-btn-icon' />
+      </button>
+    </div>
+  </div>
+
+  <dl local-class='stats-grid'>
     {{#each this.stats as |stat|}}
       <div
-        local-class='stat-box {{stat.tone}}'
+        local-class='stat-tile {{stat.tone}}'
         data-test-offensiveSecurity-summaryCard-stat
       >
-        <AkTypography @variant='h4' @fontWeight='bold' local-class='stat-number'>
-          {{stat.value}}
-        </AkTypography>
-
-        <AkTypography @variant='caption' @color='textSecondary' local-class='stat-label'>
-          {{stat.label}}
-        </AkTypography>
+        <dt
+          local-class='stat-label'
+          data-test-offensiveSecurity-summaryCard-statLabel
+        >{{stat.label}}</dt>
+        <dd
+          local-class='stat-value'
+          data-test-offensiveSecurity-summaryCard-statValue
+        >{{stat.value}}</dd>
+        {{#if stat.breakdown}}
+          <dd
+            local-class='stat-breakdown'
+            data-test-offensiveSecurity-summaryCard-breakdown
+          >
+            {{#each stat.breakdown as |item|}}
+              <span
+                local-class='band band-{{item.band}}'
+                data-test-offensiveSecurity-summaryCard-band={{item.band}}
+              >
+                <span local-class='band-dot'></span>
+                {{item.count}}
+                {{t item.band}}
+              </span>
+            {{/each}}
+          </dd>
+        {{/if}}
+        {{#if stat.caption}}
+          <dd
+            local-class='stat-caption'
+            data-test-offensiveSecurity-summaryCard-caption
+          >{{stat.caption}}</dd>
+        {{/if}}
       </div>
     {{/each}}
-  </AkStack>
+  </dl>
+</section>
 
-  {{#if this.showResilience}}
-    <AkDivider />
+<AkDrawer
+  @open={{this.isArtifactsOpen}}
+  @onClose={{this.closeArtifacts}}
+  @anchor='right'
+>
+  <div
+    local-class='artifacts-drawer'
+    data-test-offensiveSecurity-summaryCard-artifactsDrawer
+  >
+    <div local-class='drawer-header'>
+      <h3 local-class='drawer-title'>{{t 'offensiveSecurity.artifacts'}}</h3>
 
-    <AkStack @width='full' @justifyContent='space-between' @alignItems='center'>
-      <AkTypography @variant='body2' @color='textSecondary'>
-        {{t 'offensiveSecurity.overallResilience'}}
-      </AkTypography>
+      <AkIconButton
+        aria-label={{t 'close'}}
+        {{on 'click' this.closeArtifacts}}
+        data-test-offensiveSecurity-summaryCard-artifactsClose
+      >
+        <AkIcon @iconName='close' />
+      </AkIconButton>
+    </div>
 
-      <AkStack @alignItems='center' @spacing='1'>
-        <AkTypography @variant='body2' @fontWeight='medium'>
-          {{this.effectiveResilience}}
-        </AkTypography>
+    <p class='offsec-prose' local-class='drawer-subtitle'>
+      {{t 'offensiveSecurity.artifactsDrawerSubtitle' app=@scan.displayName}}
+    </p>
 
-        {{#if this.resilienceBandLabel}}
-          <AkTypography @variant='body3' @color='textSecondary'>
-            ({{this.resilienceBandLabel}})
-          </AkTypography>
-        {{/if}}
-      </AkStack>
-    </AkStack>
-  {{/if}}
-</AkStack>
+    <OffensiveSecurity::ScanResults::ArtifactsCard
+      @scan={{@scan}}
+      @artifacts={{@artifacts}}
+      @onDownload={{@onDownload}}
+      @isDownloading={{@isDownloading}}
+      @isInDrawer={{true}}
+    />
+  </div>
+</AkDrawer>

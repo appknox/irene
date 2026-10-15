@@ -168,7 +168,7 @@ module(
 
       await render(hbs`<Organization::Integrations::Splunk />`);
 
-      assertIntegratedUI(assert, splunkIntegrationInfo);
+      await assertIntegratedUI(assert, splunkIntegrationInfo);
 
       assert
         .dom('[data-test-org-integration-card-title="Splunk"]')
@@ -535,7 +535,7 @@ module(
             '[data-test-orgIntegrations-splunkAccount-cancelBtnConfirmation]'
           );
 
-          assertIntegratedUI(assert, splunkIntegrationInfo);
+          await assertIntegratedUI(assert, splunkIntegrationInfo);
         } else {
           assert.strictEqual(notify.successMsg, t('splunk.willBeRevoked'));
 
@@ -698,7 +698,7 @@ module(
 
           assert.strictEqual(notify.successMsg, t('splunkIntegrated'));
 
-          assertIntegratedUI(assert, splunkIntegrationInfo);
+          await assertIntegratedUI(assert, splunkIntegrationInfo);
         }
       }
     );

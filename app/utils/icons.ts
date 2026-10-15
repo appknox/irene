@@ -22,6 +22,7 @@ export const MaterialSymbolsSet = [
   'edit-outline',
   'note-add',
   'refresh',
+  'autorenew',
   'arrow-left',
   'arrow-right',
   'arrow-right-alt',
@@ -210,6 +211,11 @@ export const MaterialSymbolsSet = [
   'key-outline',
   'token-outline',
   'commit',
+  'target',
+  'swap-horiz',
+  'hexagon-outline',
+  'electric-bolt-outline',
+  'warning-outline',
 ] as const;
 
 export const MdiIconsSet = [
@@ -241,6 +247,7 @@ export const MdiIconsSet = [
   'file-outline',
   'clock-alert-outline',
   'source-branch',
+  'chart-line',
 ] as const;
 
 export const HugeIconsSet = [
@@ -267,12 +274,13 @@ export const SolarIconsSet = [
   'link-linear',
 ] as const;
 
-export const IconoirIconsSet = ['screenshot'] as const;
+export const IconoirIconsSet = ['screenshot', 'play'] as const;
 
 export const FluentIconsSet = [
   'app-recent-24-regular',
   'shield-task-24-regular',
   'shield-error-24-regular',
+  'arrow-expand-20-filled',
 ] as const;
 
 export const IconParkOutlineIconsSet = ['code-one'] as const;
@@ -285,4 +293,7 @@ export const MajesticonsIconsSet = ['pulse'] as const;
 
 export const MiIconsSet = ['select'] as const;
 
-export const AntDesignIconsSet = ['security-scan-outlined'] as const;
+export const AntDesignIconsSet = [
+  'security-scan-outlined',
+  'fullscreen-exit-outlined',
+] as const;

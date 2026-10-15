@@ -1,19 +1,21 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { setupMirage } from 'ember-cli-mirage/test-support';
-import { setupIntl } from 'ember-intl/test-support';
-import { render } from '@ember/test-helpers';
+import { setupIntl, t } from 'ember-intl/test-support';
+import { click, find, findAll, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
 
 class NotificationsStub extends Service {
   errorMsg = null;
+  successMsg = null;
+
   error(msg) {
     this.errorMsg = msg;
   }
 
-  success() {
-    // Mock success notification for tests
+  success(msg) {
+    this.successMsg = msg;
   }
 }
 
@@ -27,9 +29,61 @@ class RouterStub extends Service {
   }
 }
 
+// ─── Selectors ─────────────────────────────────────────────────────────────────
+
+const SELECTORS = {
+  signature: '[data-test-offensiveSecurity-findingDetail-signature]',
+  title: '[data-test-offensiveSecurity-findingDetail-title]',
+  posture: '[data-test-offensiveSecurity-findingDetail-posture]',
+  lede: '[data-test-offensiveSecurity-findingDetail-lede]',
+  verified: '[data-test-offensiveSecurity-findingDetail-verified]',
+  exploitAttached:
+    '[data-test-offensiveSecurity-findingDetail-exploitAttached]',
+  nav: '[data-test-offensiveSecurity-findingNav]',
+  navCounter: '[data-test-offensiveSecurity-findingNav-counter]',
+  navNext: '[data-test-offensiveSecurity-findingNav-next]',
+  card: (key) => `[data-test-offensiveSecurity-findingDetail-card="${key}"]`,
+  cardTitle: '[data-test-offensiveSecurity-findingDetail-cardTitle]',
+  cardMeta: '[data-test-offensiveSecurity-findingDetail-cardMeta]',
+  evi: '[data-test-offensiveSecurity-findingDetail-evi]',
+  eviId: '[data-test-offensiveSecurity-findingDetail-eviId]',
+  eviName: '[data-test-offensiveSecurity-findingDetail-eviName]',
+  eviSurface: '[data-test-offensiveSecurity-findingDetail-eviSurface]',
+  eviCaption: '[data-test-offensiveSecurity-findingDetail-eviCaption]',
+  eviCode: '[data-test-offensiveSecurity-findingDetail-eviCode]',
+  eviOk: '[data-test-offensiveSecurity-findingDetail-eviOk]',
+  eviFail: '[data-test-offensiveSecurity-findingDetail-eviFail]',
+  stack: '[data-test-offensiveSecurity-findingDetail-stack]',
+  frame: '[data-test-offensiveSecurity-findingDetail-frame]',
+  reproduceStep: '[data-test-offensiveSecurity-findingDetail-reproduceStep]',
+  reproduceStepCode:
+    '[data-test-offensiveSecurity-findingDetail-reproduceStepCode]',
+  noBacktrace: '[data-test-offensiveSecurity-findingDetail-noBacktrace]',
+  noEvidence: '[data-test-offensiveSecurity-findingDetail-noEvidence]',
+  downloadApk: '[data-test-offensiveSecurity-findingDetail-downloadApk]',
+  patchedApkAvailable:
+    '[data-test-offensiveSecurity-findingDetail-patchedApkAvailable]',
+  summary: '[data-test-offensiveSecurity-findingDetail-summary]',
+  impactPoint: '[data-test-offensiveSecurity-findingDetail-impactPoint]',
+  mitreCode: '[data-test-offensiveSecurity-findingDetail-mitreCode]',
+  mitreName: '[data-test-offensiveSecurity-findingDetail-mitreName]',
+  businessRisk: '[data-test-offensiveSecurity-findingDetail-businessRisk]',
+};
+
+// ─── Template ──────────────────────────────────────────────────────────────────
+
+const TEMPLATE = hbs`
+  <OffensiveSecurity::FindingDetail
+    @scanId={{this.scanId}}
+    @findingId={{this.findingId}}
+  />
+`;
+
+// ─── Test suite ────────────────────────────────────────────────────────────────
+
 module(
   'Integration | Component | offensive-security/finding-detail',
-  (hooks) => {
+  function (hooks) {
     setupRenderingTest(hooks);
     setupMirage(hooks);
     setupIntl(hooks, 'en');
@@ -38,137 +92,205 @@ module(
       this.owner.register('service:notifications', NotificationsStub);
       this.owner.unregister('service:router');
       this.owner.register('service:router', RouterStub);
-    });
 
-    test('it renders the finding detail page and hero card', async function (assert) {
       this.server.create('offsec-scan', {
         id: '9',
         app_name: 'Netflix',
+        package_name: 'com.example.app',
+        findings: [],
       });
 
+      this.setProperties({
+        scanId: '9',
+        router: this.owner.lookup('service:router'),
+      });
+    });
+
+    // ─── Composition ───────────────────────────────────────────────────────────
+
+    test('it renders the hero and the always-present cards for the loaded finding', async function (assert) {
       const finding = this.server.create('offsec-finding', {
         signature_id: 'root-build-props',
         name: 'Build tags and system properties',
-        category: 'resilience',
-        check_type: 'root_detection',
         outcome: 'bypassed',
-        score: 14,
-        band: 'weak',
         rationale: 'Defeated at runtime. Build.TAGS returns release-keys.',
       });
 
-      this.set('scanId', '9');
       this.set('findingId', String(finding.id));
 
-      await render(hbs`
-      <OffensiveSecurity::FindingDetail
-        @scanId={{this.scanId}}
-        @findingId={{this.findingId}}
-      />
-    `);
+      await render(TEMPLATE);
 
-      assert.dom(this.element).includesText('root-build-props');
-      assert.dom(this.element).includesText('Build tags and system properties');
-      assert.dom(this.element).includesText('Bypassed');
-      assert.dom(this.element).includesText('14');
-      assert.dom(this.element).includesText('WEAK RESILIENCE');
-      assert.dom(this.element).includesText('Evidence');
+      assert.dom(SELECTORS.signature).hasText('root-build-props');
+      assert.dom(SELECTORS.title).hasText('Build tags and system properties');
+      assert.dom(SELECTORS.posture).hasText(t('offensiveSecurity.bypassed'));
+      assert
+        .dom(SELECTORS.lede)
+        .hasText('Defeated at runtime. Build.TAGS returns release-keys.');
+
+      assert
+        .dom(SELECTORS.cardTitle, find(SELECTORS.card('backtrace')))
+        .hasText(t('offensiveSecurity.findingDetail.detectionBacktrace'));
+
+      assert
+        .dom(SELECTORS.cardTitle, find(SELECTORS.card('evidence')))
+        .hasText(t('offensiveSecurity.evidence'));
+
+      assert.dom(SELECTORS.nav).doesNotExist();
     });
 
-    test('the hero pill reads Untriggered for a detected but not-attempted finding', async function (assert) {
-      const finding = this.server.create('offsec-finding', {
-        signature_id: 'frida-port-scan',
-        name: 'Frida port scan',
-        category: 'resilience',
-        check_type: 'frida_detection',
-        outcome: 'not_attempted',
-        detected: true,
-        triggered: false,
-      });
-
-      this.set('scanId', '9');
-      this.set('findingId', String(finding.id));
-
-      await render(hbs`
-        <OffensiveSecurity::FindingDetail
-          @scanId={{this.scanId}}
-          @findingId={{this.findingId}}
-        />
-      `);
-
-      assert.dom(this.element).includesText('Untriggered');
-      // The raw outcome token must not leak into the hero.
-      assert.dom(this.element).doesNotIncludeText('not_attempted');
-    });
-
-    test('the hero pill reads Triggered when the check fired at runtime', async function (assert) {
-      const finding = this.server.create('offsec-finding', {
-        signature_id: 'root-package-query',
-        name: 'Superuser package-manager query',
-        category: 'resilience',
+    test('moving to the next finding loads it and changes the route', async function (assert) {
+      const findings = this.server.createList('offsec-finding', 2, {
         check_type: 'root_detection',
-        outcome: 'not_attempted',
+        outcome: 'bypassed',
         detected: true,
-        triggered: true,
       });
 
-      this.set('scanId', '9');
-      this.set('findingId', String(finding.id));
+      this.server.create('offsec-scan', {
+        id: '30',
+        findings: findings.map((record) => record.toJSON()),
+      });
 
-      await render(hbs`
-        <OffensiveSecurity::FindingDetail
-          @scanId={{this.scanId}}
-          @findingId={{this.findingId}}
-        />
-      `);
+      this.setProperties({
+        scanId: '30',
+        findingId: String(findings[0].id),
+      });
 
-      assert.dom(this.element).includesText('Triggered');
-      assert.dom(this.element).doesNotIncludeText('Untriggered');
+      await render(TEMPLATE);
+
+      assert
+        .dom(SELECTORS.navCounter)
+        .hasText(t('offensiveSecurity.findingNavOf', { total: '02' }));
+
+      assert.dom(SELECTORS.title).hasText(findings[0].name);
+      assert.strictEqual(this.router.lastRoute, null);
+
+      await click(SELECTORS.navNext);
+
+      assert.dom(SELECTORS.title).hasText(findings[1].name);
+
+      assert.strictEqual(
+        this.router.lastRoute,
+        'authenticated.offensive-security.finding'
+      );
+
+      assert.deepEqual(this.router.lastModels, ['30', String(findings[1].id)]);
     });
 
-    test('view details button is commented out for now', async function (assert) {
+    test('it renders a cached finding again on a second visit and shows a verified attempt', async function (assert) {
       const finding = this.server.create('offsec-finding', {
-        signature_id: 'debug_settings_probe',
-        name: 'Developer-options detection',
+        name: 'Native libc path/exec probes',
         outcome: 'bypassed',
-        score: 14,
-        band: 'weak',
+        detail: {
+          attempts: [
+            { attempt_no: 1, state: 'failed' },
+            { attempt_no: 2, state: 'verified_effective' },
+          ],
+        },
       });
 
-      this.set('scanId', '9');
       this.set('findingId', String(finding.id));
 
-      await render(hbs`
-      <OffensiveSecurity::FindingDetail
-        @scanId={{this.scanId}}
-        @findingId={{this.findingId}}
-      />
-    `);
+      await render(TEMPLATE);
 
-      const viewDetailsBtn = this.element.querySelector(
-        'button[aria-haspopup="dialog"]'
-      );
-      assert.notOk(
-        viewDetailsBtn,
-        'View details button is currently commented out'
-      );
+      assert.dom(SELECTORS.title).hasText('Native libc path/exec probes');
+
+      assert
+        .dom(SELECTORS.verified)
+        .hasText(t('offensiveSecurity.findingDetail.verifiedReproducible'));
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.title).hasText('Native libc path/exec probes');
     });
 
-    test('it uses frida_script, impact, and business_risk from API when present', async function (assert) {
-      const findingWithData = this.server.create('offsec-finding', {
-        signature_id: 'custom-probe',
-        name: 'Custom Detection Check',
+    // ─── Working exploit ───────────────────────────────────────────────────────
+
+    test('it renders the working exploit with reproduce steps a current Frida accepts', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
+        signature_id: 'root-build-props',
         outcome: 'bypassed',
-        score: 20,
-        band: 'weak',
         frida_script: 'console.log("custom frida script from API");',
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      const card = find(SELECTORS.card('exploit'));
+
+      assert
+        .dom(SELECTORS.cardTitle, card)
+        .hasText(t('offensiveSecurity.findingDetail.workingExploit'));
+
+      assert.dom(SELECTORS.eviName, card).hasText('root_build_props_bypass.js');
+
+      assert
+        .dom(SELECTORS.eviSurface, card)
+        .hasText(t('offensiveSecurity.findingDetail.fridaJavascript'));
+
+      assert
+        .dom(SELECTORS.eviCode, card)
+        .containsText('console.log("custom frida script from API");');
+
+      assert.strictEqual(findAll(SELECTORS.reproduceStep).length, 3);
+
+      assert
+        .dom(SELECTORS.reproduceStepCode)
+        .containsText(
+          'frida -U -f com.example.app -l root_build_props_bypass.js'
+        )
+        .doesNotIncludeText('--no-pause');
+
+      assert
+        .dom(SELECTORS.exploitAttached)
+        .hasText(t('offensiveSecurity.findingDetail.exploitAttached'));
+    });
+
+    test('the reproduce command falls back to the finding package when the scan has none', async function (assert) {
+      this.server.create('offsec-scan', { id: '21', package_name: '' });
+
+      const finding = this.server.create('offsec-finding', {
+        signature_id: 'root-build-props',
+        outcome: 'bypassed',
+        frida_script: 'Java.perform(function() {});',
+        detail: { package_name: 'com.fallback.fromdetail' },
+      });
+
+      this.setProperties({ scanId: '21', findingId: String(finding.id) });
+
+      await render(TEMPLATE);
+
+      assert
+        .dom(SELECTORS.reproduceStepCode)
+        .containsText('frida -U -f com.fallback.fromdetail -l');
+    });
+
+    test('it renders no working exploit or exploit-attached pill without a script or exploit evidence', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        frida_script: null,
+        evidence: [],
+        detail: { attempts: [] },
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.card('exploit')).doesNotExist();
+      assert.dom(SELECTORS.exploitAttached).doesNotExist();
+      assert.dom(SELECTORS.verified).doesNotExist();
+    });
+
+    // ─── Impact and business risk ──────────────────────────────────────────────
+
+    test('it renders impact and business risk from the API', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
         impact: {
           summary: 'Custom technical impact from API.',
           points: ['Custom impact bullet 1', 'Custom impact bullet 2'],
-          mitre_attack: {
-            code: 'T1999',
-            name: 'Custom ATT&CK Tech',
-          },
+          mitre_attack: { code: 'T1999', name: 'Custom ATT&CK Tech' },
         },
         business_risk: {
           summary: 'Custom business risk summary from API.',
@@ -176,160 +298,64 @@ module(
         },
       });
 
-      this.set('scanId', '10');
-      this.set('findingId', String(findingWithData.id));
+      this.set('findingId', String(finding.id));
 
-      await render(hbs`
-      <OffensiveSecurity::FindingDetail
-        @scanId={{this.scanId}}
-        @findingId={{this.findingId}}
-      />
-    `);
+      await render(TEMPLATE);
 
-      assert.dom(this.element).includesText('custom frida script from API');
+      const impact = find(SELECTORS.card('impact'));
+
+      assert.dom(SELECTORS.cardTitle, impact).hasText(t('impact'));
+
       assert
-        .dom(this.element)
-        .includesText('Custom technical impact from API.');
-      assert.dom(this.element).includesText('Custom impact bullet 1');
-      assert.dom(this.element).includesText('Custom impact bullet 2');
-      assert.dom(this.element).includesText('T1999');
-      assert.dom(this.element).includesText('Custom ATT&CK Tech');
+        .dom(SELECTORS.summary, impact)
+        .hasText('Custom technical impact from API.');
+
+      const points = impact.querySelectorAll(SELECTORS.impactPoint);
+
+      assert.strictEqual(points.length, 2);
+      assert.dom(points[0]).hasText('Custom impact bullet 1');
+      assert.dom(points[1]).hasText('Custom impact bullet 2');
+
+      assert.dom(SELECTORS.mitreCode, impact).hasText('T1999');
+      assert.dom(SELECTORS.mitreName, impact).hasText('Custom ATT&CK Tech');
+
+      const risk = find(SELECTORS.card('businessRisk'));
+
       assert
-        .dom(this.element)
-        .includesText('Custom business risk summary from API.');
-      assert.dom(this.element).includesText('Custom business risk bullet 1');
+        .dom(SELECTORS.cardTitle, risk)
+        .hasText(t('offensiveSecurity.findingDetail.businessRisk'));
+
+      assert
+        .dom(SELECTORS.summary, risk)
+        .hasText('Custom business risk summary from API.');
+
+      assert
+        .dom(SELECTORS.businessRisk, risk)
+        .hasText('Custom business risk bullet 1');
     });
 
-    test('it does not render Working exploit, Impact, or Business risk when API values are missing or empty', async function (assert) {
-      const findingEmpty = this.server.create('offsec-finding', {
-        signature_id: 'root-build-props',
-        name: 'Build tags',
+    test('it renders no impact, business risk or lede when the API leaves them empty', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
         frida_script: '',
         impact: null,
         business_risk: '',
+        rationale: '',
       });
 
-      this.set('scanId', '10');
-      this.set('findingId', String(findingEmpty.id));
-
-      await render(hbs`
-      <OffensiveSecurity::FindingDetail
-        @scanId={{this.scanId}}
-        @findingId={{this.findingId}}
-      />
-    `);
-
-      assert.dom(this.element).doesNotIncludeText('Working exploit');
-      assert.dom(this.element).doesNotIncludeText('Impact');
-      assert.dom(this.element).doesNotIncludeText('Business risk');
-    });
-
-    test('it renders Exploit attached only when exploit evidence or script is attached', async function (assert) {
-      const findingWithExploit = this.server.create('offsec-finding', {
-        signature_id: 'root-build-props',
-        name: 'Build tags',
-        frida_script: 'Java.perform(function() {});',
-      });
-
-      this.set('scanId', '11');
-      this.set('findingId', String(findingWithExploit.id));
-
-      await render(hbs`
-      <OffensiveSecurity::FindingDetail
-        @scanId={{this.scanId}}
-        @findingId={{this.findingId}}
-      />
-    `);
-
-      assert.dom(this.element).includesText('Exploit attached');
-    });
-
-    test('it does not render Exploit attached when no exploit evidence or script is attached', async function (assert) {
-      const findingWithoutExploit = this.server.create('offsec-finding', {
-        signature_id: 'root-build-props',
-        name: 'Build tags',
-        frida_script: null,
-        evidence: [],
-        detail: {
-          attempts: [],
-        },
-      });
-
-      this.set('scanId', '11');
-      this.set('findingId', String(findingWithoutExploit.id));
-
-      await render(hbs`
-      <OffensiveSecurity::FindingDetail
-        @scanId={{this.scanId}}
-        @findingId={{this.findingId}}
-      />
-    `);
-
-      assert.dom(this.element).doesNotIncludeText('Exploit attached');
-    });
-
-    test('it omits execution attempts card and supports re-visiting cached finding', async function (assert) {
-      const finding = this.server.create('offsec-finding', {
-        signature_id: 'native-libc-exec',
-        name: 'Native libc path/exec probes',
-        category: 'root_detection',
-        check_type: 'root_detection',
-        outcome: 'bypassed',
-        score: 12,
-        band: 'weak',
-        detail: {
-          attempts: [
-            {
-              attempt_no: 1,
-              state: 'failed',
-              technique_id: 'probe_01',
-              evidence: ['Attempt 1 failed probe'],
-            },
-            {
-              attempt_no: 2,
-              state: 'verified_effective',
-              technique_id: 'libc_hook',
-              evidence: [
-                'Hooked execve successfully',
-                'Neutralized /system/bin/su check',
-              ],
-              verifier_ids: 'V1, V2',
-            },
-          ],
-        },
-      });
-
-      this.set('scanId', '9');
       this.set('findingId', String(finding.id));
 
-      // First render (uncached / fresh fetch)
-      await render(hbs`
-      <OffensiveSecurity::FindingDetail
-        @scanId={{this.scanId}}
-        @findingId={{this.findingId}}
-      />
-    `);
+      await render(TEMPLATE);
 
-      assert.dom(this.element).includesText('Native libc path/exec probes');
-      assert.dom(this.element).doesNotIncludeText('Execution attempts');
-      assert.dom(this.element).doesNotIncludeText('Attempt #2');
-
-      // Second render (simulates visiting an already-visited finding from cache)
-      await render(hbs`
-      <OffensiveSecurity::FindingDetail
-        @scanId={{this.scanId}}
-        @findingId={{this.findingId}}
-      />
-    `);
-
-      assert.dom(this.element).includesText('Native libc path/exec probes');
-      assert.dom(this.element).doesNotIncludeText('Execution attempts');
+      assert.dom(SELECTORS.card('impact')).doesNotExist();
+      assert.dom(SELECTORS.card('businessRisk')).doesNotExist();
+      assert.dom(SELECTORS.card('exploit')).doesNotExist();
+      assert.dom(SELECTORS.lede).doesNotExist();
     });
 
-    test('it renders the detection backtrace as evidence of presence', async function (assert) {
+    // ─── Detection backtrace ───────────────────────────────────────────────────
+
+    test('it renders an Android trigger as evidence of presence', async function (assert) {
       const finding = this.server.create('offsec-finding', {
-        signature_id: 'root-file-probe',
-        name: 'Root artifact file probe',
         outcome: 'bypassed',
         detail: {
           detection_backtrace: [
@@ -344,26 +370,146 @@ module(
         },
       });
 
-      this.set('scanId', '9');
       this.set('findingId', String(finding.id));
 
-      await render(hbs`
-        <OffensiveSecurity::FindingDetail
-          @scanId={{this.scanId}}
-          @findingId={{this.findingId}}
-        />
-      `);
+      await render(TEMPLATE);
 
-      assert.dom(this.element).includesText('Detection backtrace');
-      assert.dom(this.element).includesText('o.im.p');
-      assert.dom(this.element).includesText('apktool/smali/o/im.smali');
-      assert.dom(this.element).includesText('/system/xbin/su');
+      const card = find(SELECTORS.card('backtrace'));
+
+      assert
+        .dom(SELECTORS.cardMeta, card)
+        .hasText(t('offensiveSecurity.triggeredChecksCount', { count: 1 }));
+
+      assert.strictEqual(card.querySelectorAll(SELECTORS.evi).length, 1);
+      assert.dom(SELECTORS.eviId, card).hasText('file-exists');
+      assert.dom(SELECTORS.eviName, card).hasText('/system/xbin/su');
+      assert.dom(SELECTORS.eviSurface, card).hasText('java');
+      assert.dom(SELECTORS.eviCaption, card).hasText('o.im.p');
+
+      assert
+        .dom(SELECTORS.eviCode, card)
+        .containsText('apktool/smali/o/im.smali');
+
+      assert.dom(SELECTORS.stack, card).doesNotExist();
+      assert.dom(SELECTORS.noBacktrace).doesNotExist();
     });
+
+    test('it renders the stack of an iOS trigger inside its evidence', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: {
+          detection_backtrace: [
+            {
+              kind: 'jb-probe',
+              app_frame: 'Agrivita!0xea8cc',
+              stack: [
+                'Foundation!-[NSFileManager fileExistsAtPath:]',
+                'Agrivita!0xea8cc',
+                'Agrivita!0xea9f0',
+              ],
+            },
+          ],
+        },
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      const evi = find(`${SELECTORS.card('backtrace')} ${SELECTORS.evi}`);
+
+      assert.dom(SELECTORS.stack, evi).exists();
+      assert.strictEqual(evi.querySelectorAll(SELECTORS.frame).length, 3);
+    });
+
+    test('it says the signature did not trigger when there is no backtrace', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'resisted',
+        detail: {},
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      const card = find(SELECTORS.card('backtrace'));
+
+      assert
+        .dom(SELECTORS.cardMeta, card)
+        .hasText(t('offensiveSecurity.triggeredChecksCount', { count: 0 }));
+
+      assert
+        .dom(SELECTORS.noBacktrace, card)
+        .hasText(t('offensiveSecurity.noBacktrace'));
+
+      assert.dom(SELECTORS.evi, card).doesNotExist();
+    });
+
+    // ─── Static evidence ───────────────────────────────────────────────────────
+
+    test('it renders static evidence of presence', async function (assert) {
+      const staticEvidence = [
+        {
+          id: 'E0_rasp',
+          kind: 'rasp_scan',
+          summary: 'Protection families detected by APKiD',
+          detail: 'anti_vm: Build.MODEL check; root_detection: su path',
+        },
+        {
+          id: 'E18',
+          kind: 'native_inspect',
+          summary: 'Inspected native library libhnb.so',
+          detail: 'ELF arm64 libhnb.so exports',
+        },
+      ];
+
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: { static_evidence: staticEvidence },
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      const card = find(SELECTORS.card('staticEvidence'));
+
+      assert
+        .dom(SELECTORS.cardTitle, card)
+        .hasText(t('offensiveSecurity.findingDetail.staticEvidence'));
+
+      assert
+        .dom(SELECTORS.cardMeta, card)
+        .hasText(t('offensiveSecurity.staticEvidenceCount', { count: 2 }));
+
+      const items = card.querySelectorAll(SELECTORS.evi);
+
+      assert.strictEqual(items.length, staticEvidence.length);
+
+      staticEvidence.forEach((item, i) => {
+        assert.dom(SELECTORS.eviId, items[i]).hasText(item.kind);
+        assert.dom(SELECTORS.eviName, items[i]).hasText(item.summary);
+        assert.dom(SELECTORS.eviCode, items[i]).containsText(item.detail);
+      });
+    });
+
+    test('it renders no static evidence card without static evidence', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: {},
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.card('staticEvidence')).doesNotExist();
+    });
+
+    // ─── Bypass artifacts ──────────────────────────────────────────────────────
 
     test('it renders the smali patch and the patched APK download', async function (assert) {
       const finding = this.server.create('offsec-finding', {
-        signature_id: 'root-file-probe',
-        name: 'Root artifact file probe',
         outcome: 'bypassed',
         detail: {
           smali_patch: {
@@ -374,27 +520,74 @@ module(
         },
       });
 
-      this.set('scanId', '9');
       this.set('findingId', String(finding.id));
 
-      await render(hbs`
-        <OffensiveSecurity::FindingDetail
-          @scanId={{this.scanId}}
-          @findingId={{this.findingId}}
-        />
-      `);
+      await render(TEMPLATE);
 
-      assert.dom(this.element).includesText('Bypass artifacts');
-      assert.dom(this.element).includesText('apktool/smali/o/im.smali');
-      assert.dom(this.element).includesText('goto :cond_0');
-      assert.dom(this.element).includesText('Patched APK');
-      assert.dom(this.element).includesText('Download');
+      const card = find(SELECTORS.card('bypassArtifacts'));
+
+      assert
+        .dom(SELECTORS.cardTitle, card)
+        .hasText(t('offensiveSecurity.findingDetail.bypassArtifacts'));
+
+      assert.dom(SELECTORS.eviName, card).hasText('apktool/smali/o/im.smali');
+
+      assert
+        .dom(SELECTORS.eviSurface, card)
+        .hasText(t('offensiveSecurity.findingDetail.smaliPatch'));
+
+      assert.dom(SELECTORS.eviCode, card).containsText('goto :cond_0');
+
+      assert
+        .dom(SELECTORS.downloadApk, card)
+        .hasText(t('offensiveSecurity.findingDetail.downloadPatchedApk'))
+        .isNotDisabled();
+
+      assert.dom(SELECTORS.patchedApkAvailable).doesNotExist();
     });
 
-    test('it drops the raw UI screen dump from the evidence card', async function (assert) {
+    test('it offers the patched APK alone when there is no smali patch', async function (assert) {
       const finding = this.server.create('offsec-finding', {
-        signature_id: 'root-file-probe',
-        name: 'Root artifact file probe',
+        outcome: 'bypassed',
+        detail: { patched_apk: { name: 'patched.apk' } },
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      const card = find(SELECTORS.card('bypassArtifacts'));
+
+      assert.dom(SELECTORS.evi, card).doesNotExist();
+
+      assert.dom(SELECTORS.patchedApkAvailable, card).hasText(
+        t('offensiveSecurity.findingDetail.patchedApkAvailable', {
+          name: 'netflix_patch.apk',
+        })
+      );
+
+      assert
+        .dom(SELECTORS.downloadApk, card)
+        .hasText(t('offensiveSecurity.findingDetail.downloadPatchedApk'));
+    });
+
+    test('it renders no bypass artifacts card without a patch or patched APK', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: {},
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.card('bypassArtifacts')).doesNotExist();
+    });
+
+    // ─── Evidence ──────────────────────────────────────────────────────────────
+
+    test('it drops on-device navigation and UI dumps from the evidence card', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
         outcome: 'bypassed',
         evidence: [
           {
@@ -402,6 +595,12 @@ module(
             tool: 'android:ui_get_text',
             source: 'ui',
             summary: 'POST_BYPASS_SCREEN_DUMP',
+            ok: true,
+          },
+          {
+            evidence_id: 'E27',
+            tool: 'android:ui_click',
+            summary: 'CLICK_START_SETUP_DUMP',
             ok: true,
           },
           {
@@ -414,144 +613,91 @@ module(
         ],
       });
 
-      this.set('scanId', '9');
       this.set('findingId', String(finding.id));
 
-      await render(hbs`
-        <OffensiveSecurity::FindingDetail
-          @scanId={{this.scanId}}
-          @findingId={{this.findingId}}
-        />
-      `);
+      await render(TEMPLATE);
 
-      assert.dom(this.element).doesNotIncludeText('POST_BYPASS_SCREEN_DUMP');
-      assert.dom(this.element).includesText('DIAGNOSTIC_KEEP');
+      const card = find(SELECTORS.card('evidence'));
+
+      assert
+        .dom(SELECTORS.cardMeta, card)
+        .hasText(t('offensiveSecurity.verifierRunsCount', { count: 1 }));
+
+      assert.strictEqual(card.querySelectorAll(SELECTORS.evi).length, 1);
+      assert.dom(SELECTORS.eviId, card).hasText('E0');
+      assert.dom(SELECTORS.eviName, card).hasText('frida_diagnose');
+      assert.dom(SELECTORS.eviSurface, card).hasText('frida_diagnostic');
+      assert.dom(SELECTORS.eviCaption, card).hasText('DIAGNOSTIC_KEEP');
     });
 
-    test('it drops the raw UI click dump from the evidence card', async function (assert) {
+    test('it marks each verifier run as passed or failed', async function (assert) {
       const finding = this.server.create('offsec-finding', {
-        signature_id: 'root-file-probe',
-        name: 'Root artifact file probe',
         outcome: 'bypassed',
         evidence: [
           {
-            evidence_id: 'E27',
-            tool: 'android:ui_click',
-            summary: 'CLICK_START_SETUP_DUMP',
+            evidence_id: 'E1',
+            tool: 'frida_script',
+            source: 'frida',
+            summary: 'frida_script:1: unresolved',
+            content: 'block held',
+            ok: false,
+          },
+          {
+            evidence_id: 'E2',
+            tool: 'disable_function',
+            source: 'frida',
+            summary: 'Guard!0x100: bypassed; proof: screen_cleared',
+            content: 'effect=running',
             ok: true,
           },
         ],
       });
 
-      this.set('scanId', '9');
       this.set('findingId', String(finding.id));
 
-      await render(hbs`
-        <OffensiveSecurity::FindingDetail
-          @scanId={{this.scanId}}
-          @findingId={{this.findingId}}
-        />
-      `);
+      await render(TEMPLATE);
 
-      assert.dom(this.element).doesNotIncludeText('CLICK_START_SETUP_DUMP');
-    });
+      const items = findAll(`${SELECTORS.card('evidence')} ${SELECTORS.evi}`);
 
-    test('it showcases static evidence of presence', async function (assert) {
-      const finding = this.server.create('offsec-finding', {
-        signature_id: 'root-file-probe',
-        name: 'Root artifact file probe',
-        outcome: 'bypassed',
-        detail: {
-          static_evidence: [
-            {
-              id: 'E0_rasp',
-              kind: 'rasp_scan',
-              summary: 'Protection families detected by APKiD',
-              detail: 'anti_vm: Build.MODEL check; root_detection: su path',
-            },
-            {
-              id: 'E18',
-              kind: 'native_inspect',
-              summary: 'Inspected native library libhnb.so',
-              detail: 'ELF arm64 libhnb.so exports',
-            },
-          ],
-        },
-      });
+      assert.strictEqual(items.length, 2);
 
-      this.set('scanId', '9');
-      this.set('findingId', String(finding.id));
-
-      await render(hbs`
-        <OffensiveSecurity::FindingDetail
-          @scanId={{this.scanId}}
-          @findingId={{this.findingId}}
-        />
-      `);
-
-      assert.dom(this.element).includesText('Static evidence');
       assert
-        .dom(this.element)
-        .includesText('Protection families detected by APKiD');
-      assert.dom(this.element).includesText('root_detection: su path');
-      assert.dom(this.element).includesText('libhnb.so');
+        .dom(SELECTORS.eviFail, items[0])
+        .hasText(t('offensiveSecurity.findingDetail.evidenceFail'));
+
+      assert.dom(SELECTORS.eviOk, items[0]).doesNotExist();
+
+      assert
+        .dom(SELECTORS.eviCaption, items[0])
+        .hasText('frida_script:1: unresolved');
+
+      assert.dom(SELECTORS.eviCode, items[0]).containsText('block held');
+
+      assert
+        .dom(SELECTORS.eviOk, items[1])
+        .hasText(t('offensiveSecurity.findingDetail.evidenceOk'));
+
+      assert.dom(SELECTORS.eviFail, items[1]).doesNotExist();
+      assert.dom(SELECTORS.eviCode, items[1]).containsText('effect=running');
     });
 
-    test('it uses scan.packageName in reproduce steps when exploit is present', async function (assert) {
-      this.server.create('offsec-scan', {
-        id: '20',
-        package_name: 'com.example.bankingapp',
-      });
-
+    test('it says no verifier ran when the finding has no evidence', async function (assert) {
       const finding = this.server.create('offsec-finding', {
-        signature_id: 'root-build-props',
-        name: 'Build tags',
         outcome: 'bypassed',
-        frida_script: 'Java.perform(function() {});',
+        evidence: [],
       });
 
-      this.set('scanId', '20');
       this.set('findingId', String(finding.id));
 
-      await render(hbs`
-        <OffensiveSecurity::FindingDetail
-          @scanId={{this.scanId}}
-          @findingId={{this.findingId}}
-        />
-      `);
+      await render(TEMPLATE);
 
-      assert.dom(this.element).includesText('Working exploit');
-      assert.dom(this.element).includesText('com.example.bankingapp');
-      assert.dom(this.element).doesNotIncludeText('com.target.app');
-    });
+      const card = find(SELECTORS.card('evidence'));
 
-    test('it falls back to finding package or evidence when scan package is empty', async function (assert) {
-      this.server.create('offsec-scan', {
-        id: '21',
-        package_name: '',
-      });
+      assert.dom(SELECTORS.evi, card).doesNotExist();
 
-      const finding = this.server.create('offsec-finding', {
-        signature_id: 'root-build-props',
-        name: 'Build tags',
-        outcome: 'bypassed',
-        frida_script: 'Java.perform(function() {});',
-        detail: {
-          package_name: 'com.fallback.fromdetail',
-        },
-      });
-
-      this.set('scanId', '21');
-      this.set('findingId', String(finding.id));
-
-      await render(hbs`
-        <OffensiveSecurity::FindingDetail
-          @scanId={{this.scanId}}
-          @findingId={{this.findingId}}
-        />
-      `);
-
-      assert.dom(this.element).includesText('com.fallback.fromdetail');
+      assert
+        .dom(SELECTORS.noEvidence, card)
+        .hasText(t('offensiveSecurity.findingDetail.noVerifierRuns'));
     });
   }
 );

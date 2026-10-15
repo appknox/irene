@@ -1,0 +1,21 @@
+<section
+  local-class='card'
+  data-test-offensiveSecurity-findingDetail-card={{@testKey}}
+>
+  <div local-class='card-h'>
+    <span local-class='glyph'>
+      {{yield to='glyph'}}
+    </span>
+    <h2 data-test-offensiveSecurity-findingDetail-cardTitle>{{@title}}</h2>
+    {{#if @meta}}
+      <span
+        local-class='meta'
+        data-test-offensiveSecurity-findingDetail-cardMeta
+      >{{@meta}}</span>
+    {{/if}}
+    {{yield to='actions'}}
+  </div>
+  <div local-class='card-b'>
+    {{yield}}
+  </div>
+</section>
