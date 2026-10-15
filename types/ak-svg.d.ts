@@ -103,6 +103,9 @@ export enum AkSvgComponentInvocationByNames {
   TpMediumRisk,
   TpHighRisk,
   PlugConnector,
+  GitBranch,
+  GitBranchSparkle,
+  GitCommit,
 }
 
 export enum AkSvgComponentInvocationByPaths {
@@ -152,6 +155,9 @@ export enum AkSvgComponentInvocationByPaths {
   'ai-bom-upload',
   'checklist-done',
   'plug-connector',
+  'git-branch',
+  'git-branch-sparkle',
+  'git-commit',
 }
 
 type AkSvgComponent = ComponentLike<{
