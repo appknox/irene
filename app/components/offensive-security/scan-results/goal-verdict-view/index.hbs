@@ -1,0 +1,902 @@
+{{#if @showOthers}}
+  <div local-class='goal-view' data-test-offensiveSecurity-otherTechniques>
+    <div local-class='head'>
+      <div local-class='head-main'>
+        <span
+          local-class='kicker'
+          data-test-offensiveSecurity-goalView-kicker
+        >{{t this.otherKickerKey}}</span>
+
+        <div local-class='title-row'>
+          <h1 local-class='title'>{{@goal.goal_name}}</h1>
+        </div>
+
+        <p class='offsec-prose' local-class='description'>
+          {{t
+            'offensiveSecurity.otherTechniques.description'
+            tested=this.metrics.testedUnexploited
+            safe=this.metrics.safe
+            notTested=this.metrics.notTested
+            total=this.metrics.total
+          }}
+        </p>
+      </div>
+    </div>
+
+    <div
+      local-class='filters'
+      data-test-offensiveSecurity-otherTechniques-filters
+    >
+      {{#each this.otherFilterOptions as |option|}}
+        <button
+          type='button'
+          local-class='filter-chip {{if option.isActive "is-on"}}'
+          aria-pressed={{if option.isActive 'true' 'false'}}
+          {{on 'click' (fn this.setOtherFilter option.key)}}
+          data-test-offensiveSecurity-otherTechniques-filter={{option.key}}
+        >
+          {{t option.labelKey}}
+          <span local-class='filter-count'>{{option.count}}</span>
+        </button>
+      {{/each}}
+    </div>
+
+    {{#if this.currentOther}}
+      <section
+        local-class='panel'
+        data-test-offensiveSecurity-otherTechniques-panel
+      >
+        <div local-class='panel-h'>
+          <span local-class='panel-icon' aria-hidden='true'>⛉</span>
+          <h2 local-class='panel-title'>
+            {{t 'offensiveSecurity.otherTechniques.techniqueDetail'}}
+          </h2>
+
+          <OffensiveSecurity::ScanResults::GoalVerdictView::Pager
+            @current={{add this.otherSafeIndex 1}}
+            @total={{this.otherCards.length}}
+            @previousLabel={{t 'offensiveSecurity.goalView.previousTechnique'}}
+            @nextLabel={{t 'offensiveSecurity.goalView.nextTechnique'}}
+            @singleLabel={{t 'offensiveSecurity.goalView.oneTechnique'}}
+            @onPrevious={{this.otherPrevious}}
+            @onNext={{this.otherNext}}
+          />
+        </div>
+
+        <div local-class='panel-b'>
+          {{#let this.currentOther as |card|}}
+            <div local-class='card-head'>
+              <span
+                local-class='tech-name is-large'
+                data-test-offensiveSecurity-goalView-techName
+              >
+                {{card.technique.category}}
+                ·
+                {{card.technique.name}}
+              </span>
+
+              <span local-class='card-head-right'>
+                <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
+                  @cvss={{card.technique.cvss}}
+                  @reproduced={{card.technique.reproduced}}
+                />
+                <span local-class='pill verdict-{{card.tone}}'>
+                  <span local-class='pill-dot'></span>
+                  {{t (concat 'offensiveSecurity.verdict.' card.verdict)}}
+                </span>
+
+                {{#if (not-eq card.technique.status 'safe')}}
+                  <span local-class='budget-chip'>
+                    <span aria-hidden='true'>◷</span>
+                    {{t 'offensiveSecurity.otherTechniques.budgetExhausted'}}
+                  </span>
+                {{/if}}
+              </span>
+            </div>
+
+            {{#if (eq card.technique.status 'confirmed')}}
+              {{#if (this.weaknessText card.technique)}}
+                <div local-class='field'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
+                    {{t 'offensiveSecurity.goalView.theWeakness'}}
+                  </div>
+                  <p
+                    class='offsec-prose'
+                    local-class='field-text'
+                    data-test-offensiveSecurity-goalView-fieldText
+                  >
+                    {{this.weaknessText card.technique}}
+                  </p>
+                  {{#if card.technique.location}}
+                    <code
+                      local-class='location'
+                      data-test-offensiveSecurity-goalView-location
+                    >
+                      {{card.technique.location}}
+                    </code>
+                  {{/if}}
+                </div>
+              {{/if}}
+
+              {{#unless card.technique.findings.length}}
+                <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
+                  @detail={{true}}
+                  @cvss={{card.technique.cvss}}
+                  @pocReason={{card.technique.poc_reason}}
+                />
+              {{/unless}}
+
+              <div local-class='field'>
+                <div
+                  local-class='field-label'
+                  data-test-offensiveSecurity-goalView-fieldLabel
+                >
+                  {{t 'offensiveSecurity.otherTechniques.whatAgentDid'}}
+                </div>
+                <p
+                  class='offsec-prose'
+                  local-class='field-text'
+                  data-test-offensiveSecurity-goalView-fieldText
+                >
+                  {{this.foundText card.technique}}
+                </p>
+                <OffensiveSecurity::ScanResults::GoalVerdictView::Findings
+                  @findings={{card.technique.findings}}
+                  @credentials={{card.technique.credentials}}
+                  @evidence={{card.technique.evidence}}
+                />
+              </div>
+
+              {{#if card.technique.fix}}
+                <div local-class='field'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
+                    {{t 'offensiveSecurity.goalView.howToFix'}}
+                  </div>
+                  <div local-class='remediation'>
+                    <p class='offsec-prose' local-class='remediation-text'>
+                      {{card.technique.fix}}
+                    </p>
+                    {{#if card.technique.fix_steps.length}}
+                      <ul class='offsec-prose' local-class='fix-list'>
+                        {{#each card.technique.fix_steps as |line|}}
+                          <li>{{line}}</li>
+                        {{/each}}
+                      </ul>
+                    {{/if}}
+                  </div>
+                </div>
+              {{/if}}
+
+              {{#if card.technique.refs.length}}
+                <div local-class='refs'>
+                  {{#each card.technique.refs as |ref|}}
+                    <span
+                      local-class='ref-chip'
+                      data-test-offensiveSecurity-goalView-refChip
+                    >{{ref}}</span>
+                  {{/each}}
+                </div>
+              {{/if}}
+            {{else if (eq card.technique.status 'safe')}}
+              {{#if (this.flawText card.technique)}}
+                <div local-class='field'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
+                    {{t 'offensiveSecurity.goalView.whatItChecks'}}
+                  </div>
+                  <p
+                    class='offsec-prose'
+                    local-class='field-text'
+                    data-test-offensiveSecurity-goalView-fieldText
+                  >
+                    {{this.flawText card.technique}}
+                  </p>
+                </div>
+              {{/if}}
+
+              <div local-class='field'>
+                <div
+                  local-class='field-label'
+                  data-test-offensiveSecurity-goalView-fieldLabel
+                >
+                  {{t 'offensiveSecurity.goalView.whyNotVulnerable'}}
+                </div>
+                <p
+                  class='offsec-prose'
+                  local-class='field-text'
+                  data-test-offensiveSecurity-goalView-fieldText
+                >
+                  {{this.otherReason card.technique}}
+                </p>
+                <OffensiveSecurity::ScanResults::GoalVerdictView::Findings
+                  @findings={{card.technique.findings}}
+                  @credentials={{card.technique.credentials}}
+                  @isSafe={{true}}
+                />
+              </div>
+            {{else}}
+              {{#if (this.flawText card.technique)}}
+                <div local-class='field'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
+                    {{t 'offensiveSecurity.goalView.theWeakness'}}
+                  </div>
+                  <p
+                    class='offsec-prose'
+                    local-class='field-text'
+                    data-test-offensiveSecurity-goalView-fieldText
+                  >
+                    {{this.flawText card.technique}}
+                  </p>
+                </div>
+              {{/if}}
+
+              <div local-class='field'>
+                <div
+                  local-class='field-label'
+                  data-test-offensiveSecurity-goalView-fieldLabel
+                >
+                  {{t 'offensiveSecurity.goalView.whatHappened'}}
+                </div>
+                <p
+                  class='offsec-prose'
+                  local-class='field-text'
+                  data-test-offensiveSecurity-goalView-fieldText
+                >
+                  {{this.otherReason card.technique}}
+                </p>
+              </div>
+            {{/if}}
+          {{/let}}
+        </div>
+      </section>
+    {{else}}
+      <div local-class='note' data-test-offensiveSecurity-otherTechniques-empty>
+        <span local-class='note-icon' aria-hidden='true'>○</span>
+        <p class='offsec-prose' local-class='note-text'>
+          {{t 'offensiveSecurity.otherTechniques.empty'}}
+        </p>
+      </div>
+    {{/if}}
+  </div>
+{{else}}
+  <div
+    local-class='goal-view'
+    data-test-offensiveSecurity-goalView={{this.verdict}}
+  >
+    <header local-class='head'>
+      <div local-class='head-main'>
+        <span
+          local-class='kicker'
+          data-test-offensiveSecurity-goalView-kicker
+        >{{t 'offensiveSecurity.goalView.goalKicker'}}</span>
+
+        <div local-class='title-row'>
+          <h1 local-class='title' data-test-offensiveSecurity-goalView-title>
+            {{@goal.goal_name}}
+          </h1>
+
+          <span
+            local-class='pill pill-large verdict-{{this.verdict}}'
+            data-test-offensiveSecurity-goalView-verdict={{this.verdict}}
+          >
+            <span local-class='pill-dot'></span>
+            {{t (concat 'offensiveSecurity.verdict.' this.verdict)}}
+          </span>
+        </div>
+      </div>
+
+      {{#if this.showOtherTechniques}}
+        <button
+          type='button'
+          local-class='cta'
+          {{on 'click' @onOpenOtherTechniques}}
+          data-test-offensiveSecurity-goalView-otherTechniques
+        >
+          {{t this.otherTechniquesLabelKey}}
+          <span local-class='cta-arrow' aria-hidden='true'>→</span>
+        </button>
+      {{/if}}
+
+      {{#if this.description}}
+        <div local-class='is-full'>
+          <p
+            class='offsec-prose'
+            local-class='description'
+            data-test-offensiveSecurity-goalView-description
+          >
+            {{this.description}}
+          </p>
+        </div>
+      {{/if}}
+    </header>
+
+    {{#if this.isWeaknessLayout}}
+      <div local-class='banner' data-test-offensiveSecurity-goalView-banner>
+        <span local-class='banner-icon' aria-hidden='true'>▲</span>
+        <p class='offsec-prose' local-class='banner-text'>
+          <strong>{{t
+              'offensiveSecurity.goalView.weaknessBannerTitle'
+            }}</strong>
+          {{t
+            'offensiveSecurity.goalView.weaknessBannerBody'
+            count=this.weaknessCards.length
+          }}
+        </p>
+      </div>
+    {{/if}}
+
+    {{#if this.showPathsPanel}}
+      <section local-class='panel' data-test-offensiveSecurity-goalView-paths>
+        <div local-class='panel-h'>
+          <span local-class='panel-icon' aria-hidden='true'>◆</span>
+          <h2 local-class='panel-title'>
+            {{t 'offensiveSecurity.goalView.attackPaths'}}
+          </h2>
+
+          <OffensiveSecurity::ScanResults::GoalVerdictView::Pager
+            @current={{this.pageNumber}}
+            @total={{this.pageCount}}
+            @previousLabel={{t 'offensiveSecurity.goalView.previousPath'}}
+            @nextLabel={{t 'offensiveSecurity.goalView.nextPath'}}
+            @singleLabel=''
+            @alwaysShow={{true}}
+            @onPrevious={{this.previous}}
+            @onNext={{this.next}}
+          />
+        </div>
+
+        <div local-class='panel-b'>
+          {{#if this.currentPathPage}}
+            {{#let this.currentPathPage as |page|}}
+              {{#if page.path}}
+                {{#if page.path.summary}}
+                  <p
+                    class='offsec-prose'
+                    local-class='intro'
+                    data-test-offensiveSecurity-goalView-pathSummary
+                  >
+                    {{this.text page.path.summary}}
+                  </p>
+                {{/if}}
+
+                <div
+                  local-class='chain'
+                  data-test-offensiveSecurity-goalView-chain={{page.path.type}}
+                >
+                  <div local-class='chain-head'>
+                    <span
+                      local-class='path-tag
+                      {{if (eq page.path.type "chain") "is-chain"}}'
+                    >
+                      {{if
+                        (eq page.path.type 'chain')
+                        (t 'offensiveSecurity.goalView.pathChained')
+                        (t 'offensiveSecurity.goalView.pathSingle')
+                      }}
+                    </span>
+
+                    {{#if (eq page.path.type 'chain')}}
+                      <span local-class='chain-count'>
+                        {{t
+                          'offensiveSecurity.goalView.pathStepsToGoal'
+                          count=page.path.steps.length
+                        }}
+                      </span>
+                    {{/if}}
+                  </div>
+
+                  <ol local-class='chain-steps'>
+                    {{#each page.path.steps as |step index|}}
+                      <li local-class='chain-step'>
+                        <span local-class='chain-node' aria-hidden='true'>{{add
+                            index
+                            1
+                          }}</span>
+                        <span
+                          local-class='chain-text'
+                          data-test-offensiveSecurity-goalView-chainStep
+                        >
+                          {{#if step.verb}}
+                            <span local-class='chain-tool'>{{this.stepName
+                                step
+                              }}</span>
+                          {{/if}}
+                          {{#if step.text}}
+                            <span
+                              local-class='chain-detail'
+                            >{{step.text}}</span>
+                          {{/if}}
+                        </span>
+                      </li>
+                    {{/each}}
+
+                    <li local-class='chain-step is-outcome'>
+                      <span
+                        local-class='chain-node is-done'
+                        aria-hidden='true'
+                      >✓</span>
+                      <span
+                        local-class='chain-text'
+                        data-test-offensiveSecurity-goalView-chainOutcome
+                      >{{this.text page.path.outcome}}</span>
+                    </li>
+                  </ol>
+                </div>
+              {{else}}
+                <div
+                  local-class='note'
+                  data-test-offensiveSecurity-goalView-note
+                >
+                  <span local-class='note-icon' aria-hidden='true'>○</span>
+                  <p class='offsec-prose' local-class='note-text'>
+                    {{t this.noFindKey}}
+                  </p>
+                </div>
+              {{/if}}
+
+              {{#if page.cards.length}}
+                <div local-class='sub-head'>
+                  {{#if page.isChain}}
+                    {{t 'offensiveSecurity.goalView.exploitFindingsChained'}}
+                  {{else}}
+                    {{t this.pathCardsTitleKey}}
+                  {{/if}}
+                </div>
+
+                <div
+                  local-class='cards-scroll'
+                  data-test-offensiveSecurity-goalView-cardsScroll
+                >
+                  {{#each page.cards as |card|}}
+                    <article
+                      local-class='tech-card'
+                      data-test-offensiveSecurity-goalView-exploitCard
+                    >
+                      <div local-class='tech-card-h'>
+                        <div local-class='tech-card-title'>
+                          {{#if card.chainStep}}
+                            <span local-class='step-tag'>
+                              {{t
+                                'offensiveSecurity.goalView.chainStep'
+                                step=card.chainStep.step
+                                total=card.chainStep.total
+                              }}
+                            </span>
+                          {{/if}}
+                          <span
+                            local-class='tech-name'
+                            data-test-offensiveSecurity-goalView-techName
+                          >
+                            {{card.technique.category}}
+                            ·
+                            {{card.technique.name}}
+                            {{#if card.count}}
+                              <span
+                                local-class='tech-count'
+                                data-test-offensiveSecurity-goalView-cardCount
+                              >×{{card.count}}</span>
+                            {{/if}}
+                          </span>
+                        </div>
+
+                        <span local-class='head-badges'>
+                          <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
+                            @cvss={{card.technique.cvss}}
+                            @reproduced={{card.technique.reproduced}}
+                          />
+                          {{#unless card.chainStep}}
+                            <span local-class='pill verdict-{{card.tone}}'>
+                              <span local-class='pill-dot'></span>
+                              {{t
+                                (concat
+                                  'offensiveSecurity.verdict.' card.verdict
+                                )
+                              }}
+                            </span>
+                          {{/unless}}
+                        </span>
+                      </div>
+
+                      <div local-class='tech-card-b'>
+                        {{#if (this.weaknessText card.technique)}}
+                          <div local-class='field'>
+                            <div
+                              local-class='field-label'
+                              data-test-offensiveSecurity-goalView-fieldLabel
+                            >
+                              {{t 'offensiveSecurity.goalView.theWeakness'}}
+                            </div>
+                            <p
+                              class='offsec-prose'
+                              local-class='field-text'
+                              data-test-offensiveSecurity-goalView-fieldText
+                            >
+                              {{this.weaknessText card.technique}}
+                            </p>
+                            {{#if card.technique.location}}
+                              <code
+                                local-class='location'
+                                data-test-offensiveSecurity-goalView-location
+                              >
+                                {{card.technique.location}}
+                              </code>
+                            {{/if}}
+                          </div>
+                        {{/if}}
+
+                        {{#unless card.technique.findings.length}}
+                          <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
+                            @detail={{true}}
+                            @cvss={{card.technique.cvss}}
+                          />
+                        {{/unless}}
+
+                        {{#if (this.hasEvidence card.technique)}}
+                          <div local-class='field'>
+                            <div
+                              local-class='field-label'
+                              data-test-offensiveSecurity-goalView-fieldLabel
+                            >
+                              {{if
+                                (eq card.technique.status 'exploited')
+                                (t 'offensiveSecurity.goalView.howExploited')
+                                (t 'offensiveSecurity.goalView.evidence')
+                              }}
+                            </div>
+                            {{#if card.technique.repro.length}}
+                              <ol class='offsec-prose' local-class='repro'>
+                                {{#each card.technique.repro as |line|}}
+                                  <li>{{line}}</li>
+                                {{/each}}
+                              </ol>
+                            {{/if}}
+                            <div local-class='{{if card.count "is-scroll"}}'>
+                              <OffensiveSecurity::ScanResults::GoalVerdictView::Findings
+                                @findings={{card.technique.findings}}
+                                @credentials={{card.technique.credentials}}
+                                @evidence={{card.technique.evidence}}
+                                @hideProofOfConcept={{true}}
+                              />
+                            </div>
+                          </div>
+                        {{/if}}
+
+                        {{#if card.technique.fix}}
+                          <div local-class='field'>
+                            <div
+                              local-class='field-label'
+                              data-test-offensiveSecurity-goalView-fieldLabel
+                            >
+                              {{t 'offensiveSecurity.goalView.howToFix'}}
+                            </div>
+                            <div local-class='remediation'>
+                              <p
+                                class='offsec-prose'
+                                local-class='remediation-text'
+                              >
+                                {{card.technique.fix}}
+                              </p>
+                              {{#if card.technique.fix_steps.length}}
+                                <ul class='offsec-prose' local-class='fix-list'>
+                                  {{#each card.technique.fix_steps as |line|}}
+                                    <li>{{line}}</li>
+                                  {{/each}}
+                                </ul>
+                              {{/if}}
+                            </div>
+                          </div>
+                        {{/if}}
+
+                        {{#if card.technique.refs.length}}
+                          <div local-class='refs'>
+                            {{#each card.technique.refs as |ref|}}
+                              <span
+                                local-class='ref-chip'
+                                data-test-offensiveSecurity-goalView-refChip
+                              >{{ref}}</span>
+                            {{/each}}
+                          </div>
+                        {{/if}}
+                      </div>
+                    </article>
+                  {{/each}}
+                </div>
+              {{/if}}
+            {{/let}}
+          {{/if}}
+        </div>
+      </section>
+    {{else if this.isWeaknessLayout}}
+      <section
+        local-class='panel'
+        data-test-offensiveSecurity-goalView-weaknesses
+      >
+        <div local-class='panel-h'>
+          <span local-class='panel-icon' aria-hidden='true'>▲</span>
+          <h2 local-class='panel-title'>
+            {{t 'offensiveSecurity.goalView.weaknessesDetected'}}
+          </h2>
+
+          <OffensiveSecurity::ScanResults::GoalVerdictView::Pager
+            @current={{this.pageNumber}}
+            @total={{this.pageCount}}
+            @previousLabel={{t 'offensiveSecurity.goalView.previousWeakness'}}
+            @nextLabel={{t 'offensiveSecurity.goalView.nextWeakness'}}
+            @singleLabel={{t 'offensiveSecurity.goalView.oneWeakness'}}
+            @onPrevious={{this.previous}}
+            @onNext={{this.next}}
+          />
+        </div>
+
+        <div local-class='panel-b'>
+          {{#if this.currentWeakness}}
+            {{#let this.currentWeakness as |card|}}
+              <div local-class='card-head'>
+                <span
+                  local-class='tech-name is-large'
+                  data-test-offensiveSecurity-goalView-techName
+                >
+                  {{card.technique.category}}
+                  ·
+                  {{card.technique.name}}
+                </span>
+                <span local-class='head-badges'>
+                  <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
+                    @cvss={{card.technique.cvss}}
+                    @reproduced={{card.technique.reproduced}}
+                  />
+                  <span local-class='pill verdict-{{card.tone}}'>
+                    <span local-class='pill-dot'></span>
+                    {{t (concat 'offensiveSecurity.verdict.' card.verdict)}}
+                  </span>
+                </span>
+              </div>
+
+              {{#if (this.weaknessText card.technique)}}
+                <div local-class='field'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
+                    {{t 'offensiveSecurity.goalView.theWeakness'}}
+                  </div>
+                  <p
+                    class='offsec-prose'
+                    local-class='field-text'
+                    data-test-offensiveSecurity-goalView-fieldText
+                  >
+                    {{this.weaknessText card.technique}}
+                  </p>
+                  {{#if card.technique.location}}
+                    <code
+                      local-class='location'
+                      data-test-offensiveSecurity-goalView-location
+                    >{{card.technique.location}}</code>
+                  {{/if}}
+                </div>
+              {{/if}}
+
+              {{#unless card.technique.findings.length}}
+                <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
+                  @detail={{true}}
+                  @cvss={{card.technique.cvss}}
+                  @pocReason={{card.technique.poc_reason}}
+                />
+              {{/unless}}
+
+              <div local-class='field'>
+                <div
+                  local-class='field-label'
+                  data-test-offensiveSecurity-goalView-fieldLabel
+                >
+                  {{t 'offensiveSecurity.goalView.whatAgentFound'}}
+                </div>
+                <p
+                  class='offsec-prose'
+                  local-class='field-text'
+                  data-test-offensiveSecurity-goalView-fieldText
+                >
+                  {{this.foundText card.technique}}
+                </p>
+                <OffensiveSecurity::ScanResults::GoalVerdictView::Findings
+                  @findings={{card.technique.findings}}
+                  @credentials={{card.technique.credentials}}
+                  @evidence={{card.technique.evidence}}
+                />
+              </div>
+
+              {{#if card.technique.fix}}
+                <div local-class='field'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
+                    {{t 'offensiveSecurity.goalView.howToFix'}}
+                  </div>
+                  <div local-class='remediation'>
+                    <p class='offsec-prose' local-class='remediation-text'>
+                      {{card.technique.fix}}
+                    </p>
+                    {{#if card.technique.fix_steps.length}}
+                      <ul class='offsec-prose' local-class='fix-list'>
+                        {{#each card.technique.fix_steps as |line|}}
+                          <li>{{line}}</li>
+                        {{/each}}
+                      </ul>
+                    {{/if}}
+                  </div>
+                </div>
+              {{/if}}
+
+              {{#if card.technique.refs.length}}
+                <div local-class='refs'>
+                  {{#each card.technique.refs as |ref|}}
+                    <span
+                      local-class='ref-chip'
+                      data-test-offensiveSecurity-goalView-refChip
+                    >{{ref}}</span>
+                  {{/each}}
+                </div>
+              {{/if}}
+            {{/let}}
+          {{else}}
+            <div local-class='note' data-test-offensiveSecurity-goalView-note>
+              <span local-class='note-icon' aria-hidden='true'>○</span>
+              <p class='offsec-prose' local-class='note-text'>
+                {{t this.noFindKey}}
+              </p>
+            </div>
+          {{/if}}
+        </div>
+      </section>
+    {{else}}
+      <section local-class='panel' data-test-offensiveSecurity-goalView-proof>
+        <div local-class='panel-h'>
+          <span local-class='panel-icon' aria-hidden='true'>{{if
+              this.isUntestedGoal
+              '○'
+              '✓'
+            }}</span>
+          <h2 local-class='panel-title'>{{t this.proofTitleKey}}</h2>
+
+          <OffensiveSecurity::ScanResults::GoalVerdictView::Pager
+            @current={{this.pageNumber}}
+            @total={{this.pageCount}}
+            @previousLabel={{t 'offensiveSecurity.goalView.previousTechnique'}}
+            @nextLabel={{t 'offensiveSecurity.goalView.nextTechnique'}}
+            @singleLabel={{t 'offensiveSecurity.goalView.oneTechnique'}}
+            @onPrevious={{this.previous}}
+            @onNext={{this.next}}
+          />
+        </div>
+
+        <div local-class='panel-b'>
+          <p class='offsec-prose' local-class='intro'>
+            {{#if this.isUntestedGoal}}
+              {{t 'offensiveSecurity.goalView.triedUntestedIntro'}}
+            {{else}}
+              {{t
+                'offensiveSecurity.goalView.triedHeldIntro'
+                untested=this.untestedTechniquesCount
+              }}
+            {{/if}}
+          </p>
+
+          {{#if this.currentProof}}
+            {{#let this.currentProof as |card|}}
+              <div local-class='card-head'>
+                <span
+                  local-class='tech-name is-large'
+                  data-test-offensiveSecurity-goalView-techName
+                >
+                  {{card.technique.category}}
+                  ·
+                  {{card.technique.name}}
+                </span>
+                <span local-class='head-badges'>
+                  <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
+                    @cvss={{card.technique.cvss}}
+                    @reproduced={{card.technique.reproduced}}
+                  />
+                  <span local-class='pill verdict-{{card.tone}}'>
+                    <span local-class='pill-dot'></span>
+                    {{t (concat 'offensiveSecurity.verdict.' card.verdict)}}
+                  </span>
+                </span>
+              </div>
+
+              {{#if (this.flawText card.technique)}}
+                <div local-class='field'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
+                    {{t 'offensiveSecurity.goalView.whatItChecks'}}
+                  </div>
+                  <p
+                    class='offsec-prose'
+                    local-class='field-text'
+                    data-test-offensiveSecurity-goalView-fieldText
+                  >
+                    {{this.flawText card.technique}}
+                  </p>
+                </div>
+              {{/if}}
+
+              <div local-class='field'>
+                <div
+                  local-class='field-label'
+                  data-test-offensiveSecurity-goalView-fieldLabel
+                >
+                  {{if
+                    (eq card.technique.status 'not_tested')
+                    (t 'offensiveSecurity.goalView.whatHappened')
+                    (t 'offensiveSecurity.goalView.whyNotVulnerable')
+                  }}
+                </div>
+                <p
+                  class='offsec-prose'
+                  local-class='field-text'
+                  data-test-offensiveSecurity-goalView-fieldText
+                >
+                  {{this.proofReason card.technique}}
+                </p>
+                <OffensiveSecurity::ScanResults::GoalVerdictView::Findings
+                  @findings={{card.technique.findings}}
+                  @credentials={{card.technique.credentials}}
+                  @isSafe={{eq card.technique.status 'safe'}}
+                />
+              </div>
+            {{/let}}
+          {{else}}
+            <div local-class='note' data-test-offensiveSecurity-goalView-note>
+              <span local-class='note-icon' aria-hidden='true'>{{if
+                  this.isUntestedGoal
+                  '○'
+                  '✓'
+                }}</span>
+              <p class='offsec-prose' local-class='note-text'>
+                {{t this.noFindKey}}
+              </p>
+            </div>
+          {{/if}}
+        </div>
+      </section>
+    {{/if}}
+
+    {{#if this.unclaimedFindings.length}}
+      <section
+        local-class='panel'
+        data-test-offensiveSecurity-goalView-otherFindings
+      >
+        <div local-class='panel-h'>
+          <span local-class='panel-icon' aria-hidden='true'>◈</span>
+          <h2 local-class='panel-title'>
+            {{t 'offensiveSecurity.goalView.otherFindings'}}
+          </h2>
+        </div>
+
+        <div local-class='panel-b'>
+          <p class='offsec-prose' local-class='intro'>
+            {{t 'offensiveSecurity.goalView.otherFindingsIntro'}}
+          </p>
+
+          <OffensiveSecurity::ScanResults::GoalVerdictView::Findings
+            @findings={{this.unclaimedFindings}}
+          />
+        </div>
+      </section>
+    {{/if}}
+  </div>
+{{/if}}

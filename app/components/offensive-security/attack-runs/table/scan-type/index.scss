@@ -1,0 +1,50 @@
+.scan-type-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 0.57143em;
+  border-radius: var(
+    --offensive-security-attack-runs-table-scan-type-border-radius-4
+  );
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1;
+  gap: 0.42857em;
+  border: 1px solid transparent;
+}
+
+.scan-type-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px !important;
+  color: currentColor;
+}
+
+.scan-type-comprehensive {
+  background-color: var(
+    --offensive-security-attack-runs-table-scan-type-finding-detail-purple-bg
+  );
+  color: var(
+    --offensive-security-attack-runs-table-scan-type-finding-detail-purple-main-color
+  );
+  border-color: var(
+    --offensive-security-attack-runs-table-scan-type-finding-detail-purple-border
+  );
+}
+
+.scan-type-resilience {
+  background-color: var(
+    --offensive-security-attack-runs-table-scan-type-color-f0f9ff-bg-color
+  );
+  color: var(--offensive-security-attack-runs-table-scan-type-color-0284c7);
+  border-color: var(
+    --offensive-security-attack-runs-table-scan-type-color-bae6fd-border-color
+  );
+}

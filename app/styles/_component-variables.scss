@@ -350,6 +350,9 @@ body {
   --ak-tabs-active-box-shadow: var(--box-shadow-4);
   --ak-tabs-background-main: var(--background-main);
 
+  // variables for ak-typography
+  --ak-typography-font-family: var(--font-family);
+
   // variables for ak-breadcrumbs-auto-trail
   --ak-breadcrumbs-auto-trail-color-text-primary: var(--text-primary);
   --ak-breadcrumbs-auto-trail-color-text-secondary: var(--neutral-grey-500);
@@ -1006,7 +1009,9 @@ body {
   --organization-integrations-serviceNow-background-main: var(
     --background-main
   );
-  --organization-integrations-serviceNow-chip-background: var(--neutral-grey-50);
+  --organization-integrations-serviceNow-chip-background: var(
+    --neutral-grey-50
+  );
   --organization-integrations-serviceNow-mapping-header-background: var(
     --neutral-grey-50
   );
@@ -4762,7 +4767,6 @@ body {
   --store-release-readiness-status-bg-color: var(--common-white);
 
   // variables for offensive-security/status-chip
-  --offensive-security-status-chip-border-radius: var(--border-radius-8);
   --offensive-security-status-chip-bg-color: var(--background-light);
   --offensive-security-status-chip-color: var(--text-secondary);
   --offensive-security-status-chip-completed-bg-color: var(--success-light);
@@ -4774,20 +4778,50 @@ body {
   --offensive-security-status-chip-running-bg-color: var(--info-light);
   --offensive-security-status-chip-running-color: var(--info-main);
   --offensive-security-status-chip-running-track-color: var(--border-color-1);
+  --offensive-security-status-chip-border-radius-4: var(--border-radius-4);
+  --offensive-security-status-chip-border-radius-6: var(--border-radius-6);
+  --offensive-security-status-chip-neutral-grey-300-border-color: var(
+    --neutral-grey-300
+  );
+  --offensive-security-status-chip-neutral-grey-100-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-status-chip-neutral-grey-700-color: var(
+    --neutral-grey-700
+  );
+  --offensive-security-status-chip-bordered-failed-border-color: var(
+    --offensive-security-color-f2c0bd
+  );
+  --offensive-security-status-chip-bordered-failed-bg-color: var(
+    --offensive-security-color-fdecea
+  );
+  --offensive-security-status-chip-bordered-failed-color: var(
+    --offensive-security-color-b42318
+  );
+  --offensive-security-status-chip-bordered-completed-border-color: var(
+    --offensive-security-color-bfe0c2
+  );
+  --offensive-security-status-chip-bordered-completed-bg-color: var(
+    --success-light
+  );
+  --offensive-security-status-chip-bordered-completed-color: var(
+    --offensive-security-color-1d6f16
+  );
+  --offensive-security-status-chip-bordered-running-border-color: var(
+    --offensive-security-color-bcd5f2
+  );
+  --offensive-security-status-chip-bordered-running-bg-color: var(
+    --offensive-security-color-eaf2fd
+  );
+  --offensive-security-status-chip-bordered-running-color: var(
+    --offensive-security-color-0a5db0
+  );
+
+  // variables for offensive-security-wrapper
+  --offensive-security-wrapper-font-family: var(--font-family-offsec);
 
   // variables for offensive-security/attack-runs
-  --offensive-security-attack-runs-bg-color: var(--common-white);
-  --offensive-security-attack-runs-border: 1px solid var(--border-color-1);
-  --offensive-security-attack-runs-border-radius: var(--border-radius-8);
-  --offensive-security-attack-runs-row-hover-bg-color: var(--background-light);
   --offensive-security-attack-runs-empty-color: var(--text-secondary);
-  --offensive-security-attack-runs-overline-color: var(--text-secondary);
-  --offensive-security-attack-runs-header-shield-bg: var(
-    --offensive-security-header-shield-bg
-  );
-  --offensive-security-attack-runs-header-shield-color: var(
-    --offensive-security-header-shield-color
-  );
   --offensive-security-attack-runs-stat-icon-neutral-bg: var(
     --neutral-grey-100
   );
@@ -4804,7 +4838,6 @@ body {
   // Risk tokens outlived the Risk column: scan-results/summary-card and
   // finding-detail still colour their badges from them.
   --offensive-security-attack-runs-risk-critical-color: var(--error-main);
-  --offensive-security-attack-runs-risk-critical-bg-color: var(--error-bg);
   --offensive-security-attack-runs-risk-high-color: var(--severity-high);
   --offensive-security-attack-runs-risk-high-bg-color: var(--error-bg);
   --offensive-security-attack-runs-risk-medium-color: var(--warn-main);
@@ -4815,38 +4848,29 @@ body {
   --offensive-security-attack-runs-risk-unknown-bg-color: var(
     --background-light
   );
-  --offensive-security-attack-runs-overline-font-family: var(
-    --font-family-mono
+  --offensive-security-attack-runs-color-f1f1f1-border-color: var(
+    --offensive-security-color-f1f1f1
   );
+  --offensive-security-attack-runs-border-radius-6: var(--border-radius-6);
+  --offensive-security-attack-runs-box-shadow-3: var(--box-shadow-3);
+  --offensive-security-attack-runs-text-primary-color: var(--text-primary);
+  --offensive-security-attack-runs-table-header-background-neutral-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-attack-runs-card-bg-color: var(--common-white);
+  --offensive-security-attack-runs-table-border-color: var(--border-color-1);
+  --offensive-security-attack-runs-table-border-radius: var(--border-radius-8);
+  --offensive-security-attack-runs-table-header-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-attack-runs-table-row-hover-bg-color: var(
+    --hover-light-background
+  );
+  --offensive-security-attack-runs-stat-subtext-color: var(--text-secondary);
 
   // variables for offensive-security/attack-runs/table/resilience
-  --offensive-security-attack-runs-resilience-border-radius: var(
-    --border-radius-8
-  );
-  --offensive-security-attack-runs-resilience-font-family: var(
-    --font-family-mono
-  );
-  --offensive-security-attack-runs-resilience-weak-color: var(--error-main);
-  --offensive-security-attack-runs-resilience-weak-bg-color: var(--error-bg);
-  --offensive-security-attack-runs-resilience-medium-color: var(--warn-dark);
-  --offensive-security-attack-runs-resilience-medium-bg-color: var(
-    --warn-light
-  );
-  --offensive-security-attack-runs-resilience-strong-color: var(--success-main);
-  --offensive-security-attack-runs-resilience-strong-bg-color: var(
-    --success-light
-  );
-  --offensive-security-attack-runs-resilience-very-strong-color: var(
-    --success-main
-  );
-  --offensive-security-attack-runs-resilience-very-strong-bg-color: var(
-    --success-light
-  );
-  --offensive-security-attack-runs-resilience-unknown-color: var(
-    --text-secondary
-  );
-  --offensive-security-attack-runs-resilience-unknown-bg-color: var(
-    --background-light
+  --offensive-security-attack-runs-table-resilience-risk-critical-bg-color: var(
+    --error-bg
   );
 
   // variables for offensive-security/attack-runs column filter popovers
@@ -4863,15 +4887,27 @@ body {
     --background-light
   );
 
+  // variables for offensive-security/new-assessment
+  --offensive-security-new-assessment-card-bg-color: var(--common-white);
+  --offensive-security-new-assessment-card-border: 1px solid
+    var(--offensive-security-color-f1f1f1);
+  --offensive-security-new-assessment-card-border-radius: var(
+    --border-radius-6
+  );
+  --offensive-security-new-assessment-locked-bg-color: var(--neutral-grey-50);
+  --offensive-security-new-assessment-platform-icon-color: var(
+    --neutral-grey-800
+  );
+  --offensive-security-new-assessment-platform-icon-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-new-assessment-text-primary-color: var(--text-primary);
+  --offensive-security-new-assessment-border-radius-6: var(--border-radius-6);
+
   // variables for offensive-security/scan-results
   --offensive-security-scan-results-card-bg-color: var(--common-white);
   --offensive-security-scan-results-card-border: 1px solid var(--border-color-1);
   --offensive-security-scan-results-card-border-radius: var(--border-radius-8);
-  --offensive-security-scan-results-label-color: var(--text-secondary);
-  --offensive-security-scan-results-value-color: var(--text-primary);
-  --offensive-security-scan-results-divider-color: var(--border-color-1);
-  --offensive-security-scan-results-stat-exploited-color: var(--error-main);
-  --offensive-security-scan-results-stat-defended-color: var(--success-main);
   --offensive-security-scan-results-artifact-hover-border: var(
     --offensive-security-artifact-hover-border
   );
@@ -4881,14 +4917,8 @@ body {
   --offensive-security-scan-results-artifact-blue-color: var(
     --offensive-security-artifact-blue-color
   );
-  --offensive-security-scan-results-artifact-purple-bg: var(
-    --offensive-security-artifact-purple-bg
-  );
   --offensive-security-scan-results-artifact-purple-color: var(
     --offensive-security-artifact-purple-color
-  );
-  --offensive-security-scan-results-artifact-orange-bg: var(
-    --offensive-security-artifact-orange-bg
   );
   --offensive-security-scan-results-artifact-orange-color: var(
     --offensive-security-artifact-orange-color
@@ -4899,268 +4929,1306 @@ body {
   --offensive-security-scan-results-artifact-green-color: var(
     --offensive-security-artifact-green-color
   );
+  --offensive-security-scan-results-text-primary-color: var(--text-primary);
+  --offensive-security-scan-results-text-secondary-color: var(--text-secondary);
+  --offensive-security-scan-results-color-rgba-0-0-0-0-5-bg-color: var(
+    --offensive-security-color-rgba-0-0-0-0-5
+  );
+  --offensive-security-scan-results-background-main: var(--background-main);
+  --offensive-security-scan-results-border-color-1: var(--border-color-1);
+  --offensive-security-scan-results-box-shadow-6: var(--box-shadow-6);
+  --offensive-security-scan-results-border-color-2-bg-color: var(
+    --border-color-2
+  );
+  --offensive-security-scan-results-border-radius-6: var(--border-radius-6);
+  --offensive-security-scan-results-neutral-grey-600-color: var(
+    --neutral-grey-600
+  );
+  --offensive-security-scan-results-neutral-grey-100-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-scan-results-border-radius-capsule: var(
+    --border-radius-capsule
+  );
+  --offensive-security-scan-results-neutral-grey-700-color: var(
+    --neutral-grey-700
+  );
+  --offensive-security-scan-results-color-1f7a17: var(
+    --offensive-security-color-1f7a17
+  );
+  --offensive-security-scan-results-color-e6f6e4-bg-color: var(
+    --offensive-security-color-e6f6e4
+  );
+  --offensive-security-scan-results-neutral-grey-500-bg-color: var(
+    --neutral-grey-500
+  );
+  --offensive-security-scan-results-color-3ddc4a-bg-color: var(
+    --offensive-security-color-3ddc4a
+  );
+  --offensive-security-scan-results-neutral-grey-50-bg-color: var(
+    --neutral-grey-50
+  );
+  --offensive-security-scan-results-color-6b6f78-bg-color: var(
+    --offensive-security-color-6b6f78
+  );
+  --offensive-security-scan-results-color-2a2c31-bg-color: var(
+    --offensive-security-color-2a2c31
+  );
+  --offensive-security-scan-results-color-141518-bg-color: var(
+    --offensive-security-color-141518
+  );
+  --offensive-security-scan-results-box-shadow-4: var(
+    --offensive-security-box-shadow-4
+  );
+  --offensive-security-scan-results-neutral-grey-700-bg-color: var(
+    --neutral-grey-700
+  );
+  --offensive-security-scan-results-common-black-bg-color: var(--common-black);
+  --offensive-security-scan-results-color-1f242d-border-color: var(
+    --offensive-security-color-1f242d
+  );
+  --offensive-security-scan-results-box-shadow-5: var(
+    --offensive-security-box-shadow-5
+  );
+  --offensive-security-scan-results-color-374151-bg-color: var(
+    --offensive-security-color-374151
+  );
+  --offensive-security-scan-results-neutral-grey-600-bg-color: var(
+    --neutral-grey-600
+  );
+  --offensive-security-scan-results-neutral-grey-900-bg-color: var(
+    --neutral-grey-900
+  );
+  --offensive-security-scan-results-color-rgba-255-255-255-0-1-bg-color: var(
+    --offensive-security-color-rgba-255-255-255-0-1
+  );
+  --offensive-security-scan-results-color-rgba-255-255-255-0-bg-color: var(
+    --offensive-security-color-rgba-255-255-255-0
+  );
+  --offensive-security-scan-results-neutral-grey-400-color: var(
+    --neutral-grey-400
+  );
+  --offensive-security-scan-results-common-white-color: var(--common-white);
 
-  // variables for offensive-security/scan-results/agent-log
-  // The log pane is a terminal transcript, so it stays dark in both themes.
-  --offensive-security-agent-log-bg-color: var(--background-dark);
-  --offensive-security-agent-log-color: var(--common-white);
-  --offensive-security-agent-log-border-radius: var(--border-radius-4);
-  --offensive-security-agent-log-dim-color: var(--text-disabled);
-  --offensive-security-agent-log-error-color: var(--error-main);
-  --offensive-security-agent-log-success-color: var(--success-main);
-  --offensive-security-agent-log-accent-color: var(--info-main);
+  // variables for offensive-security/attack-runs/table/scan-type
+  --offensive-security-attack-runs-table-scan-type-border-radius-4: var(
+    --border-radius-4
+  );
+  --offensive-security-attack-runs-table-scan-type-finding-detail-purple-bg: var(
+    --offensive-security-finding-detail-purple-bg
+  );
+  --offensive-security-attack-runs-table-scan-type-finding-detail-purple-main-color: var(
+    --offensive-security-finding-detail-purple-main
+  );
+  --offensive-security-attack-runs-table-scan-type-finding-detail-purple-border: var(
+    --offensive-security-finding-detail-purple-border
+  );
+  --offensive-security-attack-runs-table-scan-type-color-f0f9ff-bg-color: var(
+    --offensive-security-color-f0f9ff
+  );
+  --offensive-security-attack-runs-table-scan-type-color-0284c7: var(
+    --offensive-security-color-0284c7
+  );
+  --offensive-security-attack-runs-table-scan-type-color-bae6fd-border-color: var(
+    --offensive-security-color-bae6fd
+  );
 
-  // variables for offensive-security/finding-detail
-  --offensive-security-finding-detail-card-bg-color: var(--common-white);
-  --offensive-security-finding-detail-card-border: 1px solid
+  // variables for offensive-security/attack-runs/table/scan-type-header
+  --offensive-security-attack-runs-table-scan-type-header-filter-bg-color: var(
+    --common-white
+  );
+  --offensive-security-attack-runs-table-scan-type-header-filter-box-shadow: var(
+    --box-shadow-1
+  );
+  --offensive-security-attack-runs-table-scan-type-header-filter-border-radius: var(
+    --border-radius-4
+  );
+  --offensive-security-attack-runs-table-scan-type-header-filter-option-hover-bg-color: var(
+    --background-light
+  );
+  --offensive-security-attack-runs-table-scan-type-header-filter-clear-bg-color: var(
+    --background-light
+  );
+  --offensive-security-attack-runs-table-scan-type-header-filter-header-bg-color: var(
+    --background-light
+  );
+
+  // variables for offensive-security/attack-runs/table/target
+  --offensive-security-attack-runs-table-target-border-color-1: var(
+    --border-color-1
+  );
+  --offensive-security-attack-runs-table-target-border-radius-6: var(
+    --border-radius-6
+  );
+
+  // variables for offensive-security/new-assessment/assessment-type
+  --offensive-security-new-assessment-assessment-type-card-bg-color: var(
+    --common-white
+  );
+  --offensive-security-new-assessment-assessment-type-card-border: 1px solid
+    var(--offensive-security-color-f1f1f1);
+  --offensive-security-new-assessment-assessment-type-card-border-radius: var(
+    --border-radius-6
+  );
+  --offensive-security-new-assessment-assessment-type-divider-border: 1px solid
     var(--border-color-1);
-  --offensive-security-finding-detail-card-border-radius: var(
+  --offensive-security-new-assessment-assessment-type-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-new-assessment-assessment-type-option-border-color: var(
+    --neutral-grey-400
+  );
+  --offensive-security-new-assessment-assessment-type-selected-color: var(
+    --primary-main
+  );
+  --offensive-security-new-assessment-assessment-type-selected-bg-color: var(
+    --offensive-security-color-fff7f6
+  );
+  --offensive-security-new-assessment-assessment-type-selected-color-box-shadow: var(
+    --primary-main
+  );
+  --offensive-security-new-assessment-assessment-type-tag-success-color: var(
+    --offensive-security-color-1f7a17
+  );
+  --offensive-security-new-assessment-assessment-type-tag-success-bg-color: var(
+    --offensive-security-color-e6f6e4
+  );
+  --offensive-security-new-assessment-assessment-type-tag-info-color: var(
+    --offensive-security-color-4b3fb0
+  );
+  --offensive-security-new-assessment-assessment-type-tag-info-bg-color: var(
+    --offensive-security-color-edebfb
+  );
+
+  // variables for offensive-security/new-assessment/credentials
+  --offensive-security-new-assessment-credentials-card-bg-color: var(
+    --common-white
+  );
+  --offensive-security-new-assessment-credentials-card-border: 1px solid
+    var(--offensive-security-color-f1f1f1);
+  --offensive-security-new-assessment-credentials-card-border-radius: var(
+    --border-radius-6
+  );
+  --offensive-security-new-assessment-credentials-divider-border: 1px solid
+    var(--border-color-1);
+  --offensive-security-new-assessment-credentials-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-new-assessment-credentials-label-color: var(
+    --neutral-grey-700
+  );
+  --offensive-security-new-assessment-credentials-muted-icon-color: var(
+    --neutral-grey-600
+  );
+  --offensive-security-new-assessment-credentials-remove-hover-color: var(
+    --error-main
+  );
+  --offensive-security-new-assessment-credentials-footer-bg-color: var(
+    --background-light
+  );
+  --offensive-security-new-assessment-credentials-optional-tag-color: var(
+    --offensive-security-color-7a5f00
+  );
+  --offensive-security-new-assessment-credentials-optional-tag-bg-color: var(
+    --warn-light
+  );
+  --offensive-security-new-assessment-credentials-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-new-assessment-credentials-error-main-color: var(
+    --error-main
+  );
+
+  // variables for offensive-security/new-assessment/step
+  --offensive-security-new-assessment-step-active-color: var(--common-white);
+  --offensive-security-new-assessment-step-done-color: var(--success-main);
+  --offensive-security-new-assessment-step-upcoming-color: var(
+    --neutral-grey-700
+  );
+  --offensive-security-new-assessment-step-upcoming-bg-color: var(
+    --neutral-grey-200
+  );
+  --offensive-security-new-assessment-step-connector-color: var(
+    --neutral-grey-300
+  );
+  --offensive-security-new-assessment-step-selected-color: var(--primary-main);
+
+  // variables for offensive-security/new-assessment/summary
+  --offensive-security-new-assessment-summary-card-bg-color: var(
+    --common-white
+  );
+  --offensive-security-new-assessment-summary-card-border: 1px solid
+    var(--offensive-security-color-f1f1f1);
+  --offensive-security-new-assessment-summary-card-border-radius: var(
+    --border-radius-6
+  );
+  --offensive-security-new-assessment-summary-divider-border: 1px solid
+    var(--border-color-1);
+  --offensive-security-new-assessment-summary-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-new-assessment-summary-footer-bg-color: var(
+    --background-light
+  );
+  --offensive-security-new-assessment-summary-optional-tag-color: var(
+    --offensive-security-color-7a5f00
+  );
+  --offensive-security-new-assessment-summary-optional-tag-bg-color: var(
+    --warn-light
+  );
+
+  // variables for offensive-security/new-assessment/summary/item
+  --offensive-security-new-assessment-summary-item-divider-border: 1px solid
+    var(--border-color-1);
+  --offensive-security-new-assessment-summary-item-step-upcoming-color: var(
+    --neutral-grey-700
+  );
+  --offensive-security-new-assessment-summary-item-step-upcoming-bg-color: var(
+    --neutral-grey-200
+  );
+  --offensive-security-new-assessment-summary-item-step-active-color: var(
+    --common-white
+  );
+  --offensive-security-new-assessment-summary-item-step-done-color: var(
+    --success-main
+  );
+  --offensive-security-new-assessment-summary-item-primary-main-color: var(
+    --primary-main
+  );
+  --offensive-security-new-assessment-summary-item-primary-light-bg-color: var(
+    --primary-light
+  );
+  --offensive-security-new-assessment-summary-item-step-done-bg-color: var(
+    --success-light
+  );
+  --offensive-security-new-assessment-summary-item-state-locked-dot-color: var(
+    --neutral-grey-500
+  );
+
+  // variables for offensive-security/new-assessment/upload-dropzone
+  --offensive-security-new-assessment-upload-dropzone-bg-color: var(
+    --common-white
+  );
+  --offensive-security-new-assessment-upload-dropzone-border-color: var(
+    --neutral-grey-400
+  );
+  --offensive-security-new-assessment-upload-dropzone-hover-border-color: var(
+    --primary-main
+  );
+  --offensive-security-new-assessment-upload-dropzone-hover-bg-color: var(
+    --offensive-security-color-fff7f6
+  );
+  --offensive-security-new-assessment-upload-dropzone-march-stroke: var(
+    --neutral-grey-400
+  );
+  --offensive-security-new-assessment-upload-dropzone-title-color: var(
+    --text-primary
+  );
+  --offensive-security-new-assessment-upload-dropzone-progress-track-bg-color: var(
+    --neutral-grey-200
+  );
+  --offensive-security-new-assessment-upload-dropzone-progress-fill-bg-color: var(
+    --success-main
+  );
+  --offensive-security-new-assessment-upload-dropzone-progress-fill-box-shadow: var(
+    --offensive-security-box-shadow-2
+  );
+  --offensive-security-new-assessment-upload-dropzone-progress-sheen-color: var(
+    --offensive-security-color-rgba-255-255-255-0-6
+  );
+
+  // variables for offensive-security/new-assessment/upload-dropzone/ring
+  --offensive-security-new-assessment-upload-dropzone-ring-ping-bg-color: var(
+    --offensive-security-color-rgba-45-180-33-0-15
+  );
+  --offensive-security-new-assessment-upload-dropzone-ring-ping-hot-bg-color: var(
+    --offensive-security-color-rgba-255-77-63-0-25
+  );
+  --offensive-security-new-assessment-upload-dropzone-ring-track-stroke: var(
+    --neutral-grey-200
+  );
+  --offensive-security-new-assessment-upload-dropzone-ring-track-hot-stroke: var(
+    --primary-main
+  );
+  --offensive-security-new-assessment-upload-dropzone-ring-arc-stroke: var(
+    --success-main
+  );
+  --offensive-security-new-assessment-upload-dropzone-ring-core-color: var(
+    --neutral-grey-800
+  );
+  --offensive-security-new-assessment-upload-dropzone-ring-core-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-new-assessment-upload-dropzone-ring-core-hot-color: var(
+    --primary-main
+  );
+  --offensive-security-new-assessment-upload-dropzone-ring-core-hot-bg-color: var(
+    --offensive-security-color-fff7f6
+  );
+  --offensive-security-new-assessment-upload-dropzone-ring-core-complete-color: var(
+    --success-main
+  );
+  --offensive-security-new-assessment-upload-dropzone-ring-core-complete-bg-color: var(
+    --success-light
+  );
+
+  // variables for offensive-security/run-results
+  --offensive-security-run-results-border-color-1: var(--border-color-1);
+  --offensive-security-run-results-text-secondary-color: var(--text-secondary);
+  --offensive-security-run-results-text-primary-color: var(--text-primary);
+  --offensive-security-run-results-primary-main-outline-color: var(
+    --primary-main
+  );
+  --offensive-security-run-results-primary-main-bg-color: var(--primary-main);
+
+  // variables for offensive-security/scan-results/artifacts-card
+  --offensive-security-scan-results-artifacts-card-border-color-1: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-artifacts-card-border-radius-8: var(
     --border-radius-8
   );
-  --offensive-security-finding-detail-label-color: var(--text-secondary);
-  --offensive-security-finding-detail-mono-bg-color: var(--background-light);
+  --offensive-security-scan-results-artifacts-card-primary-main-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-artifacts-card-primary-main-bg-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-artifacts-card-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-scan-results-artifacts-card-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-artifacts-card-border-radius-6: var(
+    --border-radius-6
+  );
+  --offensive-security-scan-results-artifacts-card-neutral-grey-400-border-color: var(
+    --neutral-grey-400
+  );
+  --offensive-security-scan-results-artifacts-card-background-main: var(
+    --background-main
+  );
+  --offensive-security-scan-results-artifacts-card-neutral-grey-700-color: var(
+    --neutral-grey-700
+  );
+  --offensive-security-scan-results-artifacts-card-neutral-grey-500-border-color: var(
+    --neutral-grey-500
+  );
+  --offensive-security-scan-results-artifacts-card-neutral-grey-100-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-scan-results-artifacts-card-neutral-grey-300-bg-color: var(
+    --neutral-grey-300
+  );
+  --offensive-security-scan-results-artifacts-card-border-radius-4: var(
+    --border-radius-4
+  );
+  --offensive-security-scan-results-artifacts-card-neutral-grey-400-bg-color: var(
+    --neutral-grey-400
+  );
+  --offensive-security-scan-results-artifacts-card-artifact-purple-bg: var(
+    --offensive-security-artifact-purple-bg
+  );
+  --offensive-security-scan-results-artifacts-card-artifact-orange-bg: var(
+    --offensive-security-artifact-orange-bg
+  );
+
+  // variables for offensive-security/scan-results/goal-verdict-view/credentials
+  --offensive-security-scan-results-goal-verdict-view-credentials-border-color-1: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-goal-verdict-view-credentials-border-radius-8: var(
+    --border-radius-8
+  );
+  --offensive-security-scan-results-goal-verdict-view-credentials-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-goal-verdict-view-credentials-text-primary-color: var(
+    --text-primary
+  );
+
+  // variables for offensive-security/scan-results/goal-verdict-view/pager
+  --offensive-security-scan-results-goal-verdict-view-pager-border-color-1: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-goal-verdict-view-pager-border-radius-6: var(
+    --border-radius-6
+  );
+  --offensive-security-scan-results-goal-verdict-view-pager-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-goal-verdict-view-pager-background-main: var(
+    --background-main
+  );
+  --offensive-security-scan-results-goal-verdict-view-pager-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-scan-results-goal-verdict-view-pager-border-color-2: var(
+    --border-color-2
+  );
+
+  // variables for offensive-security/scan-results/pentest-goals-card
+  --offensive-security-scan-results-pentest-goals-card-bg-color: var(
+    --common-white
+  );
+  --offensive-security-scan-results-pentest-goals-card-border: 1px solid
+    var(--border-color-1);
+  --offensive-security-scan-results-pentest-goals-card-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-scan-results-pentest-goals-card-in-progress-color: var(
+    --info-main
+  );
+  --offensive-security-scan-results-pentest-goals-card-label-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-pentest-goals-card-divider-color: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-pentest-goals-card-header-bg-color: var(
+    --background-light
+  );
+  --offensive-security-scan-results-pentest-goals-card-focus-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-pentest-goals-card-border-radius-8: var(
+    --border-radius-8
+  );
+  --offensive-security-scan-results-pentest-goals-card-neutral-grey-700-color: var(
+    --neutral-grey-700
+  );
+  --offensive-security-scan-results-pentest-goals-card-neutral-grey-100-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-scan-results-pentest-goals-card-icon-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-scan-results-pentest-goals-card-stat-defended-color: var(
+    --success-main
+  );
+  --offensive-security-scan-results-pentest-goals-card-stat-exploited-color: var(
+    --error-main
+  );
+  --offensive-security-scan-results-pentest-goals-card-verdict-exploited-color: var(
+    --error-main
+  );
+  --offensive-security-scan-results-pentest-goals-card-verdict-exploited-bg-color: var(
+    --error-bg
+  );
+  --offensive-security-scan-results-pentest-goals-card-verdict-partial-color: var(
+    --offensive-security-color-a85a0f
+  );
+  --offensive-security-scan-results-pentest-goals-card-verdict-partial-bg-color: var(
+    --offensive-security-color-fdeee0
+  );
+  --offensive-security-scan-results-pentest-goals-card-verdict-weakness-color: var(
+    --info-main
+  );
+  --offensive-security-scan-results-pentest-goals-card-verdict-weakness-bg-color: var(
+    --info-light
+  );
+  --offensive-security-scan-results-pentest-goals-card-verdict-untested-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-pentest-goals-card-verdict-untested-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-scan-results-pentest-goals-card-verdict-held-color: var(
+    --success-main
+  );
+  --offensive-security-scan-results-pentest-goals-card-verdict-held-bg-color: var(
+    --success-light
+  );
+  --offensive-security-scan-results-pentest-goals-card-neutral-grey-600-color: var(
+    --neutral-grey-600
+  );
+  --offensive-security-scan-results-pentest-goals-card-text-secondary-color: var(
+    --text-secondary
+  );
+
+  // variables for offensive-security/scan-results/pentest-results
+  --offensive-security-scan-results-pentest-results-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-scan-results-pentest-results-trail-color-text-secondary-color: var(
+    --neutral-grey-500
+  );
+  --offensive-security-scan-results-pentest-results-trail-font-weight-medium-font-weight: var(
+    --font-weight-medium
+  );
+  --offensive-security-scan-results-pentest-results-trail-color-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-scan-results-pentest-results-border-color-1: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-pentest-results-border-radius-12: var(
+    --border-radius-12
+  );
+  --offensive-security-scan-results-pentest-results-background-main: var(
+    --background-main
+  );
+  --offensive-security-scan-results-pentest-results-hero-shadow: var(
+    --offensive-security-box-shadow-6
+  );
+  --offensive-security-scan-results-pentest-results-code-font-family-font-family: var(
+    --font-family-offsec
+  );
+  --offensive-security-scan-results-pentest-results-kicker-color: var(
+    --offensive-security-finding-detail-amber-kicker
+  );
+  --offensive-security-scan-results-pentest-results-pill-ok-color: var(
+    --offensive-security-finding-detail-emerald-dark
+  );
+  --offensive-security-scan-results-pentest-results-pill-ok-border: var(
+    --offensive-security-finding-detail-emerald-border
+  );
+  --offensive-security-scan-results-pentest-results-pill-ok-bg: var(
+    --offensive-security-finding-detail-emerald-bg
+  );
+  --offensive-security-scan-results-pentest-results-pill-ok-dot-bg-color: var(
+    --offensive-security-finding-detail-emerald-accent
+  );
+  --offensive-security-scan-results-pentest-results-pill-detected-color: var(
+    --offensive-security-detected-color
+  );
+  --offensive-security-scan-results-pentest-results-pill-detected-border: var(
+    --offensive-security-finding-detail-blue-border
+  );
+  --offensive-security-scan-results-pentest-results-pill-detected-bg: var(
+    --offensive-security-detected-bg
+  );
+  --offensive-security-scan-results-pentest-results-pill-detected-dot-bg-color: var(
+    --offensive-security-finding-detail-blue-accent
+  );
+  --offensive-security-scan-results-pentest-results-pill-breach-color: var(
+    --offensive-security-finding-detail-amber-kicker
+  );
+  --offensive-security-scan-results-pentest-results-pill-breach-border: var(
+    --offensive-security-finding-detail-amber-border
+  );
+  --offensive-security-scan-results-pentest-results-pill-breach-bg: var(
+    --offensive-security-finding-detail-amber-bg
+  );
+  --offensive-security-scan-results-pentest-results-pill-breach-dot-bg-color: var(
+    --offensive-security-finding-detail-amber-accent
+  );
+  --offensive-security-scan-results-pentest-results-pill-breach-dot-shadow: var(
+    --offensive-security-finding-detail-amber-shadow
+  );
+  --offensive-security-scan-results-pentest-results-primary-main-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-pentest-results-primary-main-10-bg-color: var(
+    --primary-main-10
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-blue-subtle-border: var(
+    --offensive-security-finding-detail-blue-subtle-border
+  );
+  --offensive-security-scan-results-pentest-results-primary-main-bg-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-pentest-results-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-pentest-results-neutral-grey-100-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-scan-results-pentest-results-neutral-grey-400-bg-color: var(
+    --neutral-grey-400
+  );
+  --offensive-security-scan-results-pentest-results-border-radius-8: var(
+    --border-radius-8
+  );
+  --offensive-security-scan-results-pentest-results-color-fff1ee-bg-color: var(
+    --offensive-security-color-fff1ee
+  );
+  --offensive-security-scan-results-pentest-results-color-fecdd3-border-color: var(
+    --offensive-security-color-fecdd3
+  );
+  --offensive-security-scan-results-pentest-results-color-e24a2a: var(
+    --offensive-security-color-e24a2a
+  );
+  --offensive-security-scan-results-pentest-results-color-be123c: var(
+    --offensive-security-color-be123c
+  );
+  --offensive-security-scan-results-pentest-results-glyph-code-bg: var(
+    --offensive-security-finding-detail-emerald-bg
+  );
+  --offensive-security-scan-results-pentest-results-glyph-code-border: var(
+    --offensive-security-finding-detail-emerald-border
+  );
+  --offensive-security-scan-results-pentest-results-glyph-code-color: var(
+    --offensive-security-finding-detail-emerald-accent
+  );
+  --offensive-security-scan-results-pentest-results-glyph-verify-bg: var(
+    --offensive-security-finding-detail-blue-subtle-bg
+  );
+  --offensive-security-scan-results-pentest-results-glyph-verify-border: var(
+    --offensive-security-finding-detail-blue-subtle-border
+  );
+  --offensive-security-scan-results-pentest-results-glyph-verify-color: var(
+    --offensive-security-finding-detail-blue-main
+  );
+  --offensive-security-scan-results-pentest-results-glyph-attempts-bg: var(
+    --offensive-security-finding-detail-purple-bg
+  );
+  --offensive-security-scan-results-pentest-results-glyph-attempts-border: var(
+    --offensive-security-finding-detail-purple-border
+  );
+  --offensive-security-scan-results-pentest-results-glyph-attempts-color: var(
+    --offensive-security-finding-detail-purple-main
+  );
+  --offensive-security-scan-results-pentest-results-neutral-grey-300-bg-color: var(
+    --neutral-grey-300
+  );
+  --offensive-security-scan-results-pentest-results-border-radius-4: var(
+    --border-radius-4
+  );
+  --offensive-security-scan-results-pentest-results-neutral-grey-300-border-color: var(
+    --neutral-grey-300
+  );
+  --offensive-security-scan-results-pentest-results-color-f3e8ff-bg-color: var(
+    --offensive-security-color-f3e8ff
+  );
+  --offensive-security-scan-results-pentest-results-color-7e22ce: var(
+    --offensive-security-color-7e22ce
+  );
+  --offensive-security-scan-results-pentest-results-color-e9d5ff-border-color: var(
+    --offensive-security-color-e9d5ff
+  );
+  --offensive-security-scan-results-pentest-results-color-ffe4e6-bg-color: var(
+    --offensive-security-color-ffe4e6
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-slate-900-bg-color: var(
+    --offensive-security-finding-detail-slate-900
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-slate-400-color: var(
+    --offensive-security-finding-detail-slate-400
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-slate-300-color: var(
+    --offensive-security-finding-detail-slate-300
+  );
+  --offensive-security-scan-results-pentest-results-color-38bdf8: var(
+    --offensive-security-color-38bdf8
+  );
+  --offensive-security-scan-results-pentest-results-color-rgba-56-189-248-0-1-bg-color: var(
+    --offensive-security-color-rgba-56-189-248-0-1
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-slate-700-border-color: var(
+    --offensive-security-finding-detail-slate-700
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-slate-800-bg-color: var(
+    --offensive-security-finding-detail-slate-800
+  );
+  --offensive-security-scan-results-pentest-results-common-white-color: var(
+    --common-white
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-slate-600-border-color: var(
+    --offensive-security-finding-detail-slate-600
+  );
+  --offensive-security-scan-results-pentest-results-border-radius-6: var(
+    --border-radius-6
+  );
+  --offensive-security-scan-results-pentest-results-background-light: var(
+    --background-light
+  );
+  --offensive-security-scan-results-pentest-results-neutral-grey-200-bg-color: var(
+    --neutral-grey-200
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-amber-bg: var(
+    --offensive-security-finding-detail-amber-bg
+  );
+  --offensive-security-scan-results-pentest-results-color-92400e: var(
+    --offensive-security-color-92400e
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-amber-border: var(
+    --offensive-security-finding-detail-amber-border
+  );
+  --offensive-security-scan-results-pentest-results-color-dcfce7-bg-color: var(
+    --offensive-security-color-dcfce7
+  );
+  --offensive-security-scan-results-pentest-results-color-166534: var(
+    --offensive-security-color-166534
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-green-border: var(
+    --offensive-security-finding-detail-green-border
+  );
+  --offensive-security-scan-results-pentest-results-neutral-grey-400-color: var(
+    --neutral-grey-400
+  );
+  --offensive-security-scan-results-pentest-results-neutral-grey-400-border-color: var(
+    --neutral-grey-400
+  );
+  --offensive-security-scan-results-pentest-results-border-color-1-bg-color: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-pentest-results-background-main-border-color: var(
+    --background-main
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-green-accent-bg-color: var(
+    --offensive-security-finding-detail-green-accent
+  );
+  --offensive-security-scan-results-pentest-results-color-dc2626-bg-color: var(
+    --offensive-security-color-dc2626
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-slate-400-bg-color: var(
+    --offensive-security-finding-detail-slate-400
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-green-dark-color: var(
+    --offensive-security-finding-detail-green-dark
+  );
+  --offensive-security-scan-results-pentest-results-color-fee2e2-bg-color: var(
+    --offensive-security-color-fee2e2
+  );
+  --offensive-security-scan-results-pentest-results-color-b91c1c: var(
+    --offensive-security-color-b91c1c
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-slate-100-bg-color: var(
+    --offensive-security-finding-detail-slate-100
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-slate-500-color: var(
+    --offensive-security-finding-detail-slate-500
+  );
+  --offensive-security-scan-results-pentest-results-finding-detail-green-accent-color: var(
+    --offensive-security-finding-detail-green-accent
+  );
+
+  // variables for offensive-security/scan-results/findings-list
+  --offensive-security-scan-results-findings-list-in-progress-color: var(
+    --info-main
+  );
+  --offensive-security-scan-results-findings-list-label-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-findings-list-divider-color: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-findings-list-header-bg-color: var(
+    --background-light
+  );
+  --offensive-security-scan-results-findings-list-focus-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-findings-list-border-radius-8: var(
+    --border-radius-8
+  );
+  --offensive-security-scan-results-findings-list-neutral-grey-700-color: var(
+    --neutral-grey-700
+  );
+  --offensive-security-scan-results-findings-list-icon-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-scan-results-findings-list-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-findings-list-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-scan-results-findings-list-card-bg-color: var(
+    --common-white
+  );
+  --offensive-security-scan-results-findings-list-card-border: 1px solid
+    var(--border-color-1);
+  --offensive-security-scan-results-findings-list-common-white-color: var(
+    --common-white
+  );
+  --offensive-security-scan-results-findings-list-stat-exploited-color: var(
+    --error-main
+  );
+  --offensive-security-scan-results-findings-list-stat-defended-color: var(
+    --success-main
+  );
+  --offensive-security-scan-results-findings-list-neutral-grey-500-bg-color: var(
+    --neutral-grey-500
+  );
+  --offensive-security-scan-results-findings-list-neutral-grey-600-color: var(
+    --neutral-grey-600
+  );
+  --offensive-security-scan-results-findings-list-detected-bg-color: var(
+    --offensive-security-detected-bg
+  );
+  --offensive-security-scan-results-findings-list-errored-bg-color: var(
+    --offensive-security-errored-bg
+  );
+
+  // variables for offensive-security/scan-results/summary-card
+  --offensive-security-scan-results-summary-card-caption-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-summary-card-critical-color: var(
+    --severity-critical
+  );
+  --offensive-security-scan-results-summary-card-high-color: var(
+    --severity-high
+  );
+  --offensive-security-scan-results-summary-card-medium-color: var(
+    --severity-medium
+  );
+  --offensive-security-scan-results-summary-card-low-color: var(--severity-low);
+  --offensive-security-scan-results-summary-card-divider-color: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-summary-card-header-bg-color: var(
+    --background-light
+  );
+  --offensive-security-scan-results-summary-card-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-scan-results-summary-card-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-summary-card-color-3ddc4a-bg-color: var(
+    --offensive-security-color-3ddc4a
+  );
+  --offensive-security-scan-results-summary-card-focus-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-summary-card-primary-main-bg-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-summary-card-common-white-color: var(
+    --common-white
+  );
+  --offensive-security-scan-results-summary-card-primary-dark-bg-color: var(
+    --primary-dark
+  );
+  --offensive-security-scan-results-summary-card-background-main: var(
+    --background-main
+  );
+  --offensive-security-scan-results-summary-card-primary-main-border-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-summary-card-primary-main-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-summary-card-primary-light-bg-color: var(
+    --primary-light
+  );
+  --offensive-security-scan-results-summary-card-box-shadow-3: var(
+    --box-shadow-3
+  );
+  --offensive-security-scan-results-summary-card-stat-exploited-color: var(
+    --error-main
+  );
+  --offensive-security-scan-results-summary-card-label-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-summary-card-value-color: var(
+    --text-primary
+  );
+
+  // variables for offensive-security/scan-results/goal-verdict-view/cvss
+  --offensive-security-scan-results-goal-verdict-view-cvss-label-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-goal-verdict-view-cvss-text-color: var(
+    --text-primary
+  );
+  --offensive-security-scan-results-goal-verdict-view-cvss-critical-color: var(
+    --severity-critical
+  );
+  --offensive-security-scan-results-goal-verdict-view-cvss-high-color: var(
+    --severity-high
+  );
+  --offensive-security-scan-results-goal-verdict-view-cvss-medium-color: var(
+    --severity-medium
+  );
+  --offensive-security-scan-results-goal-verdict-view-cvss-low-color: var(
+    --severity-low
+  );
+  --offensive-security-scan-results-goal-verdict-view-cvss-chip-border-radius: var(
+    --border-radius-capsule
+  );
+
+  // variables for offensive-security/scan-results/goal-verdict-view
+  // the five goal verdicts (Exploited ... Not vulnerable)
+  --offensive-security-scan-results-goal-verdict-view-verdict-exploited-color: var(
+    --error-main
+  );
+  --offensive-security-scan-results-goal-verdict-view-verdict-exploited-bg-color: var(
+    --error-bg
+  );
+  --offensive-security-scan-results-goal-verdict-view-verdict-partial-color: var(
+    --offensive-security-color-a85a0f
+  );
+  --offensive-security-scan-results-goal-verdict-view-verdict-partial-bg-color: var(
+    --offensive-security-color-fdeee0
+  );
+  --offensive-security-scan-results-goal-verdict-view-verdict-weakness-color: var(
+    --info-main
+  );
+  --offensive-security-scan-results-goal-verdict-view-verdict-weakness-bg-color: var(
+    --info-light
+  );
+  --offensive-security-scan-results-goal-verdict-view-verdict-untested-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-goal-verdict-view-verdict-untested-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-scan-results-goal-verdict-view-verdict-held-color: var(
+    --success-main
+  );
+  --offensive-security-scan-results-goal-verdict-view-verdict-held-bg-color: var(
+    --success-light
+  );
+  --offensive-security-scan-results-goal-verdict-view-primary-main-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-goal-verdict-view-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-scan-results-goal-verdict-view-border-color-1: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-goal-verdict-view-border-radius-capsule: var(
+    --border-radius-capsule
+  );
+  --offensive-security-scan-results-goal-verdict-view-neutral-grey-100-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-scan-results-goal-verdict-view-border-color-2: var(
+    --border-color-2
+  );
+  --offensive-security-scan-results-goal-verdict-view-primary-main-outline-color: var(
+    --primary-main
+  );
+  --offensive-security-scan-results-goal-verdict-view-card-bg-color: var(
+    --common-white
+  );
+  --offensive-security-scan-results-goal-verdict-view-card-border: 1px solid
+    var(--border-color-1);
+  --offensive-security-scan-results-goal-verdict-view-divider-color: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-goal-verdict-view-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-goal-verdict-view-border-radius-8: var(
+    --border-radius-8
+  );
+  --offensive-security-scan-results-goal-verdict-view-neutral-grey-200-bg-color: var(
+    --neutral-grey-200
+  );
+  --offensive-security-scan-results-goal-verdict-view-primary-main-10-bg-color: var(
+    --primary-main-10
+  );
+  --offensive-security-scan-results-goal-verdict-view-border-color-2-bg-color: var(
+    --border-color-2
+  );
+  --offensive-security-scan-results-goal-verdict-view-success-main-color: var(
+    --success-main
+  );
+  --offensive-security-scan-results-goal-verdict-view-success-main-border-color: var(
+    --success-main
+  );
+  --offensive-security-scan-results-goal-verdict-view-common-white-color: var(
+    --common-white
+  );
+  --offensive-security-scan-results-goal-verdict-view-success-main-bg-color: var(
+    --success-main
+  );
+  --offensive-security-scan-results-goal-verdict-view-border-color-1-bg-color: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-goal-verdict-view-header-bg-color: var(
+    --background-light
+  );
+  --offensive-security-scan-results-goal-verdict-view-success-light-bg-color: var(
+    --success-light
+  );
+  --offensive-security-scan-results-goal-verdict-view-background-main: var(
+    --background-main
+  );
+
+  // variables for offensive-security/scan-results/goal-verdict-view/findings
+  --offensive-security-scan-results-goal-verdict-view-findings-label-color: var(
+    --text-secondary
+  );
+  --offensive-security-scan-results-goal-verdict-view-findings-text-color: var(
+    --text-primary
+  );
+  --offensive-security-scan-results-goal-verdict-view-findings-pill-bg-color: var(
+    --neutral-grey-100
+  );
+  --offensive-security-scan-results-goal-verdict-view-findings-pill-border-radius: var(
+    --border-radius-capsule
+  );
+  --offensive-security-scan-results-goal-verdict-view-findings-row-border-color: var(
+    --border-color-1
+  );
+  --offensive-security-scan-results-goal-verdict-view-findings-row-border-radius: var(
+    --border-radius-8
+  );
+
+  // variables for offensive-security/scan-results/agent-log
+  // The log pane is a terminal transcript, so it has a dark background.
+  --offensive-security-scan-results-agent-log-bg-color: var(--background-dark);
+  --offensive-security-scan-results-agent-log-color: var(--common-white);
+  --offensive-security-scan-results-agent-log-border-radius: var(
+    --border-radius-4
+  );
+  --offensive-security-scan-results-agent-log-dim-color: var(--text-disabled);
+  --offensive-security-scan-results-agent-log-error-color: var(--error-main);
+  --offensive-security-scan-results-agent-log-success-color: var(
+    --success-main
+  );
+  --offensive-security-scan-results-agent-log-accent-color: var(--info-main);
+  --offensive-security-scan-results-agent-log-box-shadow-3: var(
+    --offensive-security-box-shadow-3
+  );
+  --offensive-security-scan-results-agent-log-color-16181d-bg-color: var(
+    --offensive-security-color-16181d
+  );
+  --offensive-security-scan-results-agent-log-common-white-color: var(
+    --common-white
+  );
+  --offensive-security-scan-results-agent-log-border-radius-6: var(
+    --border-radius-6
+  );
+  --offensive-security-scan-results-agent-log-color-b7bdc8: var(
+    --offensive-security-color-b7bdc8
+  );
+  --offensive-security-scan-results-agent-log-color-rgba-255-255-255-0-1-bg-color: var(
+    --offensive-security-color-rgba-255-255-255-0-1
+  );
+  --offensive-security-scan-results-agent-log-color-rgba-255-255-255-0-1-border-color: var(
+    --offensive-security-color-rgba-255-255-255-0-1
+  );
+  --offensive-security-scan-results-agent-log-border-radius-capsule: var(
+    --border-radius-capsule
+  );
+  --offensive-security-scan-results-agent-log-color-e5e7eb: var(
+    --offensive-security-color-e5e7eb
+  );
+  --offensive-security-scan-results-agent-log-color-3ddc4a-bg-color: var(
+    --offensive-security-color-3ddc4a
+  );
+  --offensive-security-scan-results-agent-log-neutral-grey-500-bg-color: var(
+    --neutral-grey-500
+  );
+  --offensive-security-scan-results-agent-log-color-f56565-bg-color: var(
+    --offensive-security-color-f56565
+  );
+  --offensive-security-scan-results-agent-log-link-color: var(
+    --offensive-security-color-f44336
+  );
+
+  // variables for offensive-security/finding-detail
   --offensive-security-finding-detail-exploited-color: var(--error-main);
   --offensive-security-finding-detail-exploited-bg-color: var(--error-bg);
   --offensive-security-finding-detail-defended-color: var(--success-main);
   --offensive-security-finding-detail-defended-bg-color: var(--success-light);
   --offensive-security-finding-detail-neutral-color: var(--text-secondary);
   --offensive-security-finding-detail-neutral-bg-color: var(--background-light);
-  --offensive-security-finding-detail-detected-bg-color: var(
-    --offensive-security-detected-bg
-  );
   --offensive-security-finding-detail-detected-color: var(
     --offensive-security-detected-color
-  );
-  --offensive-security-finding-detail-errored-bg-color: var(
-    --offensive-security-errored-bg
   );
   --offensive-security-finding-detail-errored-color: var(
     --offensive-security-errored-color
   );
-  --offensive-security-finding-detail-hero-shadow: var(
-    --offensive-security-finding-detail-hero-shadow
+  --offensive-security-finding-detail-code-font-family: var(
+    --font-family-offsec
   );
-  --offensive-security-finding-detail-kicker-color: var(
+  --offensive-security-finding-detail-text-primary-color: var(--text-primary);
+  --offensive-security-finding-detail-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-finding-detail-background-light: var(--background-light);
+  --offensive-security-finding-detail-border-color-1: var(--border-color-1);
+  --offensive-security-finding-detail-text-disabled-color: var(--text-disabled);
+
+  // variables for offensive-security/finding-detail/finding-nav
+  --offensive-security-finding-detail-finding-nav-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-finding-detail-finding-nav-neutral-grey-600-color: var(
+    --neutral-grey-600
+  );
+
+  // variables for offensive-security/finding-detail/hero
+  --offensive-security-finding-detail-hero-border-color-1: var(
+    --border-color-1
+  );
+  --offensive-security-finding-detail-hero-border-radius-8: var(
+    --border-radius-8
+  );
+  --offensive-security-finding-detail-hero-background-main: var(
+    --background-main
+  );
+  --offensive-security-finding-detail-hero-box-shadow-3: var(--box-shadow-3);
+  --offensive-security-finding-detail-hero-warn-dark-color: var(--warn-dark);
+  --offensive-security-finding-detail-hero-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-finding-detail-hero-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-finding-detail-hero-background-light: var(
+    --background-light
+  );
+  --offensive-security-finding-detail-hero-pill-breach-color: var(
     --offensive-security-finding-detail-amber-kicker
   );
-  --offensive-security-finding-detail-pill-breach-color: var(
-    --offensive-security-finding-detail-amber-kicker
-  );
-  --offensive-security-finding-detail-pill-breach-border: var(
+  --offensive-security-finding-detail-hero-pill-breach-border: var(
     --offensive-security-finding-detail-amber-border
   );
-  --offensive-security-finding-detail-pill-breach-bg: var(
+  --offensive-security-finding-detail-hero-pill-breach-bg: var(
     --offensive-security-finding-detail-amber-bg
   );
-  --offensive-security-finding-detail-pill-breach-dot: var(
+  --offensive-security-finding-detail-hero-pill-breach-dot: var(
     --offensive-security-finding-detail-amber-accent
   );
-  --offensive-security-finding-detail-pill-breach-dot-shadow: var(
+  --offensive-security-finding-detail-hero-pill-breach-dot-shadow: var(
     --offensive-security-finding-detail-amber-shadow
   );
-  --offensive-security-finding-detail-pill-defended-color: var(
+  --offensive-security-finding-detail-hero-pill-defended-color: var(
     --offensive-security-finding-detail-green-dark
   );
-  --offensive-security-finding-detail-pill-defended-border: var(
+  --offensive-security-finding-detail-hero-pill-defended-border: var(
     --offensive-security-finding-detail-green-border
   );
-  --offensive-security-finding-detail-pill-defended-bg: var(
+  --offensive-security-finding-detail-hero-pill-defended-bg: var(
     --offensive-security-finding-detail-green-bg
   );
-  --offensive-security-finding-detail-pill-defended-dot: var(
+  --offensive-security-finding-detail-hero-pill-defended-dot: var(
     --offensive-security-finding-detail-green-accent
   );
-  --offensive-security-finding-detail-pill-ok-color: var(
+  --offensive-security-finding-detail-hero-pill-ok-color: var(
     --offensive-security-finding-detail-emerald-dark
   );
-  --offensive-security-finding-detail-pill-ok-border: var(
+  --offensive-security-finding-detail-hero-pill-ok-border: var(
     --offensive-security-finding-detail-emerald-border
   );
-  --offensive-security-finding-detail-pill-ok-bg: var(
+  --offensive-security-finding-detail-hero-pill-ok-bg: var(
     --offensive-security-finding-detail-emerald-bg
   );
-  --offensive-security-finding-detail-pill-ok-dot: var(
+  --offensive-security-finding-detail-hero-pill-ok-dot: var(
     --offensive-security-finding-detail-emerald-accent
   );
-  --offensive-security-finding-detail-pill-detected-color: var(
+  --offensive-security-finding-detail-hero-pill-detected-color: var(
     --offensive-security-detected-color
   );
-  --offensive-security-finding-detail-pill-detected-border: var(
+  --offensive-security-finding-detail-hero-pill-detected-border: var(
     --offensive-security-finding-detail-blue-border
   );
-  --offensive-security-finding-detail-pill-detected-bg: var(
+  --offensive-security-finding-detail-hero-pill-detected-bg: var(
     --offensive-security-detected-bg
   );
-  --offensive-security-finding-detail-pill-detected-dot: var(
+  --offensive-security-finding-detail-hero-pill-detected-dot: var(
     --offensive-security-finding-detail-blue-accent
   );
-  --offensive-security-finding-detail-glyph-code-bg: var(
-    --offensive-security-finding-detail-emerald-bg
+
+  // variables for offensive-security/finding-detail/card
+  --offensive-security-finding-detail-card-border-color-1: var(
+    --border-color-1
   );
-  --offensive-security-finding-detail-glyph-code-border: var(
-    --offensive-security-finding-detail-emerald-border
+  --offensive-security-finding-detail-card-border-radius-8: var(
+    --border-radius-8
   );
-  --offensive-security-finding-detail-glyph-code-color: var(
+  --offensive-security-finding-detail-card-background-main: var(
+    --background-main
+  );
+  --offensive-security-finding-detail-card-box-shadow-3: var(--box-shadow-3);
+  --offensive-security-finding-detail-card-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-finding-detail-card-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-finding-detail-card-neutral-grey-500-color: var(
+    --neutral-grey-500
+  );
+
+  // variables for offensive-security/finding-detail/evidence-item
+  --offensive-security-finding-detail-evidence-item-code-font-family: var(
+    --font-family-offsec
+  );
+  --offensive-security-finding-detail-evidence-item-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-finding-detail-evidence-item-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-finding-detail-evidence-item-info-main-color: var(
+    --info-main
+  );
+  --offensive-security-finding-detail-evidence-item-info-light-bg-color: var(
+    --info-light
+  );
+  --offensive-security-finding-detail-evidence-item-border-radius-4: var(
+    --border-radius-4
+  );
+  --offensive-security-finding-detail-evidence-item-success-main-color: var(
+    --success-main
+  );
+  --offensive-security-finding-detail-evidence-item-success-light-bg-color: var(
+    --success-light
+  );
+  --offensive-security-finding-detail-evidence-item-error-main-color: var(
+    --error-main
+  );
+  --offensive-security-finding-detail-evidence-item-error-light-bg-color: var(
+    --error-light
+  );
+
+  // variables for offensive-security/finding-detail/stack-frames
+  --offensive-security-finding-detail-stack-frames-code-font-family: var(
+    --font-family-offsec
+  );
+  --offensive-security-finding-detail-stack-frames-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-finding-detail-stack-frames-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-finding-detail-stack-frames-border-color-1: var(
+    --border-color-1
+  );
+  --offensive-security-finding-detail-stack-frames-border-radius-6: var(
+    --border-radius-6
+  );
+  --offensive-security-finding-detail-stack-frames-success-main-color: var(
+    --success-main
+  );
+  --offensive-security-finding-detail-stack-frames-success-light-bg-color: var(
+    --success-light
+  );
+
+  // variables for offensive-security/finding-detail/reproduce-steps
+  --offensive-security-finding-detail-reproduce-steps-code-font-family: var(
+    --font-family-offsec
+  );
+  --offensive-security-finding-detail-reproduce-steps-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-finding-detail-reproduce-steps-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-finding-detail-reproduce-steps-step-num-color: var(
     --offensive-security-finding-detail-emerald-accent
   );
-  --offensive-security-finding-detail-glyph-verify-bg: var(
-    --offensive-security-finding-detail-blue-subtle-bg
+  --offensive-security-finding-detail-reproduce-steps-step-num-border: var(
+    --offensive-security-finding-detail-emerald-border
   );
-  --offensive-security-finding-detail-glyph-verify-border: var(
-    --offensive-security-finding-detail-blue-subtle-border
+  --offensive-security-finding-detail-reproduce-steps-step-num-bg: var(
+    --offensive-security-finding-detail-emerald-bg
   );
-  --offensive-security-finding-detail-glyph-verify-color: var(
-    --offensive-security-finding-detail-blue-main
+  --offensive-security-finding-detail-reproduce-steps-step-code-color: var(
+    --offensive-security-finding-detail-slate-900
   );
-  --offensive-security-finding-detail-glyph-attempts-bg: var(
-    --offensive-security-finding-detail-purple-bg
-  );
-  --offensive-security-finding-detail-glyph-attempts-border: var(
-    --offensive-security-finding-detail-purple-border
-  );
-  --offensive-security-finding-detail-glyph-attempts-color: var(
-    --offensive-security-finding-detail-purple-main
-  );
-  --offensive-security-finding-detail-glyph-impact-bg: var(
-    --offensive-security-finding-detail-amber-bg
-  );
-  --offensive-security-finding-detail-glyph-impact-border: var(
-    --offensive-security-finding-detail-amber-border
-  );
-  --offensive-security-finding-detail-glyph-impact-color: var(
-    --offensive-security-finding-detail-amber-accent
-  );
-  --offensive-security-finding-detail-glyph-risk-bg: var(
+  --offensive-security-finding-detail-reproduce-steps-step-code-bg: var(
     --offensive-security-finding-detail-slate-100
   );
-  --offensive-security-finding-detail-glyph-risk-border: var(
+  --offensive-security-finding-detail-reproduce-steps-step-code-border: var(
     --offensive-security-finding-detail-slate-300
   );
-  --offensive-security-finding-detail-glyph-risk-color: var(
-    --offensive-security-finding-detail-slate-600
-  );
-  --offensive-security-finding-detail-term-bg: var(
-    --offensive-security-finding-detail-term-bg
-  );
-  --offensive-security-finding-detail-term-border: var(
-    --offensive-security-finding-detail-slate-800
-  );
-  --offensive-security-finding-detail-term-bar-bg: var(
-    --offensive-security-finding-detail-slate-900
-  );
-  --offensive-security-finding-detail-term-fname-color: var(
-    --offensive-security-finding-detail-slate-400
-  );
-  --offensive-security-finding-detail-term-lang-color: var(
-    --offensive-security-finding-detail-slate-500
-  );
-  --offensive-security-finding-detail-term-lang-border: var(
-    --offensive-security-finding-detail-slate-700
-  );
-  --offensive-security-finding-detail-term-copy-color: var(
-    --offensive-security-finding-detail-slate-200
-  );
-  --offensive-security-finding-detail-term-copy-bg: var(
-    --offensive-security-finding-detail-slate-800
-  );
-  --offensive-security-finding-detail-term-copy-border: var(
-    --offensive-security-finding-detail-slate-700
-  );
-  --offensive-security-finding-detail-term-copy-hover-bg: var(
-    --offensive-security-finding-detail-slate-700
-  );
-  --offensive-security-finding-detail-term-copy-hover-border: var(
-    --offensive-security-finding-detail-slate-600
-  );
-  --offensive-security-finding-detail-term-copy-done-color: var(
-    --offensive-security-finding-detail-emerald-light
-  );
-  --offensive-security-finding-detail-term-copy-done-border: var(
-    --offensive-security-finding-detail-emerald-accent
-  );
-  --offensive-security-finding-detail-term-copy-done-bg: var(
-    --offensive-security-finding-detail-emerald-tint
-  );
-  --offensive-security-finding-detail-code-color: var(
-    --offensive-security-finding-detail-slate-200
-  );
-  --offensive-security-finding-detail-step-num-color: var(
-    --offensive-security-finding-detail-emerald-accent
-  );
-  --offensive-security-finding-detail-step-num-border: var(
-    --offensive-security-finding-detail-emerald-border
-  );
-  --offensive-security-finding-detail-step-num-bg: var(
-    --offensive-security-finding-detail-emerald-bg
-  );
-  --offensive-security-finding-detail-step-code-color: var(
-    --offensive-security-finding-detail-slate-900
-  );
-  --offensive-security-finding-detail-step-code-bg: var(
-    --offensive-security-finding-detail-slate-100
-  );
-  --offensive-security-finding-detail-step-code-border: var(
-    --offensive-security-finding-detail-slate-300
-  );
-  --offensive-security-finding-detail-surface-color: var(
-    --offensive-security-finding-detail-blue-main
-  );
-  --offensive-security-finding-detail-surface-bg: var(
-    --offensive-security-finding-detail-blue-subtle-bg
-  );
-  --offensive-security-finding-detail-surface-border: var(
-    --offensive-security-finding-detail-blue-subtle-border
-  );
-  --offensive-security-finding-detail-surface-ok-color: var(
-    --offensive-security-finding-detail-emerald-accent
-  );
-  --offensive-security-finding-detail-surface-ok-border: var(
-    --offensive-security-finding-detail-emerald-border
-  );
-  --offensive-security-finding-detail-surface-ok-bg: var(
-    --offensive-security-finding-detail-emerald-bg
-  );
-  --offensive-security-finding-detail-btn-color: var(
-    --offensive-security-finding-detail-slate-900
-  );
-  --offensive-security-finding-detail-btn-border: var(
-    --offensive-security-finding-detail-slate-300
-  );
-  --offensive-security-finding-detail-btn-hover-bg: var(
-    --offensive-security-finding-detail-slate-50
-  );
-  --offensive-security-finding-detail-btn-hover-border: var(
-    --offensive-security-finding-detail-slate-400
-  );
-  --offensive-security-finding-detail-score-weak-color: var(
-    --offensive-security-finding-detail-amber-accent
-  );
-  --offensive-security-finding-detail-score-mod-color: var(
-    --offensive-security-finding-detail-blue-main
-  );
-  --offensive-security-finding-detail-score-strong-color: var(
-    --offensive-security-finding-detail-green-accent
-  );
-  --offensive-security-finding-detail-score-bar-bg: var(
-    --offensive-security-finding-detail-slate-200
-  );
-  --offensive-security-finding-detail-score-bar-fill: var(
-    --offensive-security-finding-detail-score-gradient
-  );
-  --offensive-security-finding-detail-score-why-color: var(
-    --offensive-security-finding-detail-blue-main
-  );
-  --offensive-security-finding-detail-score-why-hover-color: var(
-    --offensive-security-finding-detail-blue-dark
-  );
-  --offensive-security-finding-detail-drawer-bg: var(--common-white);
-  --offensive-security-finding-detail-drawer-border: 1px solid
-    var(--border-color-1);
-  --offensive-security-finding-detail-drawer-shadow: var(--box-shadow-6);
-  --offensive-security-finding-detail-overlay-bg: var(
-    --backdrop-overlay-background
-  );
-  --offensive-security-finding-detail-code-font-family: var(--font-family-mono);
+
+  // variables for upload-app/status
+  --upload-app-status-border-color-1: var(--border-color-1);
+  --upload-app-status-inline-progress-failed-bg-color: var(--error-main);
 
   // variables for top-nav/knowledge-base/panel
   --top-nav-knowledge-base-panel-header-background: var(--primary-main);

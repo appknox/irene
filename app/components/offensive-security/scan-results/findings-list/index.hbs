@@ -1,58 +1,238 @@
-<div local-class='findings-card' data-test-offensiveSecurity-findingsList>
-  <div local-class='findings-header'>
-    <AkTypography @variant='body1' @fontWeight='bold' local-class='findings-title'>
-      {{t 'offensiveSecurity.findings'}}
-    </AkTypography>
+<div local-class='findings-root' data-test-offensiveSecurity-findingsList>
+  <div local-class='intro-row'>
+    <p
+      class='offsec-prose'
+      local-class='intro'
+      data-test-offensiveSecurity-findingsList-intro
+    >
+      {{t 'offensiveSecurity.defensesIntro'}}
+    </p>
 
-    <AkTypography @variant='body2' @color='textSecondary' local-class='findings-subtitle'>
-      {{t 'offensiveSecurity.findingsSubtitle'}}
-    </AkTypography>
+    {{#if @scan.isInProgress}}
+      <span
+        local-class='updating-live'
+        data-test-offensiveSecurity-findingsList-updatingLive
+      >
+        <AkIcon @iconName='autorenew' @size='small' local-class='spinner' />
+        {{t 'offensiveSecurity.updatingLive'}}
+      </span>
+    {{/if}}
   </div>
 
-  {{#if this.hasFindings}}
-    <AkStack @direction='column' @spacing='2' local-class='groups-list'>
-      {{#each this.groupedFindings as |group|}}
-        {{! template-lint-disable require-presentational-children }}
-        <AkStack
-          @alignItems='center'
-          @justifyContent='space-between'
-          @width='full'
-          local-class='group-card group-header'
-          role='button'
-          tabindex='0'
-          {{on 'click' (fn this.handleCategoryClick group)}}
-          {{on 'keydown' (fn this.handleCategoryKeydown group)}}
-          data-test-offensiveSecurity-findingsList-group={{group.key}}
-          data-test-offensiveSecurity-findingsList-groupHeader={{group.key}}
-        >
-          <AkStack @alignItems='center' @spacing='0.5'>
-            <AkTypography
-              @variant='subtitle2'
-              @fontWeight='bold'
-              local-class='group-title'
-              data-test-offensiveSecurity-findingsList-groupTitle
-            >
-              {{group.title}}
-            </AkTypography>
-            <span local-class='group-count'>({{group.findings.length}})</span>
-          </AkStack>
+  {{#if this.runOutcomeLine}}
+    <p
+      class='offsec-prose'
+      local-class='run-outcome'
+      data-test-offensiveSecurity-findingsList-runOutcome
+    >
+      {{#if this.runVerdict}}
+        <strong data-test-offensiveSecurity-findingsList-verdict>
+          {{t (concat 'offensiveSecurity.runVerdict.' this.runVerdict)}}
+        </strong>
+      {{/if}}
+      {{this.runOutcomeLine}}
+    </p>
+  {{/if}}
 
-          <AkIcon
-            @iconName='chevron-right'
-            @color='textSecondary'
-            local-class='group-nav-icon'
-            data-test-offensiveSecurity-findingsList-expandIcon
-          />
-        </AkStack>
-      {{/each}}
-    </AkStack>
-  {{else}}
-  <AkTypography @variant='body2' @color='textSecondary' data-test-offensiveSecurity-findingsList-empty>
-    {{if
-    @scan.isInProgress
-    (t 'offensiveSecurity.findingsRecording')
-    (t 'offensiveSecurity.noFindings')
-    }}
-  </AkTypography>
+  {{#if this.hasFindings}}
+    <section
+      local-class='posture-card'
+      data-test-offensiveSecurity-findingsList-posture
+    >
+      <div local-class='posture-header'>
+        <h3 local-class='posture-title'>
+          {{t 'offensiveSecurity.defensePosture'}}
+        </h3>
+
+        <span
+          local-class='posture-totals'
+          data-test-offensiveSecurity-findingsList-postureTotals
+        >
+          {{t
+            'offensiveSecurity.postureTotals'
+            active=this.postureCounts.triggered
+            bypassed=this.postureCounts.bypassed
+            held=this.heldTotal
+            untested=this.postureCounts.untested
+            reactionCut=this.postureCounts.reaction_cut
+            notEnforced=this.postureCounts.not_enforced
+          }}
+        </span>
+      </div>
+
+      <div local-class='posture-bar'>
+        {{#each this.postureSegments as |segment|}}
+          <div
+            local-class='posture-segment segment-{{segment.key}}'
+            data-test-offensiveSecurity-findingsList-postureSegment={{segment.key}}
+            {{style flex=(concat segment.count)}}
+          >
+            {{segment.count}}
+          </div>
+        {{/each}}
+      </div>
+
+      <ul local-class='posture-legend'>
+        <li>
+          <span local-class='legend-swatch segment-bypassed'></span>
+          {{t 'offensiveSecurity.bypassedHeader'}}
+          <strong>{{this.postureCounts.bypassed}}</strong>
+        </li>
+        {{#if this.postureCounts.reaction_cut}}
+          <li data-test-offensiveSecurity-findingsList-legend='reaction_cut'>
+            <span local-class='legend-swatch segment-reaction_cut'></span>
+            {{t 'offensiveSecurity.outcome.reaction_cut'}}
+            <strong>{{this.postureCounts.reaction_cut}}</strong>
+          </li>
+        {{/if}}
+        <li>
+          <span local-class='legend-swatch segment-held'></span>
+          {{t 'offensiveSecurity.postureHeld'}}
+          <strong>{{this.postureCounts.held}}</strong>
+        </li>
+        {{#if this.postureCounts.held_inferred}}
+          <li data-test-offensiveSecurity-findingsList-legend='held_inferred'>
+            <span local-class='legend-swatch segment-held_inferred'></span>
+            {{t 'offensiveSecurity.outcome.held_inferred'}}
+            <strong>{{this.postureCounts.held_inferred}}</strong>
+          </li>
+        {{/if}}
+        <li>
+          <span local-class='legend-swatch segment-triggered'></span>
+          {{t 'offensiveSecurity.postureTriggered'}}
+          <strong>{{this.postureCounts.triggered}}</strong>
+        </li>
+        {{#if this.postureCounts.not_enforced}}
+          <li data-test-offensiveSecurity-findingsList-legend='not_enforced'>
+            <span local-class='legend-swatch segment-not_enforced'></span>
+            {{t 'offensiveSecurity.outcome.not_enforced'}}
+            <strong>{{this.postureCounts.not_enforced}}</strong>
+          </li>
+        {{/if}}
+        <li>
+          <span local-class='legend-swatch segment-untested'></span>
+          {{t 'untested'}}
+          <strong>{{this.postureCounts.untested}}</strong>
+        </li>
+      </ul>
+    </section>
+  {{/if}}
+
+  <section local-class='findings-card'>
+    <div local-class='findings-grid findings-column-header'>
+      <span>{{t 'offensiveSecurity.defensesAssessed'}}</span>
+      <span>{{t 'offensiveSecurity.checksTriggeredHeader'}}</span>
+      <span>{{t 'offensiveSecurity.bypassedHeader'}}</span>
+      <span></span>
+    </div>
+
+    {{#if this.hasFindings}}
+      <ul local-class='groups-list'>
+        {{#each this.groupedFindings as |group|}}
+          <li>
+            <button
+              type='button'
+              local-class='findings-grid group-row'
+              {{on 'click' (fn this.handleCategoryClick group)}}
+              data-test-offensiveSecurity-findingsList-group={{group.key}}
+              data-test-offensiveSecurity-findingsList-groupHeader={{group.key}}
+            >
+              <span local-class='group-title-cell'>
+                <span local-class='group-icon-box'>
+                  <AkIcon @iconName='shield' @size='small' />
+                </span>
+
+                <span local-class='group-text'>
+                  <span
+                    local-class='group-title'
+                    data-test-offensiveSecurity-findingsList-groupTitle
+                  >
+                    {{group.title}}
+                  </span>
+
+                  {{#if group.summary}}
+                    <span
+                      class='offsec-prose'
+                      local-class='group-summary'
+                      title={{group.summary}}
+                      data-test-offensiveSecurity-findingsList-groupSummary
+                    >
+                      {{group.summary}}
+                    </span>
+                  {{/if}}
+
+                  <span
+                    local-class='outcome-badge {{this.outcomeClass
+                      group.status
+                    }}'
+                    data-test-offensiveSecurity-findingsList-groupOutcome={{group.status}}
+                  >
+                    {{t (concat 'offensiveSecurity.outcome.' group.status)}}
+                  </span>
+                </span>
+              </span>
+
+              <span
+                local-class='group-count'
+                data-test-offensiveSecurity-findingsList-groupCount
+              >
+                {{group.triggeredCount}}<span
+                  local-class='group-count-total'
+                >/{{group.findings.length}}</span>
+              </span>
+
+              <span
+                local-class='group-count {{unless
+                  group.bypassedCount
+                  "is-none"
+                }}'
+                data-test-offensiveSecurity-findingsList-groupBypassed
+              >
+                {{if group.bypassedCount group.bypassedCount '—'}}
+              </span>
+
+              <AkIcon
+                @iconName='chevron-right'
+                @size='small'
+                local-class='row-chevron'
+                data-test-offensiveSecurity-findingsList-expandIcon
+              />
+            </button>
+          </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <AkTypography
+        @variant='body2'
+        @color='textSecondary'
+        class='offsec-prose'
+        local-class='findings-empty'
+        data-test-offensiveSecurity-findingsList-empty
+      >
+        {{if
+          @scan.isInProgress
+          (t 'offensiveSecurity.findingsRecording')
+          (t 'offensiveSecurity.noFindings')
+        }}
+      </AkTypography>
+    {{/if}}
+  </section>
+
+  {{#if this.showBypassNote}}
+    <div
+      local-class='bypass-note'
+      data-test-offensiveSecurity-findingsList-bypassNote
+    >
+      <AkIcon @iconName='info' @size='small' local-class='bypass-note-icon' />
+
+      <p class='offsec-prose' local-class='bypass-note-text'>
+        <strong>{{t 'offensiveSecurity.bypassNotCompleted'}}</strong>
+        {{t
+          'offensiveSecurity.bypassNotCompletedDetail'
+          active=this.postureCounts.triggered
+          untested=this.postureCounts.untested
+        }}
+      </p>
+    </div>
   {{/if}}
 </div>

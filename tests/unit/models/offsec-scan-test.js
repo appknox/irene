@@ -151,17 +151,17 @@ module('Unit | Model | offsec-scan', function (hooks) {
 
   // ─── Date ──────────────────────────────────────────────────────────────────
 
-  test('scannedOn prefers completedAt and drives the label', function (assert) {
+  test('scannedOn is when the run started, even after it completes', function (assert) {
     const scan = this.store.createRecord('offsec-scan', {
       createdAt: new Date('2026-06-18T09:00:00Z'),
       completedAt: new Date('2026-07-02T10:00:00Z'),
     });
 
-    assert.strictEqual(scan.scannedOn.getTime(), scan.completedAt.getTime());
-    assert.strictEqual(scan.scannedOnLabel, '02-07-2026');
+    assert.strictEqual(scan.scannedOn.getTime(), scan.createdAt.getTime());
+    assert.strictEqual(scan.scannedOnLabel, '18-06-2026');
   });
 
-  test('scannedOn falls back to createdAt', function (assert) {
+  test('scannedOn uses createdAt while the run has not completed', function (assert) {
     const scan = this.store.createRecord('offsec-scan', {
       createdAt: new Date('2026-06-18T09:00:00Z'),
       completedAt: null,
@@ -270,4 +270,166 @@ module('Unit | Model | offsec-scan', function (hooks) {
 
     assert.strictEqual(scan.riskClass, 'low');
   });
+
+  // ─── pentestGoals & hasPentestResult ──────────────────────────────────────
+
+  test('hasPentestResult is false when no pentest data exists', function (assert) {
+    const scan = this.store.createRecord('offsec-scan', {});
+
+    assert.false(scan.hasPentestResult);
+    assert.deepEqual(scan.pentestGoals, []);
+  });
+
+  test('pentestGoals normalizes a single pentestResult dict into an array', function (assert) {
+    const goalData = {
+      goal_id: 'find-secrets',
+      goal_name: 'Find every secret this app holds or hands out',
+      package: 'owasp.mstg.uncrackable2',
+      status: 'budget_exhausted',
+      findings: [{ pattern: 'credential_assignment', value: 'secret123' }],
+    };
+
+    const scan = this.store.createRecord('offsec-scan', {
+      pentestResult: goalData,
+    });
+
+    assert.true(scan.hasPentestResult);
+    assert.strictEqual(scan.pentestGoals.length, 1);
+    assert.strictEqual(scan.pentestGoals[0].goal_id, 'find-secrets');
+  });
+
+  test('pentestGoals normalizes an array of goals from pentestResults', function (assert) {
+    const goalsData = [
+      {
+        goal_id: 'goal-1',
+        goal_name: 'Goal One',
+      },
+      {
+        goal_id: 'goal-2',
+        goal_name: 'Goal Two',
+      },
+    ];
+
+    const scan = this.store.createRecord('offsec-scan', {
+      pentestResults: goalsData,
+    });
+
+    assert.true(scan.hasPentestResult);
+    assert.strictEqual(scan.pentestGoals.length, 2);
+    assert.strictEqual(scan.pentestGoals[0].goal_id, 'goal-1');
+    assert.strictEqual(scan.pentestGoals[1].goal_id, 'goal-2');
+  });
+
+  test('pentestGoals reads pentestGoalResults ahead of an empty pentestResults', function (assert) {
+    const scan = this.store.createRecord('offsec-scan', {
+      pentestResults: [],
+      pentestGoalResults: [
+        { goal_id: 'login-bypass', goal_name: 'Login bypass' },
+        { goal_id: 'find-secrets', goal_name: 'Find secrets' },
+      ],
+    });
+
+    assert.true(scan.hasPentestResult);
+
+    assert.deepEqual(
+      scan.pentestGoals.map((goal) => goal.goal_id),
+      ['login-bypass', 'find-secrets']
+    );
+  });
+
+  test('pentestGoals falls back to pentestResults when pentestGoalResults is empty', function (assert) {
+    const scan = this.store.createRecord('offsec-scan', {
+      pentestGoalResults: [],
+      pentestResults: [{ goal_id: 'legacy-goal', goal_name: 'Legacy goal' }],
+    });
+
+    assert.strictEqual(scan.pentestGoals.length, 1);
+    assert.strictEqual(scan.pentestGoals[0].goal_id, 'legacy-goal');
+  });
+
+  test('isLoadedTerminal only holds for a finished scan whose detail is loaded', function (assert) {
+    const { COMPLETED, RUNNING } = ENUMS.OFFSEC_SCAN_STATUS;
+
+    const detailed = this.store.createRecord('offsec-scan', {
+      status: COMPLETED,
+      findings: [],
+    });
+
+    const listOnly = this.store.createRecord('offsec-scan', {
+      status: COMPLETED,
+    });
+
+    const running = this.store.createRecord('offsec-scan', {
+      status: RUNNING,
+      findings: [],
+    });
+
+    assert.true(detailed.isLoadedTerminal);
+    assert.false(
+      listOnly.isLoadedTerminal,
+      'a list payload carries no findings'
+    );
+    assert.false(running.isLoadedTerminal, 'a live scan is always refetched');
+  });
+
+  // ─── Assessment type ───────────────────────────────────────────────────────
+
+  test.each(
+    'assessment type getters read the type from either attribute',
+    [
+      [{ assessmentType: 'comprehensive' }, true, false, false],
+      [{ assessment_type: 'Comprehensive' }, true, false, false],
+      [{ assessmentType: 'resilience' }, false, true, true],
+      [{ assessment_type: 'Resilience_Only' }, false, true, true],
+    ],
+    function (assert, [attrs, comprehensive, resilienceOnly, explicit]) {
+      const scan = this.store.createRecord('offsec-scan', attrs);
+
+      assert.strictEqual(scan.isComprehensive, comprehensive);
+      assert.strictEqual(scan.isResilienceOnly, resilienceOnly);
+      assert.strictEqual(scan.isExplicitlyResilienceOnly, explicit);
+    }
+  );
+
+  test('without a stated type, goals decide: none means resilience only, but not explicitly', function (assert) {
+    const scan = this.store.createRecord('offsec-scan', { id: '1' });
+
+    assert.false(scan.isComprehensive);
+    assert.true(scan.isResilienceOnly);
+    assert.false(
+      scan.isExplicitlyResilienceOnly,
+      'it never guesses from missing data'
+    );
+  });
+
+  test('without a stated type, a scan with pentest goals is comprehensive', function (assert) {
+    const scan = this.store.createRecord('offsec-scan', {
+      id: '1',
+      pentestGoalResults: [{ goal_id: 'g1', goal_name: 'Goal' }],
+    });
+
+    assert.true(scan.hasPentestResult);
+    assert.true(scan.isComprehensive);
+    assert.false(scan.isResilienceOnly);
+    assert.false(scan.isExplicitlyResilienceOnly);
+  });
+
+  // ─── summaryObject ─────────────────────────────────────────────────────────
+
+  test.each(
+    'summaryObject reads the summary as an object whatever shape it arrives in',
+    [
+      [{ verdict: 'resisted' }, { verdict: 'resisted' }],
+      ['{"verdict":"bypassed"}', { verdict: 'bypassed' }],
+      ['not json', {}],
+      ['null', {}],
+      [null, {}],
+      [undefined, {}],
+    ],
+    function (assert, [summary, expected]) {
+      const scan = this.store.createRecord('offsec-scan', { summary });
+
+      assert.deepEqual(scan.summaryObject, expected);
+    }
+  );
 });

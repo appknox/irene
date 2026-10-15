@@ -1,0 +1,224 @@
+<div
+  local-class='new-assessment-container'
+  data-test-offensiveSecurity-newAssessment-root
+>
+  <AkBreadcrumbs::AutoTrail class='mb-4' />
+
+  <div
+    local-class='card header-card'
+    data-test-offensiveSecurity-newAssessment-headerCard
+  >
+    <AkTypography
+      @variant='h5'
+      @fontWeight='bold'
+      local-class='header-title'
+      data-test-offensiveSecurity-newAssessment-title
+    >
+      {{t 'offensiveSecurity.startNewAssessment'}}
+    </AkTypography>
+
+    <AkTypography
+      @variant='body2'
+      class='offsec-prose'
+      local-class='header-subtitle'
+      data-test-offensiveSecurity-newAssessment-subtitle
+    >
+      {{#if this.offsecNewAssessment.hasUploadedApp}}
+        {{t 'offensiveSecurity.startNewAssessmentReadySubtitle'}}
+      {{else}}
+        {{t 'offensiveSecurity.startNewAssessmentSubtitle'}}
+      {{/if}}
+    </AkTypography>
+  </div>
+
+  <div local-class='layout-grid'>
+    <ol
+      local-class='steps-list'
+      data-test-offensiveSecurity-newAssessment-steps
+    >
+      <OffensiveSecurity::NewAssessment::Step
+        @number={{1}}
+        @state={{this.uploadStepState}}
+      >
+        {{#if this.offsecNewAssessment.hasUploadedApp}}
+          <div
+            local-class='card build-card build-card-rise'
+            data-test-offensiveSecurity-newAssessment-uploadedBuildCard
+          >
+            <div local-class='platform-icon-box'>
+              <AkIcon @iconName={{if this.isIosBuild 'ios' 'android'}} />
+            </div>
+
+            <div local-class='build-meta'>
+              <AkTypography
+                @variant='body3'
+                @color='textSecondary'
+                local-class='build-label'
+                data-test-offensiveSecurity-newAssessment-uploadedBuildLabel
+              >
+                {{t 'offensiveSecurity.uploadBuild'}}
+              </AkTypography>
+
+              <div local-class='build-name-row'>
+                <AkTypography
+                  @fontWeight='bold'
+                  @noWrap={{true}}
+                  local-class='build-text'
+                  title={{this.offsecNewAssessment.uploadedFile.name}}
+                  data-test-offensiveSecurity-newAssessment-uploadedFilename
+                >
+                  {{this.offsecNewAssessment.uploadedFile.name}}
+                </AkTypography>
+
+                <AkTypography
+                  @color='textSecondary'
+                  @noWrap={{true}}
+                  local-class='build-text'
+                  data-test-offensiveSecurity-newAssessment-uploadedFileSize
+                >
+                  {{this.formattedFileSize}}
+                </AkTypography>
+              </div>
+            </div>
+
+            <AkButton
+              @variant='outlined'
+              @color='primary'
+              @type='button'
+              data-test-offensiveSecurity-newAssessment-changeBuildBtn
+              {{on 'click' this.handleChangeBuild}}
+            >
+              <:leftIcon>
+                <AkIcon @iconName='autorenew' />
+              </:leftIcon>
+
+              <:default>{{t 'offensiveSecurity.changeBuild'}}</:default>
+            </AkButton>
+          </div>
+        {{else}}
+          <section>
+            <div local-class='step-heading'>
+              <AkTypography
+                @variant='subtitle1'
+                @fontWeight='bold'
+                local-class='step-title'
+                data-test-offensiveSecurity-newAssessment-uploadStepTitle
+              >
+                {{t 'offensiveSecurity.uploadBuild'}}
+              </AkTypography>
+
+              <AkTypography
+                @variant='body2'
+                @color='textSecondary'
+                class='offsec-prose'
+                local-class='step-subtitle'
+                data-test-offensiveSecurity-newAssessment-uploadStepSubtitle
+              >
+                {{t 'offensiveSecurity.uploadBuildSubtitle'}}
+              </AkTypography>
+            </div>
+
+            <OffensiveSecurity::NewAssessment::UploadDropzone
+              @queueName={{this.fileQueueName}}
+              @isUploading={{this.uploadFile.isRunning}}
+              @progress={{this.progress}}
+              @fileName={{this.currentFile.name}}
+              @onFileAdded={{perform this.uploadFile}}
+            />
+          </section>
+        {{/if}}
+      </OffensiveSecurity::NewAssessment::Step>
+
+      <OffensiveSecurity::NewAssessment::Step
+        @number={{2}}
+        @state={{this.typeStepState}}
+      >
+        {{#if this.offsecNewAssessment.hasUploadedApp}}
+          <OffensiveSecurity::NewAssessment::AssessmentType />
+        {{else}}
+          <section
+            local-class='card locked-card'
+            data-test-offensiveSecurity-newAssessment-assessmentTypeLocked
+          >
+            <AkTypography
+              @variant='subtitle1'
+              @fontWeight='bold'
+              local-class='step-title'
+              data-test-offensiveSecurity-newAssessment-assessmentTypeLockedTitle
+            >
+              {{t 'offensiveSecurity.assessmentType'}}
+            </AkTypography>
+
+            <AkTypography
+              @variant='body2'
+              @color='textSecondary'
+              class='offsec-prose'
+              local-class='step-subtitle'
+              data-test-offensiveSecurity-newAssessment-assessmentTypeLockedNote
+            >
+              {{t 'offensiveSecurity.assessmentTypeLockedNote'}}
+            </AkTypography>
+          </section>
+        {{/if}}
+      </OffensiveSecurity::NewAssessment::Step>
+
+      <OffensiveSecurity::NewAssessment::Step
+        @number={{3}}
+        @state={{this.credentialsStepState}}
+        @isLast={{true}}
+      >
+        {{#if this.offsecNewAssessment.hasUploadedApp}}
+          <OffensiveSecurity::NewAssessment::Credentials />
+        {{else}}
+          <section
+            local-class='card locked-card'
+            data-test-offensiveSecurity-newAssessment-credentialsLocked
+          >
+            <AkTypography
+              @variant='subtitle1'
+              @fontWeight='bold'
+              local-class='step-title'
+              data-test-offensiveSecurity-newAssessment-credentialsLockedTitle
+            >
+              {{t 'offensiveSecurity.testCredentials'}}
+            </AkTypography>
+
+            <AkTypography
+              @variant='body2'
+              @color='textSecondary'
+              class='offsec-prose'
+              local-class='step-subtitle'
+              data-test-offensiveSecurity-newAssessment-credentialsLockedNote
+            >
+              {{t 'offensiveSecurity.testCredentialsLockedNote'}}
+            </AkTypography>
+          </section>
+        {{/if}}
+      </OffensiveSecurity::NewAssessment::Step>
+    </ol>
+
+    <aside local-class='summary-column'>
+      <OffensiveSecurity::NewAssessment::Summary
+        @isUploading={{this.uploadFile.isRunning}}
+        @uploadProgress={{this.progress}}
+        @uploadingFileName={{this.currentFile.name}}
+        @isIosBuild={{this.isIosBuild}}
+        @formattedFileSize={{this.formattedFileSize}}
+        @isStartingAssessment={{this.isStartingAssessment}}
+        @isBeginDisabled={{this.isBeginDisabled}}
+        @onBegin={{this.beginAssessment}}
+      />
+    </aside>
+  </div>
+</div>
+
+<ConfirmBox
+  @isActive={{this.showLeaveConfirm}}
+  @title={{t 'offensiveSecurity.leaveUploadTitle'}}
+  @description={{t 'offensiveSecurity.leaveUploadDescription'}}
+  @confirmText={{t 'offensiveSecurity.leaveAndCancelUpload'}}
+  @cancelText={{t 'offensiveSecurity.stayOnPage'}}
+  @confirmAction={{this.handleLeaveAndCancelUpload}}
+  @cancelAction={{this.handleStayOnPage}}
+  @key='offsec-leave-upload'
+/>

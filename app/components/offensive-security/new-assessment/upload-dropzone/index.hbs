@@ -1,0 +1,104 @@
+{{#let (file-queue name=@queueName onFileAdded=@onFileAdded) as |queue|}}
+  <FileDropzone @queue={{queue}} as |dropzone|>
+    <label
+      local-class='dropzone-area {{if dropzone.active "is-dragover"}} {{if
+        @isUploading
+        "is-uploading"
+      }}'
+      data-test-offensiveSecurity-newAssessment-dropzone
+    >
+      <input
+        type='file'
+        accept='.apk,.ipa,.aab'
+        local-class='hidden-file-input'
+        data-test-offensiveSecurity-newAssessment-fileInput
+        {{queue.selectFile}}
+      />
+
+      {{#if @isUploading}}
+        <AkSvg::UploadMarchBorder
+          local-class='march-border {{unless
+            this.isUploadComplete
+            "is-marching"
+          }}'
+          data-test-offensiveSecurity-newAssessment-dropzoneMarch={{if
+            this.isUploadComplete
+            'stopped'
+            'marching'
+          }}
+        />
+      {{/if}}
+
+      <OffensiveSecurity::NewAssessment::UploadDropzone::Ring
+        @isDragActive={{dropzone.active}}
+        @isUploading={{@isUploading}}
+        @progress={{@progress}}
+      />
+
+      {{#if @isUploading}}
+        <AkTypography
+          @variant='h6'
+          @fontWeight='bold'
+          local-class='dropzone-title'
+          data-test-offensiveSecurity-newAssessment-dropzoneTitle
+        >
+          {{#if this.isUploadComplete}}
+            {{t 'offensiveSecurity.uploadComplete'}}
+          {{else}}
+            {{t 'uploading'}}
+            {{@fileName}}
+          {{/if}}
+        </AkTypography>
+
+        <div local-class='progress-container'>
+          <div
+            local-class='progress-track'
+            role='progressbar'
+            aria-valuenow={{@progress}}
+            aria-valuemin='0'
+            aria-valuemax='100'
+            data-test-offensiveSecurity-newAssessment-uploadProgressBar
+          >
+            <div
+              local-class='progress-fill {{if
+                this.isUploadComplete
+                "is-complete"
+              }}'
+              {{style width=(concat @progress '%')}}
+            >
+              {{#unless this.isUploadComplete}}
+                <span local-class='progress-sheen'></span>
+              {{/unless}}
+            </div>
+          </div>
+
+          <span
+            local-class='progress-percentage'
+            data-test-offensiveSecurity-newAssessment-uploadProgressPercentage
+          >
+            {{@progress}}%
+          </span>
+        </div>
+      {{else}}
+        <AkTypography
+          @variant='h6'
+          @fontWeight='bold'
+          local-class='dropzone-title'
+          data-test-offensiveSecurity-newAssessment-dropzoneTitle
+        >
+          {{t 'offensiveSecurity.dropAppToBrowse'}}
+        </AkTypography>
+
+        <AkTypography
+          @variant='body2'
+          @color='textSecondary'
+          class='offsec-prose'
+          local-class='dropzone-notice'
+          data-test-offensiveSecurity-newAssessment-dropzoneNotice
+        >
+          {{t 'offensiveSecurity.dropAppNotice'}}
+        </AkTypography>
+      {{/if}}
+    </label>
+  </FileDropzone>
+{{/let}}

@@ -1,0 +1,59 @@
+.results-root {
+  padding: 1.5em;
+
+  @media (max-width: 600px) {
+    padding: 0.5em 0;
+  }
+}
+
+// on a narrow screen the trail wraps between crumbs instead of splitting a word ("Result s")
+.breadcrumbs {
+  flex-wrap: wrap;
+  overflow-wrap: normal;
+}
+
+.tabs {
+  display: flex;
+  gap: 1.71429em;
+  border-bottom: 1px solid var(--offensive-security-run-results-border-color-1);
+}
+
+.tab {
+  position: relative;
+  padding: 0.85714em 0.28571em;
+  border: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+  color: var(--offensive-security-run-results-text-secondary-color);
+  background-color: transparent;
+
+  &:hover {
+    color: var(--offensive-security-run-results-text-primary-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid
+      var(--offensive-security-run-results-primary-main-outline-color);
+    outline-offset: 2px;
+  }
+
+  &.is-active {
+    color: var(--offensive-security-run-results-text-primary-color);
+
+    &::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      border-radius: 2px;
+      background-color: var(
+        --offensive-security-run-results-primary-main-bg-color
+      );
+    }
+  }
+}

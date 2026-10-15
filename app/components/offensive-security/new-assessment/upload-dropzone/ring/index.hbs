@@ -1,0 +1,49 @@
+<span
+  local-class='upload-ring {{if @isDragActive "is-hot"}}'
+  aria-hidden='true'
+  data-test-offensiveSecurity-newAssessment-uploadRing
+>
+  {{#if this.showPing}}
+    <span
+      local-class='ring-ping {{if @isDragActive "hot"}}'
+      data-test-offensiveSecurity-newAssessment-uploadRingPing
+    ></span>
+  {{/if}}
+
+  <AkSvg::UploadProgressRing
+    local-class='ring-svg {{if this.hasProgress "has-progress"}}'
+    data-test-offensiveSecurity-newAssessment-uploadRingProgress={{if
+      this.hasProgress
+      'shown'
+      'hidden'
+    }}
+    {{style strokeDashoffset=this.dashOffset}}
+  />
+
+  <span
+    local-class='ring-core {{if this.isComplete "is-complete"}} {{if
+      @isDragActive
+      "is-hot"
+    }}'
+  >
+    {{#if this.isComplete}}
+      <AkIcon
+        @iconName='check'
+        local-class='ring-check'
+        data-test-offensiveSecurity-newAssessment-dropzoneComplete
+      />
+    {{else}}
+      <AkSvg::UploadFileArrow
+        local-class='file-arrow {{if this.isActive "is-moving"}} {{if
+          @isDragActive
+          "is-fast"
+        }}'
+        data-test-offensiveSecurity-newAssessment-uploadRingArrow={{if
+          this.isActive
+          'moving'
+          'idle'
+        }}
+      />
+    {{/if}}
+  </span>
+</span>

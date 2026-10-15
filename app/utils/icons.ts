@@ -22,6 +22,7 @@ export const MaterialSymbolsSet = [
   'edit-outline',
   'note-add',
   'refresh',
+  'autorenew',
   'arrow-left',
   'arrow-right',
   'arrow-right-alt',
@@ -210,6 +211,8 @@ export const MaterialSymbolsSet = [
   'key-outline',
   'token-outline',
   'commit',
+  'target',
+  'swap-horiz',
 ] as const;
 
 export const MdiIconsSet = [

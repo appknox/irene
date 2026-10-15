@@ -22,8 +22,8 @@
 }
 
 .divider {
-  border-left: 1px solid;
-  height: 30px;
+  border-left: 1px solid var(--upload-app-status-border-color-1);
+  height: 24px;
 }
 
 .cursor-pointer {
@@ -33,4 +33,8 @@
 .popup-height {
   max-height: 70vh;
   overflow: auto;
+}
+
+.inline-status {
+  margin-top: 1em;
 }

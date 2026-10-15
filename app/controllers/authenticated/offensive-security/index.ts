@@ -24,7 +24,16 @@ export default class AuthenticatedOffensiveSecurityIndexController extends Contr
       scan_resilience: { type: 'string' as const },
     },
     {
+      scan_status: { type: 'string' as const },
+    },
+    {
+      scan_type: { type: 'string' as const },
+    },
+    {
       scan_sort: { type: 'string' as const },
+    },
+    {
+      scan_sort_by: { type: 'string' as const },
     },
   ];
 
@@ -33,7 +42,10 @@ export default class AuthenticatedOffensiveSecurityIndexController extends Contr
   scan_query = '';
   scan_platform = 'all';
   scan_resilience = 'all';
+  scan_status = 'all';
+  scan_type = 'all';
   scan_sort = 'desc';
+  scan_sort_by = 'target';
 
   get breadcrumbs(): AkBreadcrumbsItemProps {
     return {

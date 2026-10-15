@@ -2,7 +2,7 @@
   <button
     type='button'
     local-class='log-backdrop'
-    aria-label='Close expanded terminal'
+    aria-label={{t 'offensiveSecurity.collapseTerminal'}}
     {{on 'click' this.toggleExpand}}
     data-test-offensiveSecurity-agentLog-backdrop
   />
@@ -11,7 +11,10 @@
 <AkStack
   @direction='column'
   @spacing='2'
-  local-class='log-card {{if this.isExpanded "is-expanded"}}'
+  local-class='log-card {{if this.isExpanded "is-expanded"}} {{if
+    @isEmbedded
+    "is-embedded"
+  }}'
   class='p-3'
   data-test-offensiveSecurity-agentLog
 >
@@ -22,26 +25,52 @@
     local-class='log-header'
   >
     <AkStack @alignItems='center' @spacing='1.5'>
-      <AkTypography @variant='body1' @fontWeight='medium'>
-        {{t 'offensiveSecurity.attackRun'}}
+      <AkTypography
+        @variant='body1'
+        @fontWeight='medium'
+        local-class='log-title'
+      >
+        {{if
+          @isEmbedded
+          (t 'offensiveSecurity.liveLogs')
+          (t 'offensiveSecurity.attackRun')
+        }}
       </AkTypography>
 
       {{#if (and this.isExpanded (gt this.styledLines.length 0))}}
         <span local-class='line-count-badge'>
-          {{this.styledLines.length}} lines
+          {{t 'offensiveSecurity.linesCount' count=this.styledLines.length}}
         </span>
       {{/if}}
     </AkStack>
 
     <AkStack @alignItems='center' @spacing='1'>
-      <OffensiveSecurity::StatusChip @scan={{@scan}} />
+      {{#if @isEmbedded}}
+        <span
+          local-class='streaming-badge'
+          data-test-offensiveSecurity-streamingBadge={{this.logStatus}}
+        >
+          <span local-class='streaming-dot dot-{{this.logStatus}}'></span>
+          {{this.logStatusLabel}}
+        </span>
+      {{else if (not @isEmbedded)}}
+        <OffensiveSecurity::StatusChip @scan={{@scan}} />
+      {{/if}}
 
       {{#if (gt this.styledLines.length 15)}}
         <AkIconButton
           @size='small'
           @variant='default'
-          aria-label={{if this.isScrolledUp 'Jump to latest' 'Scroll to top'}}
-          title={{if this.isScrolledUp 'Jump to latest' 'Scroll to top'}}
+          aria-label={{if
+            this.isScrolledUp
+            (t 'offensiveSecurity.jumpToLatest')
+            (t 'offensiveSecurity.scrollToTop')
+          }}
+          title={{if
+            this.isScrolledUp
+            (t 'offensiveSecurity.jumpToLatest')
+            (t 'offensiveSecurity.scrollToTop')
+          }}
           local-class='scroll-nav-btn'
           {{on 'click' this.scrollNav}}
           data-test-offensiveSecurity-agentLog-scrollNav
@@ -56,13 +85,25 @@
       <AkIconButton
         @size='small'
         @variant='default'
-        aria-label={{if this.isExpanded (t 'offensiveSecurity.collapseTerminal') (t 'offensiveSecurity.expandTerminal')}}
-        title={{if this.isExpanded 'Collapse terminal (Esc)' 'Expand terminal'}}
+        aria-label={{if
+          this.isExpanded
+          (t 'offensiveSecurity.collapseTerminal')
+          (t 'offensiveSecurity.expandTerminal')
+        }}
+        title={{if
+          this.isExpanded
+          (t 'offensiveSecurity.collapseTerminal')
+          (t 'offensiveSecurity.expandTerminal')
+        }}
         local-class='expand-btn'
         {{on 'click' this.toggleExpand}}
         data-test-offensiveSecurity-agentLog-expandBtn
       >
-        <AkIcon @iconName={{if this.isExpanded 'close' 'open-in-full'}} />
+        {{#if this.isExpanded}}
+          <AkSvg::CollapseCorners local-class='expand-icon-svg' />
+        {{else}}
+          <AkSvg::ExpandCorners local-class='expand-icon-svg' />
+        {{/if}}
       </AkIconButton>
     </AkStack>
   </AkStack>
@@ -70,7 +111,9 @@
   <div local-class='log-body-container'>
     {{#if this.showInProgress}}
       <div local-class='log-pane' data-test-offensiveSecurity-agentLog-pane>
-        <div local-class='log-line dim'>{{this.statusMessage}}{{this.dotsText}}</div>
+        <div
+          local-class='log-line dim'
+        >{{this.statusMessage}}{{this.dotsText}}</div>
       </div>
     {{else if @isLoading}}
       <AkSkeleton @width='100%' @height={{if this.isExpanded '100%' '320px'}} />
@@ -90,7 +133,7 @@
                 rel='noopener noreferrer'
                 local-class='log-direct-link'
               >
-                Open log file directly ↗
+                {{t 'offensiveSecurity.openLogFile'}}
               </a>
             </div>
           {{/if}}
@@ -105,10 +148,12 @@
         {{on 'scroll' this.handleScroll}}
       >
         {{#each this.styledLines as |line|}}
-          <div local-class='log-line {{line.tone}}'>{{line.text}}</div>
+          <div
+            local-class='log-line {{line.tone}}'
+            data-test-offensiveSecurity-agentLog-line
+          >{{line.text}}</div>
         {{/each}}
       </div>
-
     {{/if}}
   </div>
 </AkStack>

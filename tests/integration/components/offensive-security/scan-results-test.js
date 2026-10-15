@@ -1,9 +1,10 @@
+import { measureBlackMargins } from 'irene/components/offensive-security/scan-results';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
 import { setupBrowserFakes } from 'ember-browser-services/test-support';
-import { render, click, findAll } from '@ember/test-helpers';
+import { render, click, findAll, waitUntil } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
 import { Response } from 'miragejs';
@@ -43,22 +44,36 @@ const SELECTORS = {
   failureBanner: '[data-test-offensiveSecurity-scanResults-failureBanner]',
   summaryCard: '[data-test-offensiveSecurity-summaryCard]',
   summaryStat: '[data-test-offensiveSecurity-summaryCard-stat]',
-  summaryRisk: '[data-test-offensiveSecurity-summaryCard-risk]',
-  summaryUnassessed: '[data-test-offensiveSecurity-summaryCard-unassessed]',
+  summaryStatLabel: '[data-test-offensiveSecurity-summaryCard-statLabel]',
+  summaryStatValue: '[data-test-offensiveSecurity-summaryCard-statValue]',
+  summaryBreakdown: '[data-test-offensiveSecurity-summaryCard-breakdown]',
+  summaryBand: '[data-test-offensiveSecurity-summaryCard-band]',
+  summaryCaption: '[data-test-offensiveSecurity-summaryCard-caption]',
   artifactsCard: '[data-test-offensiveSecurity-artifactsCard]',
   artifactRow: '[data-test-offensiveSecurity-artifactsCard-row]',
   artifactEmpty: '[data-test-offensiveSecurity-artifactsCard-empty]',
-  findingsList: '[data-test-offensiveSecurity-findingsList]',
-  findingRow: '[data-test-offensiveSecurity-findingsList-row]',
-  findingsEmpty: '[data-test-offensiveSecurity-findingsList-empty]',
-  groupTitle: '[data-test-offensiveSecurity-findingsList-groupTitle]',
-  groupHeader: '[data-test-offensiveSecurity-findingsList-groupHeader]',
-  agentLog: '[data-test-offensiveSecurity-agentLog]',
-  agentLogInProgress: '[data-test-offensiveSecurity-agentLog-inProgress]',
-  agentLogPane: '[data-test-offensiveSecurity-agentLog-pane]',
   statusRunning: '[data-test-offensiveSecurity-statusChip-running]',
   statusCompleted: '[data-test-offensiveSecurity-statusChip-completed]',
   statusFailed: '[data-test-offensiveSecurity-statusChip-failed]',
+  deviceCard: '[data-test-offensiveSecurity-deviceCard]',
+  devicePlaceholder: '[data-test-offensiveSecurity-devicePlaceholder]',
+  deviceScreen: '[data-test-offensiveSecurity-deviceScreen]',
+  deviceOrientation: '[data-test-offensiveSecurity-deviceOrientation]',
+  deviceLiveBadge: '[data-test-offensiveSecurity-deviceLiveBadge="live"]',
+  deviceStatusPill: '[data-test-offensiveSecurity-deviceLiveBadge]',
+  deviceCaption: '[data-test-offensiveSecurity-deviceCaption]',
+  phoneFrame: '[data-test-offensiveSecurity-phoneFrame]',
+  phoneSpeakerSlit: '[data-test-offensiveSecurity-phoneSpeakerSlit]',
+  artifactsBtn: '[data-test-offensiveSecurity-summaryCard-artifactsBtn]',
+  artifactsDrawer: '[data-test-offensiveSecurity-summaryCard-artifactsDrawer]',
+  artifactsClose: '[data-test-offensiveSecurity-summaryCard-artifactsClose]',
+  runSubtitle: '[data-test-offensiveSecurity-scanResults-runSubtitle]',
+  viewResultsBtn: '[data-test-offensiveSecurity-scanResults-viewResultsBtn]',
+  platform: '[data-test-offensiveSecurity-scanResults-platform]',
+  logStatusBadge: '[data-test-offensiveSecurity-streamingBadge]',
+  novncContainer: '[data-test-NovncRfb-canvasContainer]',
+  deviceExpandBtn: '[data-test-offensiveSecurity-expandPreviewBtn]',
+  deviceBackdrop: '[data-test-offensiveSecurity-deviceModal-backdrop]',
 };
 
 const TEMPLATE = hbs`<OffensiveSecurity::ScanResults @scanId={{this.scanId}} />`;
@@ -79,6 +94,19 @@ function serveScan(test, scan) {
     ...scan.attrs,
     id: Number(request.params.id),
   }));
+}
+
+// A canvas painted white between the given margins, as a stream with black side columns
+function paintedCanvas(width, height, margin) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#ffffff';
+  context.fillRect(margin, 0, width - margin * 2, height);
+
+  return canvas;
 }
 
 module('Integration | Component | offensive-security/scan-results', (hooks) => {
@@ -107,7 +135,7 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     assert.dom(SELECTORS.header).exists();
     assert.dom(SELECTORS.header).containsText('com.example.app');
     assert.dom(SELECTORS.summaryCard).exists();
-    assert.strictEqual(findAll(SELECTORS.summaryStat).length, 3);
+    assert.strictEqual(findAll(SELECTORS.summaryStat).length, 4);
   });
 
   test('it displays target_id in the header when present in scan response', async function (assert) {
@@ -139,11 +167,18 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     assert.dom(stats[0]).containsText('10');
     assert
       .dom(stats[0])
-      .containsText(t('offensiveSecurity.protectionsDetected'));
+      .containsText(t('offensiveSecurity.summary.defensesDetected'));
     assert.dom(stats[1]).containsText('2');
-    assert.dom(stats[1]).containsText(t('offensiveSecurity.bypassed'));
+    assert
+      .dom(stats[1])
+      .containsText(t('offensiveSecurity.summary.defensesExploited'));
     assert.dom(stats[2]).containsText('4');
-    assert.dom(stats[2]).containsText(t('offensiveSecurity.resisted'));
+    assert
+      .dom(stats[2])
+      .containsText(t('offensiveSecurity.summary.defensesResisted'));
+    assert
+      .dom(stats[3])
+      .containsText(t('offensiveSecurity.summary.businessRisksConfirmed'));
   });
 
   test('it hides the unassessed caption when everything was assessed', async function (assert) {
@@ -172,6 +207,7 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
 
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
+    await click(SELECTORS.artifactsBtn);
 
     assert.dom(SELECTORS.artifactRow).exists({ count: 1 });
     assert.dom(SELECTORS.artifactsCard).exists();
@@ -185,6 +221,7 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
 
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
+    await click(SELECTORS.artifactsBtn);
 
     assert
       .dom(SELECTORS.artifactEmpty)
@@ -207,6 +244,7 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
 
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
+    await click(SELECTORS.artifactsBtn);
 
     assert
       .dom(SELECTORS.artifactRow)
@@ -232,6 +270,7 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
 
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
+    await click(SELECTORS.artifactsBtn);
 
     assert.dom(SELECTORS.artifactRow).exists({ count: 2 });
     assert
@@ -244,346 +283,204 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     assert.dom(SELECTORS.artifactsCard).containsText('20.0 MB');
   });
 
-  test('it lists findings for the scan', async function (assert) {
-    const scan = createScan(this, {
-      findings: [
-        {
-          id: 1,
-          signature_id: 'root-01',
-          name: 'Root detection',
-          category: 'root_detection',
-          outcome: 'bypassed',
-          order: 0,
-          evidence_ids: [],
-        },
-        {
-          id: 2,
-          signature_id: 'ssl-01',
-          name: 'SSL pinning',
-          category: 'ssl_pinning',
-          outcome: 'resisted',
-          order: 1,
-          evidence_ids: [],
-        },
-      ],
-    });
+  // ─── CVSS score ────────────────────────────────────────────────────────────
+
+  test('an unscored scan counts business risks, with no breakdown', async function (assert) {
+    const scan = createScan(this);
     serveScan(this, scan);
 
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
 
-    assert.dom(SELECTORS.findingsList).exists();
-    const headers = findAll(SELECTORS.groupHeader);
-    assert.strictEqual(headers.length, 2);
-    assert.dom(headers[0]).includesText('Root 01');
-    assert.dom(headers[1]).includesText('SSL 01');
+    const labels = findAll(SELECTORS.summaryStatLabel);
+
+    assert.strictEqual(labels.length, 4);
+    assert
+      .dom(labels[3])
+      .hasText(t('offensiveSecurity.summary.businessRisksConfirmed'));
+    assert.dom(SELECTORS.summaryBreakdown).doesNotExist();
+    assert.dom(SELECTORS.summaryCaption).doesNotExist();
   });
 
-  test('it lists a detected but untriggered finding with an untriggered badge', async function (assert) {
-    const scan = createScan(this, {
-      findings: [
-        {
-          id: 1,
-          signature_id: 'root-file-probe',
-          name: 'Root artifact file probe',
-          category: 'root_detection',
-          outcome: 'bypassed',
-          detected: true,
-          order: 0,
-          evidence_ids: [],
-        },
-        // Detected statically but never triggered at runtime — must still appear.
-        {
-          id: 2,
-          signature_id: 'frida-port-scan',
-          name: 'Frida port scan',
-          category: 'frida_detection',
-          outcome: 'not_attempted',
-          detected: true,
-          triggered: false,
-          order: 1,
-          evidence_ids: [],
-        },
-      ],
+  test('a scored scan counts its distinct findings, split by band', async function (assert) {
+    const scan = this.server.create('offsec-scan', 'scored', {
+      status: SCAN_STATUS.COMPLETED,
     });
     serveScan(this, scan);
 
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
 
-    const headers = findAll(SELECTORS.groupHeader);
-    assert.strictEqual(headers.length, 2);
-    assert.dom(headers[0]).includesText('Root File Probe');
-    assert.dom(headers[1]).includesText('Frida Port Scan');
-  });
+    const labels = findAll(SELECTORS.summaryStatLabel);
+    const values = findAll(SELECTORS.summaryStatValue);
 
-  test('a finding whose check fired reads Triggered, not Untriggered', async function (assert) {
-    const scan = createScan(this, {
-      findings: [
-        // outcome not_attempted (no bypass tried) but it fired at runtime — triggered.
-        {
-          id: 1,
-          signature_id: 'root-package-query',
-          name: 'Superuser package-manager query',
-          category: 'root_detection',
-          outcome: 'not_attempted',
-          detected: true,
-          triggered: true,
-          order: 0,
-          evidence_ids: [],
-        },
-      ],
-    });
-    serveScan(this, scan);
+    assert.dom(labels[3]).hasText(t('findings'));
+    assert.dom(values[3]).hasText('6');
 
-    this.set('scanId', String(scan.id));
-    await render(TEMPLATE);
+    const bands = findAll(SELECTORS.summaryBand);
+    const expected = [
+      ['critical', `1 ${t('critical')}`],
+      ['high', `2 ${t('high')}`],
+      ['low', `3 ${t('low')}`],
+    ];
 
-    assert.dom(SELECTORS.findingsList).includesText('Root Package Query');
-    assert.strictEqual(findAll(SELECTORS.groupHeader).length, 1);
-  });
-
-  test('it groups findings by dictionary key and formats the group header in title case', async function (assert) {
-    const scan = createScan(this, {
-      findings: {
-        'anti-debug-ptrace': {
-          id: 1,
-          signature_id: 'anti-debug-ptrace',
-          name: 'ptrace PTRACE_TRACEME check',
-          category: 'resilience',
-          outcome: 'bypassed',
-          order: 0,
-        },
-        'debug-settings-probe': {
-          id: 2,
-          signature_id: 'debug-settings-probe',
-          name: 'Developer-options / USB-debugging settings probe',
-          category: 'resilience',
-          outcome: 'bypassed',
-          order: 1,
-        },
-        'frida-port-scan': {
-          id: 3,
-          signature_id: 'frida-port-scan',
-          name: 'Frida server port scan (27042)',
-          category: 'resilience',
-          outcome: 'not_attempted',
-          order: 2,
-        },
-      },
-    });
-    serveScan(this, scan);
-
-    this.set('scanId', String(scan.id));
-    await render(TEMPLATE);
-
-    assert.dom(SELECTORS.findingsList).exists();
-    const headers = findAll(SELECTORS.groupHeader);
-    assert.strictEqual(headers.length, 2);
-
-    const groupTitles = new Set(
-      findAll(SELECTORS.groupTitle).map((el) => el.textContent.trim())
+    assert.strictEqual(
+      bands.length,
+      expected.length,
+      'a band with no findings is left out'
     );
-    assert.true(groupTitles.has('Anti Debug Ptrace'));
-    assert.true(groupTitles.has('Debug Settings Probe'));
-    assert.false(groupTitles.has('Frida Port Scan'));
 
-    assert.dom(SELECTORS.findingsList).containsText('Anti Debug Ptrace');
-    assert.dom(SELECTORS.findingsList).containsText('Debug Settings Probe');
+    expected.forEach(([band, text], i) => {
+      assert
+        .dom(bands[i])
+        .hasAttribute('data-test-offensiveSecurity-summaryCard-band', band)
+        .hasText(text);
+    });
+
+    assert.dom(SELECTORS.summaryCaption).doesNotExist();
   });
 
-  test('findings groups have accordions for all and format keys with slashes', async function (assert) {
-    const scan = createScan(this, {
-      findings: {
-        'anti-debug-ptrace': {
-          id: 1,
-          signature_id: 'anti-debug-ptrace',
-          name: 'ptrace PTRACE_TRACEME check',
-          category: 'resilience',
-          outcome: 'bypassed',
-          order: 0,
-        },
-        'dev-options/usb-debugging': {
-          id: 2,
-          signature_id: 'dev-options/usb-debugging',
-          name: 'Developer-options detection',
-          category: 'resilience',
-          outcome: 'bypassed',
-          order: 1,
-        },
+  test('a scored scan whose audit did not finish says some findings were not reviewed', async function (assert) {
+    const scan = this.server.create('offsec-scan', 'scored', {
+      status: SCAN_STATUS.COMPLETED,
+      cvss_scoring: {
+        distinct_scored_findings: 2,
+        count_by_cvss_severity: { Critical: 0, High: 2, Medium: 0, Low: 0 },
+        all_findings_audited: false,
       },
     });
-    serveScan(this, scan);
-
-    this.set('scanId', String(scan.id));
-    await render(TEMPLATE);
-
-    const headers = findAll(SELECTORS.groupHeader);
-    assert.strictEqual(headers.length, 2, 'Two group headers rendered');
-
-    // Key with slash formatted to Title Case
-    assert.dom(headers[1]).includesText('Dev Options USB Debugging');
-  });
-
-  test('findings are rendered as clickable group rows without child rows', async function (assert) {
-    const scan = createScan(this, {
-      findings: {
-        'debug-settings-probe': {
-          id: 1,
-          signature_id: 'debug-settings-probe',
-          name: 'Developer-options / USB-debugging settings probe',
-          category: 'resilience',
-          outcome: 'bypassed',
-          order: 0,
-        },
-        'freerasp-talsec': {
-          id: 2,
-          signature_id: 'freerasp-talsec',
-          name: 'FreeRASP / Talsec SDK',
-          category: 'resilience',
-          outcome: 'bypassed',
-          order: 1,
-        },
-      },
-    });
-    serveScan(this, scan);
-
-    this.set('scanId', String(scan.id));
-    await render(TEMPLATE);
-
-    const headers = findAll(SELECTORS.groupHeader);
-    assert.strictEqual(headers.length, 2, 'Two group rows rendered');
-
-    assert.dom(headers[0]).includesText('Debug Settings Probe');
-    assert.dom(headers[0]).includesText('(1)');
-    assert.dom(headers[1]).includesText('Freerasp Talsec');
-    assert.dom(headers[1]).includesText('(1)');
-  });
-
-  test('it groups findings when API findings object contains arrays of findings under category keys', async function (assert) {
-    const scan = createScan(this, {
-      findings: {
-        root_detection: [
-          {
-            id: 8,
-            signature_id: 'root-aggregate-guard',
-            name: 'Obfuscated aggregate root verdict method',
-            category: 'resilience',
-            outcome: 'bypassed',
-          },
-          {
-            id: 9,
-            signature_id: 'root-build-props',
-            name: 'Build tags and system properties',
-            category: 'resilience',
-            outcome: 'bypassed',
-          },
-        ],
-        debugger_detection: [
-          {
-            id: 1,
-            signature_id: 'anti-debug-ptrace',
-            name: 'ptrace check',
-            category: 'resilience',
-            outcome: 'bypassed',
-          },
-          {
-            id: 2,
-            signature_id: 'debug-settings-probe',
-            name: 'Developer-options / USB-debugging settings probe',
-            category: 'resilience',
-            outcome: 'bypassed',
-          },
-        ],
-        ssl_pinning: [
-          {
-            id: 6,
-            signature_id: 'okhttp-pinning',
-            name: 'OkHttp Certificate Pinner',
-            category: 'resilience',
-            outcome: 'bypassed',
-          },
-        ],
-      },
-    });
-    serveScan(this, scan);
-
-    this.set('scanId', String(scan.id));
-    await render(TEMPLATE);
-
-    const headers = findAll(SELECTORS.groupHeader);
-    assert.strictEqual(headers.length, 3, 'Three group headers rendered');
-
-    // Title formatting and acronym handling
-    assert.dom(headers[0]).includesText('Root Detection');
-    assert.dom(headers[0]).includesText('(2)');
-
-    assert.dom(headers[1]).includesText('Debugger Detection');
-    assert.dom(headers[1]).includesText('(2)');
-
-    assert.dom(headers[2]).includesText('SSL Pinning');
-    assert.dom(headers[2]).includesText('(1)');
-  });
-
-  test('it shows an empty state when there are no findings', async function (assert) {
-    const scan = createScan(this, { findings: [] });
     serveScan(this, scan);
 
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
 
     assert
-      .dom(SELECTORS.findingsEmpty)
-      .hasText(t('offensiveSecurity.noFindings'));
+      .dom(SELECTORS.summaryCaption)
+      .hasText(t('offensiveSecurity.summary.auditIncomplete'));
   });
 
-  test('it filters out unassessed findings from the findings list', async function (assert) {
-    const scan = createScan(this, {
-      findings: [
-        {
-          id: 1,
-          signature_id: 'root-01',
-          name: 'Root detection',
-          category: 'root_detection',
-          outcome: 'bypassed',
-          order: 0,
-          evidence_ids: [],
-        },
-        {
-          id: 2,
-          signature_id: 'usb-01',
-          name: 'USB debugging probe',
-          category: 'resilience',
-          outcome: 'not_attempted',
-          order: 1,
-          evidence_ids: [],
-        },
+  // ─── Live run ──────────────────────────────────────────────────────────────
+
+  test.each(
+    'the run card explains what the agent is doing for each status',
+    [
+      [SCAN_STATUS.QUEUED, 'offensiveSecurity.runSubtitleQueued'],
+      [SCAN_STATUS.RUNNING, 'offensiveSecurity.runSubtitleRunning'],
+      [SCAN_STATUS.COMPLETED, 'offensiveSecurity.runSubtitleCompleted'],
+      [SCAN_STATUS.FAILED, 'offensiveSecurity.runSubtitleFailed'],
+    ],
+    async function (assert, [status, subtitleKey]) {
+      const scan = createScan(this, { status });
+      serveScan(this, scan);
+
+      this.set('scanId', String(scan.id));
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.runSubtitle).hasText(t(subtitleKey));
+    }
+  );
+
+  test.each(
+    'the log badge reflects the run state',
+    [
+      [SCAN_STATUS.QUEUED, 'waiting', 'offensiveSecurity.logStatusWaiting'],
+      [
+        SCAN_STATUS.RUNNING,
+        'streaming',
+        'offensiveSecurity.logStatusStreaming',
       ],
-    });
+      [
+        SCAN_STATUS.COMPLETED,
+        'finished',
+        'offensiveSecurity.logStatusFinished',
+      ],
+      [SCAN_STATUS.FAILED, 'failed', 'failed'],
+    ],
+    async function (assert, [status, state, labelKey]) {
+      const scan = createScan(this, { status });
+      serveScan(this, scan);
+
+      this.set('scanId', String(scan.id));
+      await render(TEMPLATE);
+
+      assert
+        .dom(SELECTORS.logStatusBadge)
+        .hasAttribute('data-test-offensiveSecurity-streamingBadge', state);
+      assert.dom(SELECTORS.logStatusBadge).hasText(t(labelKey));
+    }
+  );
+
+  test.each(
+    'View results is offered once the agent has started',
+    [
+      [SCAN_STATUS.QUEUED, false],
+      [SCAN_STATUS.RUNNING, true],
+      [SCAN_STATUS.COMPLETED, true],
+      [SCAN_STATUS.FAILED, false],
+    ],
+    async function (assert, [status, visible]) {
+      const scan = createScan(this, { status });
+      serveScan(this, scan);
+
+      this.set('scanId', String(scan.id));
+      await render(TEMPLATE);
+
+      assert
+        .dom(SELECTORS.viewResultsBtn)
+        [visible ? 'exists' : 'doesNotExist']();
+    }
+  );
+
+  test('clicking View results opens the results page for the scan', async function (assert) {
+    const scan = createScan(this, { status: SCAN_STATUS.COMPLETED });
     serveScan(this, scan);
 
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
 
-    assert.dom(SELECTORS.findingsList).exists();
-    const headers = findAll(SELECTORS.groupHeader);
-    assert.strictEqual(headers.length, 1);
-    assert.dom(headers[0]).containsText('Root 01');
-    assert.dom(SELECTORS.findingsList).doesNotContainText('Resilience');
+    const router = this.owner.lookup('service:router');
+
+    assert.strictEqual(router.lastRoute, null);
+    assert
+      .dom(SELECTORS.viewResultsBtn)
+      .hasText(t('offensiveSecurity.viewResults'));
+
+    await click(SELECTORS.viewResultsBtn);
+
+    assert.strictEqual(
+      router.lastRoute,
+      'authenticated.offensive-security.results'
+    );
+    assert.deepEqual(router.lastModels, [String(scan.id)]);
   });
 
-  test('it shows an empty state when all findings are unassessed', async function (assert) {
+  test('the scan summary is hidden while the run is queued', async function (assert) {
+    const scan = createScan(this, { status: SCAN_STATUS.QUEUED });
+    serveScan(this, scan);
+
+    this.set('scanId', String(scan.id));
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.summaryCard).doesNotExist();
+  });
+
+  test('the scan summary shows live without artifacts while the run is running', async function (assert) {
+    const scan = createScan(this, { status: SCAN_STATUS.RUNNING });
+    serveScan(this, scan);
+
+    this.set('scanId', String(scan.id));
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.summaryCard).exists();
+    assert.dom(SELECTORS.summaryCard).containsText(t('offensiveSecurity.live'));
+    assert.dom(SELECTORS.artifactsBtn).doesNotExist();
+    assert.dom(SELECTORS.viewResultsBtn).exists();
+  });
+
+  test('the artifacts drawer opens from the summary and closes again', async function (assert) {
     const scan = createScan(this, {
-      findings: [
-        {
-          id: 1,
-          signature_id: 'usb-01',
-          name: 'USB debugging probe',
-          category: 'resilience',
-          outcome: 'not_attempted',
-          order: 0,
-          evidence_ids: [],
-        },
+      artifacts: [
+        { name: 'report.json', size: 2048, content_type: 'application/json' },
       ],
     });
     serveScan(this, scan);
@@ -592,9 +489,71 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     await render(TEMPLATE);
 
     assert
-      .dom(SELECTORS.findingsEmpty)
-      .hasText(t('offensiveSecurity.noFindings'));
+      .dom(SELECTORS.artifactsBtn)
+      .hasText(t('offensiveSecurity.artifactsCount', { count: 1 }));
+    assert.dom(SELECTORS.artifactsDrawer).doesNotExist();
+
+    await click(SELECTORS.artifactsBtn);
+
+    assert.dom(SELECTORS.artifactsDrawer).exists();
+    assert.dom(SELECTORS.artifactRow).exists({ count: 1 });
+
+    await click(SELECTORS.artifactsClose);
+
+    assert.dom(SELECTORS.artifactsDrawer).doesNotExist();
   });
+
+  test('the target row names the platform', async function (assert) {
+    const scan = createScan(this, { platform: 'ios' });
+    serveScan(this, scan);
+
+    this.set('scanId', String(scan.id));
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.platform).hasText(t('ios'));
+  });
+
+  test('the device panel reads Connecting until the stream is live', async function (assert) {
+    const scan = createScan(this, {
+      status: SCAN_STATUS.QUEUED,
+    });
+    serveScan(this, scan);
+
+    this.set('scanId', String(scan.id));
+    await render(TEMPLATE);
+
+    assert
+      .dom(SELECTORS.deviceStatusPill)
+      .hasText(t('offensiveSecurity.deviceConnecting'));
+    // The pill says it all, so there is no caption under the phone
+    assert.dom(SELECTORS.deviceCaption).doesNotExist();
+  });
+
+  test.each(
+    'the device preview uses the frame for the scan platform',
+    [
+      ['ios', 'ios'],
+      ['android', 'android'],
+    ],
+    async function (assert, [platform, frame]) {
+      const scan = createScan(this, { status: SCAN_STATUS.QUEUED, platform });
+      serveScan(this, scan);
+
+      this.set('scanId', String(scan.id));
+      await render(TEMPLATE);
+
+      assert
+        .dom(SELECTORS.phoneFrame)
+        .hasAttribute('data-test-offensiveSecurity-phoneFrame', frame);
+
+      // Only the Android frame has the speaker slit
+      if (platform === 'android') {
+        assert.dom(SELECTORS.phoneSpeakerSlit).exists();
+      } else {
+        assert.dom(SELECTORS.phoneSpeakerSlit).doesNotExist();
+      }
+    }
+  );
 
   // ─── Status ────────────────────────────────────────────────────────────────
 
@@ -681,6 +640,7 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
 
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
+    await click(SELECTORS.artifactsBtn);
 
     assert.dom(SELECTORS.artifactRow).exists({ count: 1 });
     await click('[data-test-offensiveSecurity-artifactsCard-download]');
@@ -690,38 +650,11 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
 
   // ─── Interaction ───────────────────────────────────────────────────────────
 
-  test('clicking a finding transitions to its detail route', async function (assert) {
-    const scan = createScan(this, {
-      findings: [
-        {
-          id: 42,
-          signature_id: 'root-01',
-          name: 'Root detection',
-          category: 'root_detection',
-          outcome: 'bypassed',
-          order: 0,
-          evidence_ids: [],
-        },
-      ],
-    });
-    serveScan(this, scan);
-
-    this.set('scanId', String(scan.id));
-    await render(TEMPLATE);
-
-    await click(SELECTORS.groupHeader);
-
-    const router = this.owner.lookup('service:router');
-
-    assert.strictEqual(
-      router.lastRoute,
-      'authenticated.offensive-security.finding'
-    );
-    assert.deepEqual(router.lastModels, [String(scan.id), '42']);
-  });
-
   test('it notifies and redirects when the scan cannot be loaded', async function (assert) {
-    this.server.get('/v2/offsec/scans/:id', () => new Response(404, {}, {}));
+    this.server.get(
+      '/v2/offsec/scans/:id',
+      () => new Response(404, {}, { detail: 'Scan not found.' })
+    );
 
     this.set('scanId', '999');
     await render(TEMPLATE);
@@ -729,10 +662,256 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     const notifications = this.owner.lookup('service:notifications');
     const router = this.owner.lookup('service:router');
 
-    assert.ok(notifications.errorMsg);
+    assert.strictEqual(notifications.errorMsg, 'Scan not found.');
     assert.strictEqual(
       router.lastRoute,
       'authenticated.offensive-security.index'
     );
+  });
+
+  test.each(
+    'the device card stays after the run ends with the stream marked ended',
+    [[SCAN_STATUS.COMPLETED], [SCAN_STATUS.FAILED]],
+    async function (assert, [status]) {
+      const scan = createScan(this, { status });
+      serveScan(this, scan);
+
+      this.set('scanId', String(scan.id));
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.deviceCard).exists();
+      assert
+        .dom(SELECTORS.deviceStatusPill)
+        .hasAttribute('data-test-offensiveSecurity-deviceLiveBadge', 'ended')
+        .hasText(t('offensiveSecurity.deviceStreamEnded'));
+      assert.dom(SELECTORS.deviceCaption).doesNotExist();
+      assert
+        .dom('[data-test-offensiveSecurity-deviceEnded]')
+        .hasText(
+          t(
+            status === SCAN_STATUS.FAILED
+              ? 'offensiveSecurity.deviceCaptionFailed'
+              : 'offensiveSecurity.deviceCaptionEnded'
+          )
+        );
+      assert.dom(SELECTORS.deviceScreen).doesNotExist();
+      assert.dom(SELECTORS.devicePlaceholder).doesNotExist();
+    }
+  );
+
+  test('it renders the device placeholder when scan is queued with no device stream', async function (assert) {
+    const scan = createScan(this, {
+      status: SCAN_STATUS.QUEUED,
+    });
+    serveScan(this, scan);
+
+    this.set('scanId', String(scan.id));
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.deviceCard).exists();
+    assert.dom(SELECTORS.devicePlaceholder).exists();
+    assert.dom(SELECTORS.deviceScreen).doesNotExist();
+    assert.dom(SELECTORS.deviceLiveBadge).doesNotExist();
+  });
+
+  test('it renders the NovncRfb display-only stream when device_serial is present', async function (assert) {
+    const scan = createScan(this, {
+      status: SCAN_STATUS.RUNNING,
+      device_serial: 'emulator-5554',
+    });
+    serveScan(this, scan);
+
+    this.set('scanId', String(scan.id));
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.deviceCard).exists();
+    assert.dom(SELECTORS.deviceScreen).exists();
+    assert.dom(SELECTORS.novncContainer).exists();
+    assert
+      .dom(SELECTORS.novncContainer)
+      .hasAttribute('data-contain-canvas', 'true');
+    assert
+      .dom(SELECTORS.deviceLiveBadge)
+      .hasText(t('offensiveSecurity.deviceLive'));
+    assert.dom(SELECTORS.deviceCaption).doesNotExist();
+    assert.dom(SELECTORS.devicePlaceholder).doesNotExist();
+  });
+
+  test.each(
+    'the whole device turns sideways for a landscape stream',
+    [
+      [800, 400, 'landscape'],
+      [400, 800, 'portrait'],
+    ],
+    async function (assert, [width, height, orientation]) {
+      const scan = createScan(this, {
+        status: SCAN_STATUS.RUNNING,
+        device_serial: 'emulator-5554',
+      });
+      serveScan(this, scan);
+
+      this.set('scanId', String(scan.id));
+      await render(TEMPLATE);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      this.element.querySelector(SELECTORS.deviceScreen).appendChild(canvas);
+
+      await waitUntil(
+        () =>
+          this.element.querySelector(SELECTORS.deviceOrientation)?.dataset
+            .testOffensivesecurityDeviceorientation === orientation
+      );
+
+      assert
+        .dom(SELECTORS.deviceOrientation)
+        .hasAttribute(
+          'data-test-offensiveSecurity-deviceOrientation',
+          orientation,
+          `device is shown ${orientation}`
+        );
+    }
+  );
+
+  test('it measures the black columns beside a stream picture', function (assert) {
+    const margins = measureBlackMargins(
+      paintedCanvas(200, 400, 8),
+      document.createElement('canvas')
+    );
+
+    assert.closeTo(margins.left, 0.04, 0.02);
+    assert.closeTo(margins.right, 0.04, 0.02);
+
+    assert.strictEqual(
+      measureBlackMargins(
+        document.createElement('canvas'),
+        document.createElement('canvas')
+      ),
+      null,
+      'a blank canvas says nothing about margins'
+    );
+  });
+
+  test('it crops the black stream margins and fits the frame to the picture', async function (assert) {
+    const scan = createScan(this, {
+      status: SCAN_STATUS.RUNNING,
+      device_serial: 'emulator-5554',
+    });
+    serveScan(this, scan);
+
+    this.set('scanId', String(scan.id));
+    await render(TEMPLATE);
+
+    this.element
+      .querySelector(SELECTORS.deviceScreen)
+      .appendChild(paintedCanvas(200, 400, 8));
+
+    await waitUntil(
+      () =>
+        this.element
+          .querySelector(SELECTORS.deviceScreen)
+          .getAttribute('style')
+          ?.includes('--crop-scale'),
+      { timeout: 4000 }
+    );
+
+    assert.dom(SELECTORS.deviceScreen).hasAttribute('style', /--crop-left/);
+  });
+
+  test('it renders the device placeholder when scan is running but has no device_serial', async function (assert) {
+    const scan = createScan(this, {
+      status: SCAN_STATUS.RUNNING,
+      device_serial: null,
+    });
+    serveScan(this, scan);
+
+    this.set('scanId', String(scan.id));
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.deviceCard).exists();
+    assert.dom(SELECTORS.devicePlaceholder).exists();
+    assert.dom(SELECTORS.deviceScreen).doesNotExist();
+    assert.dom(SELECTORS.deviceLiveBadge).doesNotExist();
+  });
+
+  test('it fetches screen stream from /screen/ endpoint and starts stream while running', async function (assert) {
+    const scan = createScan(this, {
+      status: SCAN_STATUS.RUNNING,
+      device_serial: null,
+      screen_url: null,
+    });
+    serveScan(this, scan);
+
+    let screenEndpointHit = false;
+    this.server.get('/v2/offsec/scans/:id/screen/', () => {
+      screenEndpointHit = true;
+
+      return {
+        url: 'wss://nebula-worker:8091/websockify?token=custom-nebula-token',
+        vnc_url:
+          'wss://nebula-worker:8091/websockify?token=custom-nebula-token',
+        token: 'custom-nebula-token',
+        password: 'test-password',
+      };
+    });
+
+    this.set('scanId', String(scan.id));
+    await render(TEMPLATE);
+
+    await waitUntil(() => this.element.querySelector(SELECTORS.deviceScreen));
+
+    assert.true(screenEndpointHit, 'The /screen/ endpoint was fetched');
+    assert.dom(SELECTORS.deviceCard).exists();
+    assert.dom(SELECTORS.deviceScreen).exists();
+    assert.dom(SELECTORS.novncContainer).exists();
+    assert.dom(SELECTORS.deviceLiveBadge).exists();
+  });
+
+  test('it can expand and collapse the device modal via header button', async function (assert) {
+    const scan = createScan(this, {
+      status: SCAN_STATUS.RUNNING,
+      device_serial: 'emulator-5554',
+    });
+    serveScan(this, scan);
+
+    this.set('scanId', String(scan.id));
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.deviceCard).exists();
+    assert.dom(SELECTORS.deviceExpandBtn).exists();
+    assert.dom(SELECTORS.deviceBackdrop).doesNotExist();
+
+    // Expand device modal
+    await click(SELECTORS.deviceExpandBtn);
+    assert.dom(SELECTORS.deviceBackdrop).exists();
+
+    // Close device modal via header close button
+    await click(SELECTORS.deviceExpandBtn);
+    assert.dom(SELECTORS.deviceBackdrop).doesNotExist();
+  });
+
+  test('it toggles expanded device preview modal mode without disconnecting stream', async function (assert) {
+    const scan = createScan(this, {
+      status: SCAN_STATUS.RUNNING,
+      device_serial: 'emulator-5554',
+    });
+    serveScan(this, scan);
+
+    this.set('scanId', String(scan.id));
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.deviceExpandBtn).exists();
+    assert.dom(SELECTORS.deviceBackdrop).doesNotExist();
+
+    // Expand preview
+    await click(SELECTORS.deviceExpandBtn);
+    assert.dom(SELECTORS.deviceBackdrop).exists();
+    assert.dom(SELECTORS.novncContainer).exists();
+
+    // Close preview via backdrop
+    await click(SELECTORS.deviceBackdrop);
+    assert.dom(SELECTORS.deviceBackdrop).doesNotExist();
+    assert.dom(SELECTORS.novncContainer).exists();
   });
 });

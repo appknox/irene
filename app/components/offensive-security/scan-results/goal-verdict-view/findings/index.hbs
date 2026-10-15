@@ -1,0 +1,237 @@
+{{#if this.rows.length}}
+  <div local-class='findings' data-test-offensiveSecurity-goalView-findings>
+    <div
+      local-class='findings-label'
+      data-test-offensiveSecurity-goalView-findings-label
+    >
+      {{t 'findings'}}
+      <span
+        local-class='findings-count'
+        data-test-offensiveSecurity-goalView-findings-count
+      >{{this.rows.length}}</span>
+    </div>
+
+    {{#each this.groups as |group|}}
+      {{#let (this.current group) as |finding|}}
+        <details
+          local-class='finding'
+          data-test-offensiveSecurity-goalView-finding
+          {{on 'toggle' (fn this.handleToggle group)}}
+        >
+          <summary local-class='finding-summary'>
+            <span
+              local-class='finding-title'
+              data-test-offensiveSecurity-goalView-finding-title
+            >{{group.title}}</span>
+
+            <span local-class='finding-chips'>
+              {{#unless (this.isOpen group)}}
+                <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
+                  @cvss={{finding.audit.cvss}}
+                  @reproduced={{finding.reproduced}}
+                />
+              {{/unless}}
+              {{#if (this.showsAgentSeverity finding)}}
+                <span
+                  local-class='chip'
+                  data-test-offensiveSecurity-goalView-finding-severity
+                >
+                  {{t
+                    'offensiveSecurity.goalView.findingSeverity'
+                    level=finding.severity
+                  }}
+                </span>
+              {{/if}}
+
+            </span>
+
+            {{#if (gt group.findings.length 1)}}
+              <span local-class='finding-pager'>
+                {{#if (this.isOpen group)}}
+                  <span data-test-offensiveSecurity-goalView-finding-pager>
+                    <OffensiveSecurity::ScanResults::GoalVerdictView::Pager
+                      @current={{this.pageNumber group}}
+                      @total={{group.findings.length}}
+                      @previousLabel={{t
+                        'offensiveSecurity.goalView.previousFinding'
+                      }}
+                      @nextLabel={{t 'offensiveSecurity.goalView.nextFinding'}}
+                      @singleLabel=''
+                      @onPrevious={{fn this.previous group}}
+                      @onNext={{fn this.next group}}
+                    />
+                  </span>
+                {{else}}
+                  <span
+                    local-class='finding-count'
+                    data-test-offensiveSecurity-goalView-finding-count
+                  >
+                    {{t
+                      'offensiveSecurity.goalView.findingCount'
+                      count=group.findings.length
+                    }}
+                  </span>
+                {{/if}}
+              </span>
+            {{/if}}
+
+            <AkIcon
+              @iconName='chevron-right'
+              @size='small'
+              local-class='finding-chevron'
+            />
+          </summary>
+
+          <div local-class='finding-body'>
+            {{#if (this.secret finding)}}
+              <div data-test-offensiveSecurity-goalView-finding-secret>
+                <KnoxIq::CodeBlock
+                  @compact={{true}}
+                  @code={{this.secret finding}}
+                />
+              </div>
+            {{/if}}
+
+            {{#if finding.review}}
+              <div
+                local-class='finding-field'
+                data-test-offensiveSecurity-goalView-finding-field='review'
+              >
+                <div
+                  local-class='finding-field-label'
+                  data-test-offensiveSecurity-goalView-finding-fieldLabel
+                >
+                  {{t 'offensiveSecurity.goalView.findingReview'}}
+                </div>
+                <p
+                  class='offsec-prose'
+                  local-class='finding-text'
+                  data-test-offensiveSecurity-goalView-finding-review
+                >{{finding.review}}</p>
+              </div>
+            {{/if}}
+
+            <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
+              @detail={{true}}
+              @cvss={{finding.audit.cvss}}
+              @pocReason={{unless @hideProofOfConcept finding.poc_reason}}
+            />
+
+            {{#if finding.audit.reason}}
+              <div
+                local-class='finding-field'
+                data-test-offensiveSecurity-goalView-finding-field='auditReason'
+              >
+                <div
+                  local-class='finding-field-label'
+                  data-test-offensiveSecurity-goalView-finding-fieldLabel
+                >
+                  {{t 'offensiveSecurity.goalView.auditReason'}}
+                </div>
+                <p
+                  class='offsec-prose'
+                  local-class='finding-text'
+                  data-test-offensiveSecurity-goalView-finding-auditReason
+                >{{finding.audit.reason}}</p>
+              </div>
+            {{/if}}
+
+            {{#if finding.exploitability_because}}
+              <div
+                local-class='finding-field'
+                data-test-offensiveSecurity-goalView-finding-field='whyExploitable'
+              >
+                <div
+                  local-class='finding-field-label'
+                  data-test-offensiveSecurity-goalView-finding-fieldLabel
+                >
+                  {{t 'offensiveSecurity.goalView.whyExploitable'}}
+                </div>
+                <p
+                  class='offsec-prose'
+                  local-class='finding-text'
+                  data-test-offensiveSecurity-goalView-finding-whyExploitable
+                >
+                  {{finding.exploitability_because}}
+                </p>
+              </div>
+            {{/if}}
+
+            {{#if (this.showsSeverityReasons finding)}}
+              <div
+                local-class='finding-field'
+                data-test-offensiveSecurity-goalView-finding-field='whySevere'
+              >
+                <div
+                  local-class='finding-field-label'
+                  data-test-offensiveSecurity-goalView-finding-fieldLabel
+                >
+                  {{t 'offensiveSecurity.goalView.whySevere'}}
+                </div>
+                <p
+                  class='offsec-prose'
+                  local-class='finding-text'
+                  data-test-offensiveSecurity-goalView-finding-whySevere
+                >
+                  {{this.severityReasons finding}}
+                </p>
+              </div>
+            {{/if}}
+
+            {{#if (this.showsPlace finding)}}
+              <div
+                local-class='finding-field'
+                data-test-offensiveSecurity-goalView-finding-field='place'
+              >
+                <div local-class='finding-field-head'>
+                  <div
+                    local-class='finding-field-label'
+                    data-test-offensiveSecurity-goalView-finding-fieldLabel
+                  >
+                    {{t 'offensiveSecurity.goalView.foundAt'}}
+                  </div>
+
+                  {{#if finding.pre_run}}
+                    <AkChip
+                      local-class='finding-origin'
+                      @label={{t 'offensiveSecurity.goalView.foundBeforeRun'}}
+                      @variant='outlined'
+                      @color='primary'
+                      @size='small'
+                      data-test-offensiveSecurity-goalView-finding-preRun
+                    />
+                  {{/if}}
+
+                  {{#if finding.at_launch}}
+                    <AkChip
+                      local-class='finding-origin'
+                      @label={{t 'offensiveSecurity.goalView.seenAtLaunch'}}
+                      @variant='outlined'
+                      @color='primary'
+                      @size='small'
+                      data-test-offensiveSecurity-goalView-finding-atLaunch
+                    />
+                  {{/if}}
+                </div>
+
+                {{#if (this.places finding)}}
+                  <KnoxIq::CodeBlock
+                    @compact={{true}}
+                    @code={{this.places finding}}
+                    data-test-offensiveSecurity-goalView-finding-place
+                  />
+                {{/if}}
+              </div>
+            {{/if}}
+          </div>
+        </details>
+      {{/let}}
+    {{/each}}
+  </div>
+{{else}}
+  <OffensiveSecurity::ScanResults::GoalVerdictView::Credentials
+    @credentials={{@credentials}}
+    @evidence={{@evidence}}
+    @isSafe={{@isSafe}}
+  />
+{{/if}}

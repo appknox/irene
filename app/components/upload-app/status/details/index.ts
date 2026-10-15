@@ -22,6 +22,7 @@ interface UploadAppStatusDetailsSignature {
   Element: HTMLDivElement;
   Args: {
     submission: SubmissionModelWithSystemFileData;
+    isOffsec?: boolean;
   };
 }
 
@@ -41,7 +42,10 @@ export default class UploadAppStatusDetailsComponent extends Component<UploadApp
     super(owner, args);
 
     if (this.args.submission.id) {
-      this.uploadApp.submissionSet.add(this.args.submission.id);
+      this.uploadApp.trackSubmission(
+        this.args.submission.id,
+        this.args.isOffsec
+      );
     }
 
     addObserver(this.args.submission, 'status', this, this.refreshProjectList);

@@ -1,0 +1,75 @@
+.repro {
+  margin-top: 1em;
+
+  h3 {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(
+      --offensive-security-finding-detail-reproduce-steps-text-secondary-color
+    );
+    margin: 0 0 0.75em;
+  }
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 0.75em;
+  align-items: start;
+  padding: 0.4em 0;
+}
+
+.step-num {
+  font-family: var(
+    --offensive-security-finding-detail-reproduce-steps-code-font-family
+  );
+  font-size: 12px;
+  font-weight: 700;
+  color: var(
+    --offensive-security-finding-detail-reproduce-steps-step-num-color
+  );
+  border: 1px solid
+    var(--offensive-security-finding-detail-reproduce-steps-step-num-border);
+  background-color: var(
+    --offensive-security-finding-detail-reproduce-steps-step-num-bg
+  );
+  border-radius: 6px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+
+.step-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  min-width: 0;
+  width: 100%;
+}
+
+.step-text {
+  color: var(
+    --offensive-security-finding-detail-reproduce-steps-text-primary-color
+  );
+  font-size: 14px;
+  padding-top: 0.1em;
+
+  code {
+    font-family: var(
+      --offensive-security-finding-detail-reproduce-steps-code-font-family
+    );
+    font-size: 13px;
+    color: var(
+      --offensive-security-finding-detail-reproduce-steps-step-code-color
+    );
+    background-color: var(
+      --offensive-security-finding-detail-reproduce-steps-step-code-bg
+    );
+    border: 1px solid
+      var(--offensive-security-finding-detail-reproduce-steps-step-code-border);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+}

@@ -14,6 +14,32 @@ export interface OffsecFindingEvidence {
   metadata: Record<string, unknown>;
 }
 
+/** One protection check the app was seen running, with its backtrace (`detail.detection_backtrace[]`). */
+export interface OffsecDetectionTrigger {
+  mechanism_id?: string;
+  /** The primitive the check ran, e.g. `file-exists` or `jb-probe`. */
+  kind?: string;
+  arg?: string;
+  layer?: string;
+  /** The first app-owned frame: the method to hook or patch. */
+  app_frame?: string | null;
+  /** Android only: `app_frame` resolved to a file in the decoded APK. */
+  smali_path?: string | null;
+  stack?: string[];
+}
+
+/** Where the API places a finding after the run; `_inferred` means deduced, not watched. */
+export enum OffsecFindingPostureEnum {
+  BYPASSED = 'bypassed',
+  BYPASSED_INFERRED = 'bypassed_inferred',
+  HELD = 'held',
+  HELD_INFERRED = 'held_inferred',
+  REACTION_CUT = 'reaction_cut',
+  NOT_ENFORCED = 'not_enforced',
+  ACTIVE_UNTESTED = 'active_untested',
+  UNTESTED = 'untested',
+}
+
 export default class OffsecFindingModel extends Model {
   @attr('string')
   declare signatureId: string;
@@ -36,6 +62,10 @@ export default class OffsecFindingModel extends Model {
 
   @attr('string')
   declare outcome: string;
+
+  /** An `OffsecFindingPostureEnum` value; empty on scans synced before the API sent it. */
+  @attr('string')
+  declare posture?: string;
 
   @attr('number')
   declare score: number | null;
@@ -67,13 +97,48 @@ export default class OffsecFindingModel extends Model {
   @attr()
   declare exploitEvidence?: unknown;
 
+  /** The API's posture when it says more than the outcome; `untested` adds nothing to it. */
+  private get decidedPosture(): string {
+    const posture = this.posture || '';
+
+    return posture === OffsecFindingPostureEnum.UNTESTED ? '' : posture;
+  }
+
   /** The agent got past this protection — the finding that actually matters. */
   get isExploited(): boolean {
-    return this.outcome === 'bypassed';
+    const posture = this.decidedPosture;
+
+    return posture
+      ? posture === OffsecFindingPostureEnum.BYPASSED ||
+          posture === OffsecFindingPostureEnum.BYPASSED_INFERRED
+      : this.outcome === 'bypassed';
   }
 
   get isResisted(): boolean {
-    return this.outcome === 'resisted';
+    const posture = this.decidedPosture;
+
+    return posture
+      ? posture === OffsecFindingPostureEnum.HELD ||
+          posture === OffsecFindingPostureEnum.HELD_INFERRED
+      : this.outcome === 'resisted';
+  }
+
+  /** The outcome was deduced for this check, not watched. */
+  get isInferred(): boolean {
+    return (
+      this.posture === OffsecFindingPostureEnum.BYPASSED_INFERRED ||
+      this.posture === OffsecFindingPostureEnum.HELD_INFERRED
+    );
+  }
+
+  /** Seen running in an app the run bypassed: its reaction was cut, the check itself was not. */
+  get isReactionCut(): boolean {
+    return this.posture === OffsecFindingPostureEnum.REACTION_CUT;
+  }
+
+  /** Seen firing in an app that never blocked: the app ran the check and ignored it. */
+  get isNotEnforced(): boolean {
+    return this.posture === OffsecFindingPostureEnum.NOT_ENFORCED;
   }
 
   get isNotBypassedOrResisted(): boolean {
@@ -82,11 +147,19 @@ export default class OffsecFindingModel extends Model {
 
   /** The check fired at runtime but no bypass was completed — active, observed, not defeated. */
   get isTriggered(): boolean {
+    if (this.decidedPosture) {
+      return this.decidedPosture === OffsecFindingPostureEnum.ACTIVE_UNTESTED;
+    }
+
     return this.triggered && this.isNotBypassedOrResisted;
   }
 
   /** Detected in the app, but the check never fired during the run — present, not triggered. */
   get isUntriggered(): boolean {
+    if (this.decidedPosture) {
+      return false;
+    }
+
     return (
       !this.triggered &&
       this.isNotBypassedOrResisted &&
