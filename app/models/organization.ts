@@ -30,7 +30,6 @@ export interface AiFeatures {
   knoxiq: boolean;
   ai_dast: boolean;
   knoxiq_api_scan: boolean;
-  autofix: boolean;
 }
 
 export default class OrganizationModel extends Model {
