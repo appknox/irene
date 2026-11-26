@@ -57,16 +57,48 @@ export default class AnalysisRiskOverrideEditDrawerOverrideDetailsComponent exte
     return this.dataModel.overriddenRisk;
   }
 
+  // a baseline that is pending or reopened has not changed the severity, so
+  // only a passed baseline (or a plain override) shows original -> overridden
   get showOriginalAndOverriddenSeverity() {
     return (
       !isEmpty(this.dataModel.risk) &&
       !isEmpty(this.overriddenRisk) &&
-      !this.baselineInfo
+      (!this.baselineInfo || this.baselineInfo.passed)
     );
   }
 
   get baselineInfo() {
     return this.dataModel.ignoreIfUnchanged ?? null;
+  }
+
+  /**
+   * The baseline is still waiting for a scan, so nothing has been applied yet
+   */
+  get isBaselinePending() {
+    return Boolean(this.baselineInfo?.pending && !this.baselineInfo.passed);
+  }
+
+  get overriddenAsTitle() {
+    return this.intl.t(
+      this.isBaselinePending
+        ? 'ignoreIfUnchangedWillBeOverriddenAs'
+        : 'editOverrideVulnerability.overriddenAs'
+    );
+  }
+
+  get pendingNote() {
+    const info = this.baselineInfo;
+
+    if (!this.isBaselinePending || !info) {
+      return null;
+    }
+
+    return this.intl.t('ignoreIfUnchangedPendingNote', {
+      scans: this.intl.formatList(
+        info.waiting_for.map((it) => this.intl.t(it).toLowerCase())
+      ),
+      fileId: info.baseline_file,
+    });
   }
 
   get overridenRiskLabel() {
