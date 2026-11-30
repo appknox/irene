@@ -1,4 +1,4 @@
-{{#if this.knowledgeBase.isAvailable}}
+{{#if this.showKnowledgeBase}}
   <AkButton
     class={{@triggerBtnClass}}
     {{on 'click' this.onOpenKnowledgeBase}}
@@ -10,10 +10,4 @@
 
     <:default>{{t 'knowledgeBase'}}</:default>
   </AkButton>
-{{/if}}
-{{#if this.knowledgeBase.isPanelOpen}}
-  {{! Out of the top nav's flex row: the drawer's wormhole leaves an empty element here. }}
-  <div local-class='panel-mount'>
-    <TopNav::KnowledgeBase::Panel @onClose={{this.handleClosePanel}} />
-  </div>
 {{/if}}
