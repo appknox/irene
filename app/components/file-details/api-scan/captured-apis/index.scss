@@ -5,6 +5,13 @@
   );
 }
 
+.captured-api-row {
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  border-bottom: 1px solid var(--border-color-1);
+}
+
 .captured-api-status-card {
   width: 360px;
   background-color: var(--file-details-api-scan-captured-apis-card-background);

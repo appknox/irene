@@ -1,0 +1,12 @@
+.search-input {
+  width: 260px;
+  flex-shrink: 0;
+
+  // Same height as the medium AkChip next to it
+  :global(.ak-text-input) {
+    box-sizing: border-box;
+    height: 32px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
