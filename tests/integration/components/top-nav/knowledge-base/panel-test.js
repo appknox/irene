@@ -50,14 +50,14 @@ const SUGGESTED = [
     id: '1',
     title: 'Test cases executed during SAST',
     description: '',
-    url: 'https://help.appknox.com/en/knowledge/sast',
+    url: 'https://help.example.com/en/knowledge/sast',
     category_id: '10',
   },
   {
     id: '2',
     title: 'Roles & Privileges',
     description: '',
-    url: 'https://help.appknox.com/en/knowledge/roles',
+    url: 'https://help.example.com/en/knowledge/roles',
     category_id: '10',
   },
 ];
@@ -66,7 +66,7 @@ const SEARCH_RESULT = {
   id: '3',
   title: 'Unsecured KeyChain Data',
   description: '',
-  url: 'https://help.appknox.com/en/knowledge/keychain',
+  url: 'https://help.example.com/en/knowledge/keychain',
   category_id: '10',
   snippet: 'Keychain is an encrypted container',
 };
@@ -338,7 +338,7 @@ module(
       assert.deepEqual(this.window.opened, [
         ['https://owasp.org/x', '_blank', 'noopener,noreferrer'],
         [
-          'https://help.appknox.com/en/knowledge/other',
+          'https://help.example.com/en/knowledge/other',
           '_blank',
           'noopener,noreferrer',
         ],

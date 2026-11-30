@@ -2,7 +2,7 @@ import Service from '@ember/service';
 import { module, test } from 'qunit';
 import { setupTest } from 'ember-qunit';
 
-const PORTAL_ID = '1683437';
+const PORTAL_ID = '1234567';
 const CHAT_TOKEN_ENDPOINT = '/api/v2/hubspot/chat-token/';
 
 class WindowStub extends Service {

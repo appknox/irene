@@ -23,7 +23,7 @@ class NotificationsStub extends Service {
   }
 }
 
-const KB_URL = 'https://help.appknox.com/en/knowledge';
+const KB_URL = 'https://help.example.com/en/knowledge';
 
 class HubspotStub extends Service {
   chatEnabled = true;

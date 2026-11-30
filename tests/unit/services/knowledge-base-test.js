@@ -2,7 +2,7 @@ import Service from '@ember/service';
 import { module, test } from 'qunit';
 import { setupTest } from 'ember-qunit';
 
-const KB_URL = 'https://help.appknox.com/en/knowledge';
+const KB_URL = 'https://help.example.com/en/knowledge';
 
 class WindowStub extends Service {
   opened = [];
@@ -94,7 +94,7 @@ module('Unit | Service | knowledge-base', function (hooks) {
       'javascript:alert(1)',
       'data:text/html,<script>alert(1)</script>',
       'file:///etc/hosts',
-      'help.appknox.com/en/knowledge',
+      'help.example.com/en/knowledge',
       'not a url',
     ]) {
       this.configure({ knowledge_base_url: value });

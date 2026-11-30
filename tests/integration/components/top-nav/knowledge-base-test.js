@@ -20,7 +20,7 @@ const selectors = {
 
 const TEMPLATE = hbs`<TopNav::KnowledgeBase />`;
 
-const KB_URL = 'https://help.appknox.com/en/knowledge';
+const KB_URL = 'https://help.example.com/en/knowledge';
 
 class WindowStub extends Service {
   opened = [];
