@@ -1,24 +1,22 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
-import type KnowledgeBaseService from 'irene/services/knowledge-base';
+import type FreshdeskService from 'irene/services/freshdesk';
 
 interface TopNavKnowledgeBaseSignature {
-  Element: HTMLElement;
   Args: { triggerBtnClass?: string };
 }
 
 export default class TopNavKnowledgeBaseComponent extends Component<TopNavKnowledgeBaseSignature> {
-  @service declare knowledgeBase: KnowledgeBaseService;
+  @service declare freshdesk: FreshdeskService;
 
-  @action
-  onOpenKnowledgeBase() {
-    this.knowledgeBase.open();
+  get showKnowledgeBase() {
+    return this.freshdesk.supportWidgetIsEnabled;
   }
 
   @action
-  handleClosePanel() {
-    this.knowledgeBase.closePanel();
+  onOpenKnowledgeBase() {
+    this.freshdesk.openSupportWidget();
   }
 }
 
