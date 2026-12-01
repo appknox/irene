@@ -9,7 +9,6 @@ import type IntlService from 'ember-intl/services/intl';
 import type LoggerService from 'irene/services/logger';
 import type SbomComponentModel from 'irene/models/sbom-component';
 import type SbomVulnerabilityAuditModel from 'irene/models/sbom-vulnerability-audit';
-import { VulnerabilitySeverity } from 'irene/models/sbom-vulnerability';
 import * as semver from 'semver';
 
 export interface SbomComponentInsightsVulnerabilitiesSignature {
@@ -164,28 +163,9 @@ export default class SbomComponentInsightsVulnerabilitiesComponent extends Compo
     );
   }
 
-  /** "High · CVSS 7.5"; the score is left out when severity is unknown. */
+  /** Severity label only, e.g. "High"; no CVSS score. */
   get severityText() {
-    const vulnerability = this.current?.sbVulnerability;
-
-    if (!vulnerability) {
-      return '';
-    }
-
-    const parts = [vulnerability.severityDisplayValue];
-
-    if (
-      vulnerability.severity !== VulnerabilitySeverity.UNKNOWN &&
-      vulnerability.score
-    ) {
-      parts.push(
-        this.intl.t('sbomModule.componentInsights.cvss', {
-          score: vulnerability.score,
-        })
-      );
-    }
-
-    return parts.join(' · ');
+    return this.current?.sbVulnerability?.severityDisplayValue ?? '';
   }
 
   /** "This component is outdated: 2.9.1 → 2.17.0." when a newer one exists. */

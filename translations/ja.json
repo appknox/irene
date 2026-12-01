@@ -2442,7 +2442,6 @@
       "showComponentDetails": "コンポーネントの詳細を表示",
       "hideComponentDetails": "コンポーネントの詳細を非表示",
       "latest": "最新",
-      "cvss": "CVSS {score}",
       "outdated": "このコンポーネントは古いバージョンです: {current} → {latest}。",
       "loadError": "このコンポーネントの脆弱性を読み込めませんでした。",
       "retry": "再試行"

@@ -2439,7 +2439,6 @@
       "showComponentDetails": "Show component details",
       "hideComponentDetails": "Hide component details",
       "latest": "Latest",
-      "cvss": "CVSS {score}",
       "outdated": "This component is outdated: {current} → {latest}.",
       "loadError": "Could not load the vulnerabilities of this component.",
       "retry": "Retry"
