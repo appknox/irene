@@ -44,7 +44,7 @@ export default class SbomComponentDetailsSummaryReachabilityComponent extends Co
       },
       {
         key: 'unknown',
-        label: this.intl.t('unknown'),
+        label: this.intl.t('sbomModule.reachability.inconclusive'),
         count: reachability?.unknown_count ?? 0,
       },
       {

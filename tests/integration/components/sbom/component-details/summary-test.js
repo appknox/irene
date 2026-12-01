@@ -166,7 +166,7 @@ module(
           '[data-test-sbomScanDetails-componentDetails-reachabilityCountLabel="unknown"]',
           row
         )
-        .hasText(t('unknown'));
+        .hasText(t('sbomModule.reachability.inconclusive'));
       assert
         .dom(
           '[data-test-sbomScanDetails-componentDetails-reachabilityCountValue="unknown"]',
