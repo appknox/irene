@@ -448,7 +448,7 @@
       "authenticatorKeyInvalid": "Enter a valid authenticator key (base32) or otpauth://totp link.",
       "otpAppIdInvalid": "Enter a valid bundle or package ID (e.g. com.example.app).",
       "otpAppBlocked": "This app can't be used to read a code.",
-      "otpNoteTooLong": "Instructions must be 256 characters or fewer."
+      "otpNoteTooLong": "Instructions must be 1024 characters or fewer."
     },
     "stepActions": {
       "tap": "Tap",
