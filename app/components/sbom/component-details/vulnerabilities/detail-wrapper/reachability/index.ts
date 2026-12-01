@@ -102,14 +102,20 @@ export default class SbomComponentDetailsVulnerabilitiesDetailWrapperReachabilit
 
   /**
    * The target whose sections belong to the displayed path. The backend
-   * promotes the first witness-bearing target, so prefer that one.
+   * promotes the first witness-bearing target, so prefer that one. Without a
+   * witness, prefer the target that carries the finding's own verdict, so the
+   * paragraph never contradicts the badge (the engine verdict is final).
    */
   get explainedTarget() {
     const targets = this.reachability?.targets ?? [];
+    const findingVerdict = this.reachability?.verdict;
 
     return (
       targets.find(
         (target) => target.has_witness && (target.narrative || target.reasoning)
+      ) ??
+      targets.find(
+        (target) => target.reasoning && target.verdict === findingVerdict
       ) ??
       targets.find((target) => target.reasoning) ??
       targets.find((target) => target.explanation) ??

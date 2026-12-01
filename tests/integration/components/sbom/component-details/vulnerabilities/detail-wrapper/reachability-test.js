@@ -627,6 +627,79 @@ module(
         .includesText('The engine found no route from app code.');
     });
 
+    test('it explains the target that carries the finding verdict when no target has a path', async function (assert) {
+      const store = this.owner.lookup('service:store');
+
+      this.sbomVulnerabilityAudit = pushAudit(
+        store,
+        this.server.create('sbom-vulnerability-audit', {
+          reachability: {
+            verdict: ReachabilityVerdict.POTENTIALLY_REACHABLE,
+            target_presence: 'AMBIGUOUS',
+            target: 'Lcom/example/Parser;->parse()',
+            blockers: [],
+            witness_path: [],
+            targets: [
+              {
+                label: 'Lcom/example/A;->a()',
+                verdict: ReachabilityVerdict.UNKNOWN,
+                has_witness: false,
+                reasoning: 'First target, undecided.',
+              },
+              {
+                label: 'Lcom/example/B;->b()',
+                verdict: ReachabilityVerdict.POTENTIALLY_REACHABLE,
+                has_witness: false,
+                reasoning: 'Second target, matches the finding.',
+              },
+            ],
+          },
+        })
+      );
+
+      await render(TEMPLATE);
+
+      assert
+        .dom(selectors.reasoningText)
+        .includesText('Second target, matches the finding.')
+        .doesNotIncludeText('First target, undecided.');
+    });
+
+    test('it keeps the first reasoning target when none matches the finding verdict', async function (assert) {
+      const store = this.owner.lookup('service:store');
+
+      this.sbomVulnerabilityAudit = pushAudit(
+        store,
+        this.server.create('sbom-vulnerability-audit', {
+          reachability: {
+            verdict: ReachabilityVerdict.UNKNOWN,
+            target_presence: 'PRESENT',
+            target: 'Lcom/example/Parser;->parse()',
+            blockers: [],
+            witness_path: [],
+            targets: [
+              {
+                label: 'Lcom/example/A;->a()',
+                verdict: ReachabilityVerdict.NO_PATH_FOUND,
+                has_witness: false,
+                reasoning: 'First target wins.',
+              },
+              {
+                label: 'Lcom/example/B;->b()',
+                verdict: ReachabilityVerdict.NO_PATH_FOUND,
+                has_witness: false,
+                reasoning: 'Second target.',
+              },
+            ],
+          },
+        })
+      );
+
+      await render(TEMPLATE);
+
+      assert.dom(selectors.reasoningText).includesText('First target wins.');
+    });
+
     test('it shows the witness target reasoning and narrative, not an earlier witness-free target', async function (assert) {
       const store = this.owner.lookup('service:store');
 
