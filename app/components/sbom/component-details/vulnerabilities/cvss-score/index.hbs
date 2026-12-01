@@ -2,7 +2,7 @@
   @fontWeight='bold'
   data-test-sbomComponentVulnerabilities-cvssScore
 >
-  {{#if this.isUnknownSeverity}}
+  {{#if this.showDash}}
     -
   {{else}}
     {{this.score}}

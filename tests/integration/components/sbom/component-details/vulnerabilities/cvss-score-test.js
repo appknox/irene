@@ -42,5 +42,39 @@ module(
             : `${this.sbomVulnerabilityAudit.sbVulnerability.score}`
         );
     });
+
+    test('it shows a dash instead of -1 when the score is missing', async function (assert) {
+      this.vulnerability = {
+        score: '-1.0',
+        severity: VulnerabilitySeverity.HIGH,
+      };
+
+      await render(hbs`
+        <Sbom::ComponentDetails::Vulnerabilities::CvssScore
+          @sbomVulnerability={{this.vulnerability}}
+        />
+      `);
+
+      assert
+        .dom('[data-test-sbomComponentVulnerabilities-cvssScore]')
+        .hasText('-');
+    });
+
+    test('it shows a real score when the severity is known', async function (assert) {
+      this.vulnerability = {
+        score: '8.3',
+        severity: VulnerabilitySeverity.HIGH,
+      };
+
+      await render(hbs`
+        <Sbom::ComponentDetails::Vulnerabilities::CvssScore
+          @sbomVulnerability={{this.vulnerability}}
+        />
+      `);
+
+      assert
+        .dom('[data-test-sbomComponentVulnerabilities-cvssScore]')
+        .hasText('8.3');
+    });
   }
 );
