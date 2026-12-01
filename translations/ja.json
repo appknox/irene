@@ -477,7 +477,7 @@
       "authenticatorKeyInvalid": "有効な認証キー（base32）または otpauth://totp リンクを入力してください。",
       "otpAppIdInvalid": "有効なバンドルIDまたはパッケージIDを入力してください（例: com.example.app）。",
       "otpAppBlocked": "このアプリはコードの読み取りに使用できません。",
-      "otpNoteTooLong": "指示は256文字以内にしてください。"
+      "otpNoteTooLong": "指示は1024文字以内にしてください。"
     },
     "stepActions": {
       "tap": "タップ",

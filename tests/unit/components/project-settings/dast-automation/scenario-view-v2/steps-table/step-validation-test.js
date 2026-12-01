@@ -125,12 +125,12 @@ module('Unit | Utility | step-validation', function () {
   );
 
   test.each(
-    'FETCH_OTP (from an app): optional instructions (metadata.note) up to 256 chars',
+    'FETCH_OTP (from an app): optional instructions (metadata.note) up to 1024 chars',
     [
       [undefined, null],
       ['Open the AuthLab entry', null],
-      ['n'.repeat(256), null],
-      ['n'.repeat(257), 'dastAutomation.validation.otpNoteTooLong'],
+      ['n'.repeat(1024), null],
+      ['n'.repeat(1025), 'dastAutomation.validation.otpNoteTooLong'],
     ],
     function (assert, [note, expectedError]) {
       const metadata =
