@@ -41,17 +41,18 @@ export const vncConnectionModifier = modifier<VncConnectionModifierSignature>(
     // noVNC is only needed on the live scan screen, so load it here instead
     // of in the main bundle.
     const connect = async () => {
-      const { default: RFBClass } = await import('@novnc/novnc/lib/rfb');
-
-      // torn down (or url changed) while the library was loading
-      if (cancelled) {
-        return;
-      }
-
       try {
+        const { default: RFBClass } = await import('@novnc/novnc/lib/rfb');
+
+        // torn down (or url changed) while the library was loading
+        if (cancelled) {
+          return;
+        }
+
         const options = password ? { credentials: { password } } : undefined;
         rfb = new RFBClass(element, url, options);
       } catch {
+        // chunk failed to load, or RFB rejected the url
         return;
       }
 
