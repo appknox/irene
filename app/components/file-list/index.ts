@@ -55,6 +55,9 @@ export default class FileListComponent extends Component<FileListSignature> {
 
   @tracked scanTypeValue = -1;
 
+  // False while a file-counter reload runs, so the current list stays on screen.
+  @tracked showLoaderWhileFetching = true;
+
   constructor(owner: unknown, args: FileListSignature['Args']) {
     super(owner, args);
 
@@ -102,6 +105,10 @@ export default class FileListComponent extends Component<FileListSignature> {
     return styles['clear-filter-icon'];
   }
 
+  get showLoader() {
+    return this.getFiles.isRunning && this.showLoaderWhileFetching;
+  }
+
   get showClearFilter() {
     return this.selectedScanType.value !== -1 && !this.getFiles.isRunning;
   }
@@ -121,7 +128,13 @@ export default class FileListComponent extends Component<FileListSignature> {
   }
 
   reloadFiles() {
-    this.getFiles.perform(this.limit, this.offset, this.scanTypeValue);
+    this.getFiles.perform(
+      this.limit,
+      this.offset,
+      this.scanTypeValue,
+      true,
+      false
+    );
   }
 
   removeFileCounterObserver() {
@@ -220,8 +233,11 @@ export default class FileListComponent extends Component<FileListSignature> {
       limit: string | number,
       offset: string | number,
       scanType: number,
-      setQueryParams = true
+      setQueryParams = true,
+      showLoader = true
     ) => {
+      this.showLoaderWhileFetching = showLoader;
+
       if (setQueryParams) {
         this.setRouteQueryParams(limit, offset);
       }
