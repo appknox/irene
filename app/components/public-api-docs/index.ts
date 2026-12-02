@@ -31,12 +31,8 @@ export default class PublicApiDocsComponent extends Component {
   constructor(owner: unknown, args: object) {
     super(owner, args);
 
-    // Start downloading the docs library together with the schema. Both
-    // loaders cache their promise, so intializeSwaggerUI reuses these; any
-    // failure is reported there.
-    loadSwaggerUI().catch(() => {});
-    loadPublicApiDocsStyles().catch(() => {});
-
+    // download the docs library together with the schema
+    this.preloadSwaggerUI();
     this.fetchSchemaData.perform();
   }
 
@@ -91,6 +87,16 @@ export default class PublicApiDocsComponent extends Component {
     } catch (error) {
       this.notify.error(parseError(error, this.intl.t('pleaseTryAgain')));
     }
+  }
+
+  /**
+   * Starts downloading the docs library and its styles. Both loaders cache
+   * their promise, so intializeSwaggerUI reuses these; any failure is
+   * reported there.
+   */
+  preloadSwaggerUI() {
+    loadSwaggerUI().catch(() => {});
+    loadPublicApiDocsStyles().catch(() => {});
   }
 
   fetchSchemaData = task(async () => {
