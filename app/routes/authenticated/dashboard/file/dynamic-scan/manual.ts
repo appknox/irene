@@ -1,10 +1,10 @@
 import { inject as service } from '@ember/service';
 import type Store from 'ember-data/store';
-import type FileModel from 'irene/models/file';
 
 import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
 import { ScrollToTop } from 'irene/utils/scroll-to-top';
 import { resolveFileProject } from 'irene/utils/resolve-file-project';
+import type { FileDastRouteModel } from 'irene/routes/authenticated/dashboard/file/dynamic-scan';
 
 export default class AuthenticatedFileDastManualDastRoute extends ScrollToTop(
   AkBreadcrumbsRoute
@@ -16,13 +16,10 @@ export default class AuthenticatedFileDastManualDastRoute extends ScrollToTop(
     // (same shape); reuse it instead of requesting both again.
     const parentModel = this.modelFor(
       'authenticated.dashboard.file.dynamic-scan'
-    ) as { file?: FileModel; profileId?: string | number | null } | undefined;
+    ) as FileDastRouteModel | undefined;
 
     if (parentModel?.file) {
-      return {
-        file: parentModel.file,
-        profileId: parentModel.profileId ?? null,
-      };
+      return parentModel;
     }
 
     const { fileid } = this.paramsFor('authenticated.dashboard.file') as {
