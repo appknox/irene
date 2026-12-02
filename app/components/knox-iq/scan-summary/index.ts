@@ -48,14 +48,14 @@ export default class KnoxIqScanSummaryComponent extends Component<KnoxIqScanSumm
     return this.args.file.belongsTo('project').id();
   }
 
-  get isKnoxiqEnabled() {
+  get isAutofixEnabled() {
     return Boolean(
-      this.args.file.project?.get('organization')?.get('aiFeatures')?.knoxiq
+      this.args.file.project?.get('organization')?.get('aiFeatures')?.autofix
     );
   }
 
   get showAutofixLink() {
-    return Boolean(this.autofixProjectId && this.isKnoxiqEnabled);
+    return Boolean(this.autofixProjectId && this.isAutofixEnabled);
   }
 
   loadHealthScore = task(async () => {
