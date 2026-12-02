@@ -115,7 +115,6 @@
   "apiKey": "API Key",
   "apiScan": "API診断",
   "apiScanModule": {
-    "searchEndpoints": "Search endpoints",
     "noApisCaptured": "No APIs have been captured!",
     "cumulativeDataOfDASTScan": "The data in the file contains cumulative data of all the DAST scan done so far.",
     "performDASTScanByEnablingAPI": "Perform DAST scan by enabling API Capture to get the data.",

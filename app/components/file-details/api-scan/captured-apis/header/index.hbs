@@ -14,11 +14,6 @@
     </AkTypography>
 
     <AkStack @alignItems='center' @spacing='1.5'>
-      <FileDetails::ApiScan::SearchInput
-        data-test-fileDetails-apiScan-capturedApi-searchInput
-        @onSearch={{@onSearch}}
-      />
-
       <FileDetails::ApiScan::CapturedApis::ApiDomainFilters
         @file={{@file}}
         @projectProfileApiFilters={{@projectProfileApiFilters}}
