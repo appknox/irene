@@ -1,6 +1,13 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, findAll, render, waitFor } from '@ember/test-helpers';
+import {
+  click,
+  findAll,
+  render,
+  settled,
+  waitFor,
+  waitUntil,
+} from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupIntl, t } from 'ember-intl/test-support';
 import { setupMirage } from 'ember-cli-mirage/test-support';
@@ -181,6 +188,54 @@ module('Integration | Component | file-list', function (hooks) {
     assert
       .dom('[data-test-fileOverview-openInNewTabLink]', fileOverview1)
       .exists();
+  });
+
+  test('it reloads once after a burst of file counter updates and keeps the list on screen', async function (assert) {
+    let requestCount = 0;
+
+    this.server.get(
+      '/v3/projects/:id/files',
+      (schema) => {
+        requestCount += 1;
+
+        const files = schema.files.all().models;
+
+        return {
+          count: files.length,
+          next: null,
+          previous: null,
+          results: files,
+        };
+      },
+      { timing: 300 }
+    );
+
+    await render(
+      hbs`<FileList @project={{this.project}} @queryParams={{this.queryParams}} />`
+    );
+
+    assert.strictEqual(requestCount, 1, 'initial load');
+
+    const realtime = this.owner.lookup('service:realtime');
+
+    realtime.incrementProperty('FileCounter');
+    realtime.incrementProperty('FileCounter');
+    realtime.incrementProperty('FileCounter');
+
+    await waitUntil(() => requestCount === 2, { timeout: 3000 });
+
+    assert
+      .dom('[data-test-fileList-loadingContainer]')
+      .doesNotExist('no loader while the reload runs');
+
+    assert.strictEqual(
+      findAll('[data-test-fileList-fileOverview-item]').length,
+      this.fileRecords.length
+    );
+
+    await settled();
+
+    assert.strictEqual(requestCount, 2, 'one reload for the burst');
   });
 
   test('it selects and unselects two files to compare', async function (assert) {
