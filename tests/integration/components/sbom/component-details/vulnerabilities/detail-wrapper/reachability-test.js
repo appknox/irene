@@ -597,6 +597,44 @@ module(
       assert.dom(selectors.reasoning).doesNotExist();
     });
 
+    test('it does not repeat the reasoning as the legacy blob above the call path', async function (assert) {
+      const store = this.owner.lookup('service:store');
+      const paragraph =
+        'Enola found a call path, so the finding is POTENTIALLY_REACHABLE.';
+
+      this.sbomVulnerabilityAudit = pushAudit(
+        store,
+        this.server.create('sbom-vulnerability-audit', {
+          reachability: {
+            verdict: ReachabilityVerdict.POTENTIALLY_REACHABLE,
+            target_presence: 'PRESENT',
+            target: 'Lcom/example/Parser;->parse()',
+            blockers: [],
+            witness_path: [
+              {
+                caller: 'Lcom/example/MainActivity;->onCreate()',
+                callee: 'Lcom/example/Parser;->parse()',
+              },
+            ],
+            targets: [
+              {
+                label: 'Lcom/example/Parser;->parse()',
+                has_witness: true,
+                explanation: paragraph,
+                reasoning: paragraph,
+              },
+            ],
+          },
+        })
+      );
+
+      await render(TEMPLATE);
+
+      assert.dom(selectors.narrative).doesNotExist();
+      assert.dom(selectors.reasoningText).exists();
+      assert.dom(this.element).doesNotIncludeText('POTENTIALLY_REACHABLE');
+    });
+
     test('it renders reasoning when the target has no call path', async function (assert) {
       const store = this.owner.lookup('service:store');
 

@@ -125,14 +125,18 @@ export default class SbomComponentDetailsVulnerabilitiesDetailWrapperReachabilit
 
   /**
    * One plain-language sentence shown above the call path. Falls back to the
-   * legacy single blob for findings explained before the section split.
+   * legacy single blob only for findings explained before the section split.
+   * A target that has `reasoning` is already split: its legacy blob repeats
+   * the Reasoning paragraph (with the raw verdict word), so it is not shown.
    */
   get pathExplanation() {
-    return (
-      this.explainedTarget?.narrative ||
-      this.explainedTarget?.explanation ||
-      null
-    );
+    const target = this.explainedTarget;
+
+    if (target?.narrative) {
+      return target.narrative;
+    }
+
+    return target?.reasoning ? null : target?.explanation || null;
   }
 
   /**
