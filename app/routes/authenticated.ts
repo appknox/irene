@@ -102,11 +102,11 @@ export default class AuthenticatedRoute extends Route {
     // send the event when it arrives, instead of holding the page for it.
     const membershipPromise = this.me.getMembership();
 
-    // Support widget set-up (config call + token call) is not needed to draw
-    // the page, so it runs in the background. Failures were route errors
-    // before; they are logged now.
+    // Integration set-up (config call, then HubSpot chat identification) is
+    // not needed to draw the page, so it runs in the background. Failures
+    // were route errors before; they are logged now.
     this.integration.configure(user).catch((error: unknown) => {
-      this.logger.error('Support widget configuration failed', error);
+      this.logger.error('Integration configuration failed', error);
     });
 
     await this.configurePendo(user);
