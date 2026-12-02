@@ -4,6 +4,8 @@ import { find, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupIntl } from 'ember-intl/test-support';
 
+import { computedStyleValue } from 'irene/tests/helpers/computed-style';
+
 const CONTAINER = '[data-test-sbom-emptyLoadingView]';
 
 module('Integration | Component | sbom/empty-loading-view', function (hooks) {
@@ -45,8 +47,15 @@ module('Integration | Component | sbom/empty-loading-view', function (hooks) {
 
     const styles = window.getComputedStyle(find(CONTAINER));
 
-    assert.strictEqual(styles.justifyContent, 'flex-start');
-    assert.strictEqual(styles.alignItems, 'flex-start');
+    assert.strictEqual(
+      styles.justifyContent,
+      computedStyleValue('justify-content', 'flex-start')
+    );
+
+    assert.strictEqual(
+      styles.alignItems,
+      computedStyleValue('align-items', 'flex-start')
+    );
     assert.dom('[data-test-component-list-skeleton-loader]').exists();
   });
 

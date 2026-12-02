@@ -6,6 +6,11 @@ import { module, test } from 'qunit';
 import ENUMS from 'irene/enums';
 import { setupFileModelEndpoints } from 'irene/tests/helpers/file-model-utils';
 
+// ─── Template ───
+const TEMPLATE = hbs`
+  <FileDetails::DynamicScan::Results::ScanCoverageProvider @file={{this.file}} />
+`;
+
 module(
   'Integration | Component | file-details/dynamic-scan/results/scan-coverage-provider',
   function (hooks) {
@@ -36,11 +41,7 @@ module(
         return {};
       });
 
-      await render(hbs`
-        <FileDetails::DynamicScan::Results::ScanCoverageProvider @file={{this.file}} as |ctx|>
-          <span data-test-ctx>{{if ctx.isOldFileWithNoCoverage "old"}}</span>
-        </FileDetails::DynamicScan::Results::ScanCoverageProvider>
-      `);
+      await render(TEMPLATE);
     };
 
     test('it does not request screen coverage for an unsupported framework', async function (assert) {
