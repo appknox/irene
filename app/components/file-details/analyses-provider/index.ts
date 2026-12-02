@@ -3,8 +3,8 @@ import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { task } from 'ember-concurrency';
 import { action } from '@ember/object';
-import type Store from 'ember-data/store';
 import { debounceTask } from 'ember-lifeline';
+import type Store from 'ember-data/store';
 
 import type FileModel from 'irene/models/file';
 import type AnalysisOverviewModel from 'irene/models/analysis-overview';
@@ -60,6 +60,17 @@ export default class FileDetailsAnalysesProviderComponent extends Component<File
     );
   }
 
+  flushPendingAnalyses() {
+    const known = new Set(this.analyses.map((a) => a.id));
+    const added = this.pendingAnalyses.filter((a) => !known.has(a.id));
+
+    this.pendingAnalyses = [];
+
+    if (added.length) {
+      this.analyses = [...this.analyses, ...added];
+    }
+  }
+
   @action
   handleAnalysisUpdate(aom: AnalysisOverviewModel) {
     // Return if newly created analysis is not for this file
@@ -76,17 +87,6 @@ export default class FileDetailsAnalysesProviderComponent extends Component<File
       this.pendingAnalyses.push(aom);
 
       debounceTask(this, 'flushPendingAnalyses', 200);
-    }
-  }
-
-  flushPendingAnalyses() {
-    const known = new Set(this.analyses.map((a) => a.id));
-    const added = this.pendingAnalyses.filter((a) => !known.has(a.id));
-
-    this.pendingAnalyses = [];
-
-    if (added.length) {
-      this.analyses = [...this.analyses, ...added];
     }
   }
 
