@@ -4,7 +4,7 @@
 >
   <:content>
     <AkStack @direction='column' @width='full' local-class='category-list'>
-      {{#each this.regulatoryCategories as |cat|}}
+      {{#each this.regulatoryCategories key='key' as |cat|}}
         {{#unless cat.hidden}}
           <AkAccordion
             @isExpanded={{this.isCategoryOpen cat.key}}

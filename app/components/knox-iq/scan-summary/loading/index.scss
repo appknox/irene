@@ -1,0 +1,21 @@
+.loading-root {
+  border-radius: var(--knoxiq-scan-summary-loading-root-radius);
+  overflow: hidden;
+  background-color: var(--knoxiq-scan-summary-loading-root-bg-color);
+}
+
+.loading-accent {
+  width: 100%;
+  height: 4px;
+  flex-shrink: 0;
+  background-color: var(--knoxiq-scan-summary-loading-accent-color);
+}
+
+.loading-header {
+  padding: 0.857em 1.143em;
+  border-bottom: 1px solid var(--knoxiq-scan-summary-loading-border-color);
+}
+
+.loading-body {
+  padding: 2.286em 1.714em;
+}

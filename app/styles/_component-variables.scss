@@ -4314,6 +4314,12 @@ body {
   );
   --knoxiq-scan-summary-border-color: var(--border-color-1);
 
+  // variables for knox-iq/scan-summary/loading
+  --knoxiq-scan-summary-loading-root-radius: var(--border-radius-12);
+  --knoxiq-scan-summary-loading-root-bg-color: var(--common-white);
+  --knoxiq-scan-summary-loading-accent-color: var(--border-color-1);
+  --knoxiq-scan-summary-loading-border-color: var(--border-color-1);
+
   // variables for knox-iq/status-card
   --knoxiq-status-card-border-color: var(--border-color-1);
   --knoxiq-status-card-border-radius: var(--border-radius-8);

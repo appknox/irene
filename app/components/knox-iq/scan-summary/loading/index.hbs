@@ -1,0 +1,42 @@
+<AkStack
+  @direction='column'
+  @width='full'
+  local-class='loading-root'
+  data-test-knoxiq-scanSummary-loading
+  ...attributes
+>
+  <div local-class='loading-accent'></div>
+
+  <AkStack
+    @width='full'
+    @spacing='1'
+    @alignItems='center'
+    local-class='loading-header'
+  >
+    <AkSkeleton @width='20px' @height='20px' @variant='circular' />
+    <AkSkeleton @width='120px' />
+  </AkStack>
+
+  <AkStack
+    @width='full'
+    @spacing='6'
+    @alignItems='stretch'
+    local-class='loading-body'
+  >
+    <AkStack @direction='column' @width='full' @spacing='2'>
+      <AkSkeleton @width='180px' />
+      <AkSkeleton @width='100%' @height='80px' @variant='rectangular' />
+    </AkStack>
+
+    <AkStack @direction='column' @width='full' @spacing='2'>
+      <AkSkeleton @width='120px' />
+      <AkSkeleton @width='100%' @height='12px' @variant='rectangular' />
+
+      <AkStack @spacing='3' @flexWrap='wrap'>
+        {{#each (array 1 2 3 4)}}
+          <AkSkeleton @width='72px' />
+        {{/each}}
+      </AkStack>
+    </AkStack>
+  </AkStack>
+</AkStack>
