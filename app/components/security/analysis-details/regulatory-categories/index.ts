@@ -1,7 +1,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { task } from 'ember-concurrency';
 
 import ENUMS from 'irene/enums';
@@ -197,6 +197,7 @@ export default class SecurityAnalysisDetailsRegulatoryCategoriesComponent extend
     return this.popiaData?.slice() || [];
   }
 
+  @cached
   get regulatoryCategories() {
     return [
       {
