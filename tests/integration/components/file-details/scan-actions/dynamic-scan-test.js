@@ -241,6 +241,7 @@ module(
               .create('file', {
                 id: '10',
                 is_active: true,
+                dev_framework: ENUMS.FILE_DEV_FRAMEWORK.ANDROID_NATIVE,
               })
               .toJSON()
           )
