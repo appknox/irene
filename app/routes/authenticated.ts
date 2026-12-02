@@ -109,7 +109,7 @@ export default class AuthenticatedRoute extends Route {
       this.logger.error('Integration configuration failed', error);
     });
 
-    await this.configurePendo(user);
+    this.configurePendo(user);
 
     this.trial.set('isTrial', user.isTrial);
 
@@ -143,7 +143,7 @@ export default class AuthenticatedRoute extends Route {
       });
   }
 
-  async configurePendo(user: UserModel) {
+  configurePendo(user: UserModel) {
     try {
       // @ts-expect-error global pendo
       pendo.initialize({

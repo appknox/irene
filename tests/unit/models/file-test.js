@@ -29,4 +29,39 @@ module('Unit | Model | file', function (hooks) {
 
     assert.equal(file.get('isStaticCompleted'), false, 'Static Scan');
   });
+
+  // ─── In-flight request sharing ────────────────────────────────────────────────
+  test.each(
+    'shares a request that is still running and starts a new one after it completes',
+    ['fetchFileRisk', 'getFileLastManualDynamicScan', 'getFileLastAutomatedDynamicScan'],
+    async function (assert, method) {
+      const store = this.owner.lookup('service:store');
+      const file = store.createRecord('file', { id: '1' });
+      const adapter = store.adapterFor('file');
+      const pending = [];
+
+      adapter[method] = () =>
+        new Promise((resolve) => {
+          pending.push(resolve);
+        });
+
+      const first = file[method]();
+      const second = file[method]();
+
+      assert.strictEqual(pending.length, 1, 'concurrent calls share one request');
+
+      const answer = { id: '1' };
+      pending[0](answer);
+
+      assert.strictEqual(await first, answer);
+      assert.strictEqual(await second, answer);
+
+      const third = file[method]();
+
+      assert.strictEqual(pending.length, 2, 'a later call sends a new request');
+
+      pending[1](answer);
+      await third;
+    }
+  );
 });
