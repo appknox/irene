@@ -160,7 +160,7 @@ export default class OffensiveSecurityScanResultsAgentLogComponent extends Compo
       waiting: this.intl.t('offensiveSecurity.logStatusWaiting'),
       streaming: this.intl.t('offensiveSecurity.logStatusStreaming'),
       finished: this.intl.t('offensiveSecurity.logStatusFinished'),
-      failed: this.intl.t('offensiveSecurity.logStatusFailed'),
+      failed: this.intl.t('failed'),
     }[this.logStatus];
   }
 

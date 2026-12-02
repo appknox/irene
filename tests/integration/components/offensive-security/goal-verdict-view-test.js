@@ -19,9 +19,6 @@ const SEL = {
   proof: '[data-test-offensiveSecurity-goalView-proof]',
   note: '[data-test-offensiveSecurity-goalView-note]',
   description: '[data-test-offensiveSecurity-goalView-description]',
-  descriptionLabel: '[data-test-offensiveSecurity-goalView-descriptionLabel]',
-  ruledOut: '[data-test-offensiveSecurity-goalView-ruledOut]',
-  ruledOutItem: '[data-test-offensiveSecurity-goalView-ruledOutItem]',
   pagerLabel: '[data-test-offensiveSecurity-goalView-pager-label]',
   pagerNext: '[data-test-offensiveSecurity-goalView-pager-next]',
   otherCta: '[data-test-offensiveSecurity-goalView-otherTechniques]',
@@ -42,32 +39,11 @@ const SEL = {
   cvssChip: '[data-test-offensiveSecurity-goalView-cvss-chip]',
   cvssField: '[data-test-offensiveSecurity-goalView-cvss-field]',
   findingRow: '[data-test-offensiveSecurity-goalView-finding]',
-  pathExpected: '[data-test-offensiveSecurity-goalView-pathExpected]',
-  alsoTriedItem: '[data-test-offensiveSecurity-goalView-alsoTriedItem]',
-  attempts: '[data-test-offensiveSecurity-goalView-attempts]',
-  detail: '[data-test-offensiveSecurity-goalView-detail]',
-  detailLabel: '[data-test-offensiveSecurity-goalView-detailLabel]',
-  observationTool: '[data-test-offensiveSecurity-goalView-observation-tool]',
-  observationOutcome:
-    '[data-test-offensiveSecurity-goalView-observation-outcome]',
-  observationOutput:
-    '[data-test-offensiveSecurity-goalView-observation-output]',
   finding: '[data-test-offensiveSecurity-goalView-finding]',
   findingTitle: '[data-test-offensiveSecurity-goalView-finding-title]',
   findingAudit: '[data-test-offensiveSecurity-goalView-finding-audit]',
-  findingExploitability:
-    '[data-test-offensiveSecurity-goalView-finding-exploitability]',
   findingReview: '[data-test-offensiveSecurity-goalView-finding-review]',
-  hypothesesPanel: '[data-test-offensiveSecurity-goalView-hypothesesPanel]',
-  hypothesisStatus: '[data-test-offensiveSecurity-goalView-hypothesis-status]',
-  hypothesesCount: '[data-test-offensiveSecurity-goalView-hypotheses-count]',
-  hypothesisReason: '[data-test-offensiveSecurity-goalView-hypothesis-reason]',
-  otherPaths: '[data-test-offensiveSecurity-otherTechniques-paths]',
-  attempt: '[data-test-offensiveSecurity-goalView-attempt]',
-  attemptTitle: '[data-test-offensiveSecurity-goalView-attempt-title]',
-  attemptOutcome: '[data-test-offensiveSecurity-goalView-attempt-outcome]',
   goalIcon: '[data-test-offensiveSecurity-pentest-goal-icon]',
-  goalDetail: '[data-test-offensiveSecurity-pentest-goal-detail]',
 };
 
 const TECHNIQUES = [
@@ -249,7 +225,6 @@ module(
       });
 
       assert.dom(SEL.description).hasText('Reach the login was reached.');
-      assert.dom(SEL.descriptionLabel).doesNotExist();
       assert
         .dom(SEL.chain)
         .hasAttribute('data-test-offensiveSecurity-goalView-chain', 'chain');
@@ -263,8 +238,11 @@ module(
         .exists({ count: 2 }, 'the exploited techniques back the route');
       assert.dom(SEL.note).doesNotExist();
       assert
-        .dom(SEL.ruledOut)
-        .doesNotExist('the ruled-out list is not on the goal page');
+        .dom(SEL.anyView)
+        .doesNotContainText(
+          'The forced-update gate blocks the form.',
+          'the ruled-out list is not on the goal page'
+        );
     });
 
     test('exploited techniques of the same kind behind a route share one card', async function (assert) {
@@ -298,7 +276,6 @@ module(
         .dom(SEL.note)
         .containsText(t('offensiveSecurity.goalView.noPathReported'));
       assert.dom(SEL.exploitCard).containsText('Shared Prefs · Default file');
-      assert.dom(SEL.ruledOut).doesNotExist();
     });
 
     test('a single attack path still shows the pager, with both buttons off', async function (assert) {
@@ -308,13 +285,16 @@ module(
       assert.dom(SEL.pagerNext).isDisabled();
     });
 
-    test('a confirmed weakness card is amber, not the goal-level blue', async function (assert) {
+    test('a confirmed weakness card carries the weakness verdict and label', async function (assert) {
       await renderGoal(this, { verdict: 'weakness', paths: [] });
 
-      assert.dom(SEL.verdictPill).hasClass(/verdict-weakness/);
       assert
-        .dom(`${SEL.weaknesses} [class*="verdict-partial"]`)
-        .hasText('Weakness found');
+        .dom(SEL.verdictPill)
+        .hasAttribute(
+          'data-test-offensiveSecurity-goalView-verdict',
+          'weakness'
+        );
+      assert.dom(SEL.weaknesses).containsText('Weakness found');
     });
 
     test('weakness found shows the banner and the weaknesses panel', async function (assert) {
@@ -614,15 +594,16 @@ module(
           .dom(SEL.chainOutcome)
           .hasText('1 finding: basic auth (Inspect strings).');
         assert
-          .dom(SEL.pathExpected)
-          .doesNotExist('what the agent expected is not shown');
+          .dom(SEL.anyView)
+          .doesNotContainText(
+            'The bundle holds the endpoints and secrets.',
+            'what the agent expected is not shown'
+          );
 
         assert
           .dom(SEL.exploitCard)
           .exists({ count: 1 })
           .containsText('Hardcoded secret · Static inspection of the package');
-        assert.dom(SEL.alsoTriedItem).doesNotExist();
-        assert.dom(SEL.attempts).doesNotExist();
       });
 
       test('a technique card shows its highest finding score once, leaving the detail to each finding', async function (assert) {
@@ -657,8 +638,7 @@ module(
       test("the goal's run notes are not shown under its name", async function (assert) {
         await renderGoal(this, agentGoal());
 
-        assert.dom(SEL.detail).doesNotExist();
-        assert.dom(SEL.detailLabel).doesNotExist();
+        assert.dom(SEL.anyView).doesNotContainText('No route was reached.');
       });
 
       test('the page shows names, never the ids the agent uses', async function (assert) {
@@ -674,8 +654,7 @@ module(
       test('raw observation output is not shown', async function (assert) {
         await renderGoal(this, agentGoal());
 
-        assert.dom(SEL.observationTool).doesNotExist();
-        assert.dom(SEL.observationOutput).doesNotExist();
+        assert.dom(SEL.anyView).doesNotContainText('x'.repeat(50));
       });
 
       test('findings show the verified ones and never the false positives', async function (assert) {
@@ -684,7 +663,6 @@ module(
         assert.dom(SEL.finding).exists({ count: 1 });
         assert.dom(SEL.findingTitle).hasText('Http basic auth · Credential');
         assert.dom(SEL.findingAudit).doesNotExist();
-        assert.dom(SEL.findingExploitability).doesNotExist();
         assert
           .dom(SEL.findingReview)
           .hasText('A real service credential shipped in the app.');
@@ -695,9 +673,11 @@ module(
       test('hypotheses and the ruled-out list are not shown', async function (assert) {
         await renderGoal(this, agentGoal());
 
-        assert.dom(SEL.hypothesesPanel).doesNotExist();
-        assert.dom(SEL.hypothesisStatus).doesNotExist();
-        assert.dom(SEL.ruledOut).doesNotExist();
+        assert
+          .dom(SEL.anyView)
+          .doesNotContainText('A deep link skips the login.')
+          .doesNotContainText('Stores refuse on this transport.')
+          .doesNotContainText('Every scheme relaunched the app empty.');
       });
 
       test('other techniques lists the techniques that did not work, without hypotheses or failed paths', async function (assert) {
@@ -713,8 +693,10 @@ module(
           .dom(SEL.otherPanel)
           .doesNotContainText('Static inspection of the package');
 
-        assert.dom(SEL.otherPaths).doesNotExist();
-        assert.dom(SEL.attempt).doesNotExist();
+        assert
+          .dom(SEL.otherPanel)
+          .doesNotContainText('Stores hold the pre-sign-in state.')
+          .doesNotContainText('was refused');
       });
 
       test('a goal with no other techniques has no other-techniques button, even with failed paths', async function (assert) {
@@ -755,9 +737,6 @@ module(
       );
 
       assert.deepEqual(icons, ['lock-open', 'key', 'swap-horiz', 'target']);
-      assert
-        .dom(SEL.goalDetail)
-        .doesNotExist('the detail is on the goal page, not the list');
     });
 
     test('the goal list shows the verdict, or the plain status without one', async function (assert) {

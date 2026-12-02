@@ -1,16 +1,21 @@
 {{#if @detail}}
   {{#if this.hasScore}}
     <div local-class='field' data-test-offensiveSecurity-goalView-cvss-field>
-      <div
-        local-class='field-label'
-        data-test-offensiveSecurity-goalView-cvss-fieldLabel
-      >
-        {{t 'cvssScore'}}
+      <div local-class='field-head'>
+        <div
+          local-class='field-label'
+          data-test-offensiveSecurity-goalView-cvss-fieldLabel
+        >
+          {{t 'cvssScore'}}
+        </div>
+        <span
+          local-class='chip band-{{this.band}}'
+          data-test-offensiveSecurity-goalView-cvss-score
+        >
+          <span local-class='dot'></span>
+          {{this.label}}
+        </span>
       </div>
-      <div
-        local-class='score band-{{this.band}}'
-        data-test-offensiveSecurity-goalView-cvss-score
-      >{{this.label}}</div>
       {{#if @cvss.because}}
         <p
           class='offsec-prose'
@@ -18,10 +23,12 @@
           data-test-offensiveSecurity-goalView-cvss-because
         >{{@cvss.because}}</p>
       {{/if}}
-      <code
+      <KnoxIq::CodeBlock
         local-class='vector'
+        @compact={{true}}
+        @code={{@cvss.vector}}
         data-test-offensiveSecurity-goalView-cvss-vector
-      >{{@cvss.vector}}</code>
+      />
     </div>
   {{/if}}
 

@@ -82,11 +82,13 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
   @service declare store: Store;
   @service declare intl: IntlService;
   @service declare router: RouterService;
-  @service('notifications') declare notify: NotificationService;
   @service declare poll: PollService;
   @service declare eventBus: EventBusService;
   @service declare realtime: RealtimeService;
   @service declare offsecNewAssessment: OffsecNewAssessmentService;
+  @service('notifications') declare notify: NotificationService;
+
+  stopPolling?: () => void;
 
   @tracked scans: OffsecScanModel[] = [];
   @tracked totalCount = 0;
@@ -106,7 +108,11 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
    */
   @tracked searchQuery = this.args.queryParams?.scan_query ?? '';
 
-  stopPolling?: () => void;
+  @tracked selectedStatusFilter: StatusFilter = 'all';
+  @tracked selectedScanTypeFilter: ScanTypeFilter = 'all';
+
+  @tracked selectedStatusTab: 'all' | 'running' | 'completed' | 'failed' =
+    'all';
 
   constructor(
     owner: unknown,
@@ -124,31 +130,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
     );
 
     this.loadScans.perform();
-  }
-
-  willDestroy(): void {
-    super.willDestroy();
-
-    this.eventBus.off('ws:offsec-scan:update', this, this.handleRealtimeUpdate);
-    removeObserver(
-      this.realtime,
-      'SubmissionCounter',
-      this,
-      this.handleRealtimeUpdate
-    );
-    this.stopPolling?.();
-  }
-
-  @action
-  handleRealtimeUpdate(): void {
-    this.isRecentlyUploaded = true;
-    this.loadScans.perform();
-    debounceTask(this, 'clearRecentlyUploaded', 30000);
-  }
-
-  clearRecentlyUploaded(): void {
-    this.isRecentlyUploaded = false;
-    this.managePolling();
   }
 
   // ─── Query-param backed state ──────────────────────────────────────────────
@@ -199,7 +180,8 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
       this.platformFilter !== 'all' ||
       this.resilienceFilter !== 'all' ||
       this.selectedStatusTab !== 'all' ||
-      this.selectedStatusFilter !== 'all'
+      this.selectedStatusFilter !== 'all' ||
+      this.selectedScanTypeFilter !== 'all'
     );
   }
 
@@ -239,7 +221,7 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
         isSortable: false,
       },
       {
-        name: this.intl.t('offensiveSecurity.scanType'),
+        name: this.intl.t('scanType'),
         component: 'offensive-security/attack-runs/table/scan-type',
         headerComponent:
           'offensive-security/attack-runs/table/scan-type-header',
@@ -292,61 +274,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
     ];
   }
 
-  /** Rows arrive pre-sorted from `filteredScans`; keep ember-table from re-sorting the formatted date label. */
-  @action
-  keepRowOrder(): number {
-    return 0;
-  }
-
-  @action
-  isSortableColumn(valuePath?: string) {
-    return valuePath === 'scannedOnLabel';
-  }
-
-  @action
-  isColumnSortedAsc(valuePath?: string) {
-    if (valuePath === 'scannedOnLabel' && this.sortColumn === 'run_on') {
-      return this.sortDirection === 'asc';
-    }
-
-    return false;
-  }
-
-  @action
-  updateSorts(): void {
-    const sortBy: SortColumn = 'run_on';
-
-    const isSameColumn = sortBy === this.sortColumn;
-    const flippedDirection: SortDirection =
-      this.sortDirection === 'asc' ? 'desc' : 'asc';
-
-    const nextDirection: SortDirection = isSameColumn
-      ? flippedDirection
-      : 'desc';
-
-    this.setRouteQueryParams({
-      scan_sort: nextDirection,
-      scan_sort_by: sortBy,
-    });
-  }
-
-  @tracked selectedStatusFilter: StatusFilter = 'all';
-
-  @action
-  handleStatusFilterChange(value: StatusFilter): void {
-    this.selectedStatusFilter = value;
-  }
-
-  @tracked selectedScanTypeFilter: ScanTypeFilter = 'all';
-
-  @action
-  handleScanTypeFilterChange(value: ScanTypeFilter): void {
-    this.selectedScanTypeFilter = value;
-  }
-
-  @tracked selectedStatusTab: 'all' | 'running' | 'completed' | 'failed' =
-    'all';
-
   get totalRunsDisplay() {
     if (this.totalAllScansCount !== null) {
       return this.totalAllScansCount;
@@ -381,11 +308,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
     }
 
     return this.scans.filter((s) => s.isFailed).length;
-  }
-
-  @action
-  setStatusTab(tab: 'all' | 'running' | 'completed' | 'failed'): void {
-    this.selectedStatusTab = tab;
   }
 
   /**
@@ -493,6 +415,11 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
     );
   }
 
+  clearRecentlyUploaded(): void {
+    this.isRecentlyUploaded = false;
+    this.managePolling();
+  }
+
   // ─── Actions ───────────────────────────────────────────────────────────────
 
   /** Push the current view back into the URL; the route then refreshes the model. */
@@ -500,6 +427,138 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
     this.router.transitionTo({
       queryParams: { ...this.args.queryParams, ...params },
     });
+  }
+
+  setSearchQuery(query: string): void {
+    this.setRouteQueryParams({ scan_query: query, scan_offset: 0 });
+    this.loadScans.perform(this.limit, 0, { search: query });
+  }
+
+  redirectToStartedScan(scans: OffsecScanModel[]): boolean {
+    const startedScan = this.offsecNewAssessment.findStartedScan(scans);
+
+    if (!startedScan) {
+      return false;
+    }
+
+    this.offsecNewAssessment.clearAssessmentStarted();
+    this.router.transitionTo(
+      'authenticated.offensive-security.scan',
+      startedScan.id
+    );
+
+    return true;
+  }
+
+  private updateCountsFromStatusCounts(
+    statusCounts: OffsecStatusCounts,
+    totalCount: number
+  ): void {
+    this.totalAllScansCount = totalCount;
+    this.totalCompletedScansCount = statusCounts.completed ?? 0;
+    this.totalRunningScansCount =
+      statusCounts.in_processing ??
+      statusCounts.in_progress ??
+      statusCounts.running ??
+      0;
+    this.totalFailedScansCount = statusCounts.failed ?? 0;
+  }
+
+  private updateCountsFromRecordList(
+    recordList: OffsecScanModel[],
+    totalCount: number
+  ): void {
+    this.totalAllScansCount = totalCount;
+    this.totalRunningScansCount = recordList.filter(
+      (s) => s.isInProgress || s.isRunning
+    ).length;
+    this.totalCompletedScansCount = recordList.filter(
+      (s) => s.isCompleted
+    ).length;
+    this.totalFailedScansCount = recordList.filter((s) => s.isFailed).length;
+  }
+
+  /**
+   * Refresh only while something is actually running. The websocket already pushes
+   * status changes; this is the fallback for a dropped connection, so it stops as
+   * soon as every run is terminal.
+   */
+  managePolling(): void {
+    if (!this.hasActiveScans) {
+      this.stopPolling?.();
+      this.stopPolling = undefined;
+
+      return;
+    }
+
+    if (this.stopPolling) {
+      return;
+    }
+
+    this.stopPolling = this.poll.startPolling(
+      () => this.loadScans.perform(),
+      POLL_INTERVAL_MS
+    );
+  }
+
+  @action
+  handleRealtimeUpdate(): void {
+    this.isRecentlyUploaded = true;
+    this.loadScans.perform();
+    debounceTask(this, 'clearRecentlyUploaded', 30000);
+  }
+
+  /** Rows arrive pre-sorted from `filteredScans`; keep ember-table from re-sorting the formatted date label. */
+  @action
+  keepRowOrder(): number {
+    return 0;
+  }
+
+  @action
+  isSortableColumn(valuePath?: string) {
+    return valuePath === 'scannedOnLabel';
+  }
+
+  @action
+  isColumnSortedAsc(valuePath?: string) {
+    if (valuePath === 'scannedOnLabel' && this.sortColumn === 'run_on') {
+      return this.sortDirection === 'asc';
+    }
+
+    return false;
+  }
+
+  @action
+  updateSorts(): void {
+    const sortBy: SortColumn = 'run_on';
+
+    const isSameColumn = sortBy === this.sortColumn;
+    const flippedDirection: SortDirection =
+      this.sortDirection === 'asc' ? 'desc' : 'asc';
+
+    const nextDirection: SortDirection = isSameColumn
+      ? flippedDirection
+      : 'desc';
+
+    this.setRouteQueryParams({
+      scan_sort: nextDirection,
+      scan_sort_by: sortBy,
+    });
+  }
+
+  @action
+  handleStatusFilterChange(value: StatusFilter): void {
+    this.selectedStatusFilter = value;
+  }
+
+  @action
+  handleScanTypeFilterChange(value: ScanTypeFilter): void {
+    this.selectedScanTypeFilter = value;
+  }
+
+  @action
+  setStatusTab(tab: 'all' | 'running' | 'completed' | 'failed'): void {
+    this.selectedStatusTab = tab;
   }
 
   @action
@@ -510,11 +569,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
     this.searchQuery = query;
 
     debounceTask(this, 'setSearchQuery', query, SEARCH_DEBOUNCE_MS);
-  }
-
-  setSearchQuery(query: string): void {
-    this.setRouteQueryParams({ scan_query: query, scan_offset: 0 });
-    this.loadScans.perform(this.limit, 0, { search: query });
   }
 
   @action
@@ -669,51 +723,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
     }
   );
 
-  /** Opens the scan for an assessment begun from the new-assessment page once it lands in the list. */
-  redirectToStartedScan(scans: OffsecScanModel[]): boolean {
-    const startedScan = this.offsecNewAssessment.findStartedScan(scans);
-
-    if (!startedScan) {
-      return false;
-    }
-
-    this.offsecNewAssessment.clearAssessmentStarted();
-    this.router.transitionTo(
-      'authenticated.offensive-security.scan',
-      startedScan.id
-    );
-
-    return true;
-  }
-
-  private updateCountsFromStatusCounts(
-    statusCounts: OffsecStatusCounts,
-    totalCount: number
-  ): void {
-    this.totalAllScansCount = totalCount;
-    this.totalCompletedScansCount = statusCounts.completed ?? 0;
-    this.totalRunningScansCount =
-      statusCounts.in_processing ??
-      statusCounts.in_progress ??
-      statusCounts.running ??
-      0;
-    this.totalFailedScansCount = statusCounts.failed ?? 0;
-  }
-
-  private updateCountsFromRecordList(
-    recordList: OffsecScanModel[],
-    totalCount: number
-  ): void {
-    this.totalAllScansCount = totalCount;
-    this.totalRunningScansCount = recordList.filter(
-      (s) => s.isInProgress || s.isRunning
-    ).length;
-    this.totalCompletedScansCount = recordList.filter(
-      (s) => s.isCompleted
-    ).length;
-    this.totalFailedScansCount = recordList.filter((s) => s.isFailed).length;
-  }
-
   loadOverallStats = task(async () => {
     try {
       const overallScans = (await this.store.query('offsec-scan', {
@@ -734,27 +743,17 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
     }
   });
 
-  /**
-   * Refresh only while something is actually running. The websocket already pushes
-   * status changes; this is the fallback for a dropped connection, so it stops as
-   * soon as every run is terminal.
-   */
-  managePolling(): void {
-    if (!this.hasActiveScans) {
-      this.stopPolling?.();
-      this.stopPolling = undefined;
+  willDestroy(): void {
+    super.willDestroy();
 
-      return;
-    }
-
-    if (this.stopPolling) {
-      return;
-    }
-
-    this.stopPolling = this.poll.startPolling(
-      () => this.loadScans.perform(),
-      POLL_INTERVAL_MS
+    this.eventBus.off('ws:offsec-scan:update', this, this.handleRealtimeUpdate);
+    removeObserver(
+      this.realtime,
+      'SubmissionCounter',
+      this,
+      this.handleRealtimeUpdate
     );
+    this.stopPolling?.();
   }
 }
 

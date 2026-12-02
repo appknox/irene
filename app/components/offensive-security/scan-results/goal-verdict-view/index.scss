@@ -1,7 +1,7 @@
 .goal-view {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 1.14286em;
   width: 100%;
 }
 
@@ -9,8 +9,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 16px;
-  margin: 6px 0 2px;
+  gap: 1.14286em;
+  margin: 0.42857em 0 0.14286em;
 }
 
 .head-main {
@@ -21,15 +21,17 @@
 .kicker {
   font-size: 12px;
   font-weight: 600;
-  color: var(--primary-main);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-primary-main-color
+  );
 }
 
 .title-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin: 6px 0 10px;
+  gap: 0.85714em;
+  margin: 0.42857em 0 0.71429em;
 }
 
 .title {
@@ -37,20 +39,24 @@
   font-size: 22px;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
 }
 
 .description {
   margin: 0;
   font-size: 14px;
   line-height: 20px;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
 }
 
 // a row of its own under the title and the other-techniques button, as close as before
 .is-full {
   flex-basis: 100%;
-  margin-top: -16px;
+  margin-top: -1.14286em;
 }
 
 .cta {
@@ -58,43 +64,55 @@
   align-items: center;
   align-self: center;
   flex: none;
-  gap: 8px;
-  padding: 9px 16px;
-  border: 1px solid var(--border-color-1);
-  border-radius: var(--border-radius-capsule);
+  gap: 0.57143em;
+  padding: 0.64286em 1.14286em;
+  border: 1px solid
+    var(--offensive-security-scan-results-goal-verdict-view-border-color-1);
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-border-radius-capsule
+  );
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  color: var(--text-primary);
-  background-color: var(--neutral-grey-100);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-neutral-grey-100-bg-color
+  );
 
   &:hover {
-    border-color: var(--border-color-2);
+    border-color: var(
+      --offensive-security-scan-results-goal-verdict-view-border-color-2
+    );
   }
 
   &:focus-visible {
-    outline: 2px solid var(--primary-main);
+    outline: 2px solid
+      var(
+        --offensive-security-scan-results-goal-verdict-view-primary-main-outline-color
+      );
     outline-offset: 2px;
   }
 }
-
-// ─── Status pill (five tones, shared with the goal list) ─────────────────────
 
 .pill {
   display: inline-flex;
   align-items: center;
   flex: none;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: var(--border-radius-capsule);
+  gap: 0.42857em;
+  padding: 0.21429em 0.71429em;
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-border-radius-capsule
+  );
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 
   &.pill-large {
-    padding: 5px 12px;
+    padding: 0.35714em 0.85714em;
     font-size: 13px;
     font-weight: 700;
   }
@@ -108,57 +126,82 @@
 }
 
 .verdict-exploited {
-  color: var(--offensive-security-verdict-exploited-color);
-  background-color: var(--offensive-security-verdict-exploited-bg-color);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-exploited-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-exploited-bg-color
+  );
 }
 
 .verdict-partial {
-  color: var(--offensive-security-verdict-partial-color);
-  background-color: var(--offensive-security-verdict-partial-bg-color);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-partial-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-partial-bg-color
+  );
 }
 
 .verdict-weakness {
-  color: var(--offensive-security-verdict-weakness-color);
-  background-color: var(--offensive-security-verdict-weakness-bg-color);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-weakness-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-weakness-bg-color
+  );
 }
 
 .verdict-untested {
-  color: var(--offensive-security-verdict-untested-color);
-  background-color: var(--offensive-security-verdict-untested-bg-color);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-untested-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-untested-bg-color
+  );
 }
 
 .verdict-held {
-  color: var(--offensive-security-verdict-held-color);
-  background-color: var(--offensive-security-verdict-held-bg-color);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-held-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-held-bg-color
+  );
 }
-
-// ─── Panels ──────────────────────────────────────────────────────────────────
 
 .panel {
   overflow: hidden;
-  background-color: var(--offensive-security-scan-results-card-bg-color);
-  border: var(--offensive-security-scan-results-card-border);
-  border-radius: 10px;
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-card-bg-color
+  );
+  border: var(--offensive-security-scan-results-goal-verdict-view-card-border);
+  border-radius: 0.71429em;
 }
 
 .panel-h {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--offensive-security-scan-results-divider-color);
+  gap: 0.71429em;
+  padding: 0.92857em 1.14286em;
+  border-bottom: 1px solid
+    var(--offensive-security-scan-results-goal-verdict-view-divider-color);
 }
 
 .panel-icon {
   font-size: 15px;
-  color: var(--primary-main);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-primary-main-color
+  );
 }
 
 .cta-arrow {
   flex: none;
   font-size: 15px;
   font-weight: 600;
-  color: var(--primary-main);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-primary-main-color
+  );
 }
 
 .panel-title {
@@ -166,64 +209,87 @@
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
 }
 
 .panel-count {
-  padding: 0 8px;
-  border-radius: var(--border-radius-capsule);
+  padding: 0 0.57143em;
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-border-radius-capsule
+  );
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-secondary);
-  background-color: var(--neutral-grey-100);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-neutral-grey-100-bg-color
+  );
 }
 
 .panel-b {
-  padding: 16px;
+  padding: 1.14286em;
 }
 
 .intro {
-  margin: 0 0 16px;
+  margin: 0 0 1.14286em;
   font-size: 14px;
   line-height: 20px;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
 }
 
-// ─── Chain ───────────────────────────────────────────────────────────────────
-
 .chain {
-  padding: 14px 16px;
-  border: 1px solid var(--border-color-1);
-  border-radius: 8px;
-  background-color: var(--offensive-security-scan-results-card-bg-color);
+  padding: 1em 1.14286em;
+  border: 1px solid
+    var(--offensive-security-scan-results-goal-verdict-view-border-color-1);
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-border-radius-8
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-card-bg-color
+  );
 }
 
 .chain-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 13px;
+  gap: 0.71429em;
+  margin-bottom: 0.92857em;
 }
 
 .path-tag {
-  padding: 3px 7px;
+  padding: 0.21429em 0.5em;
   border-radius: 5px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-secondary);
-  background-color: var(--neutral-grey-200);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-neutral-grey-200-bg-color
+  );
 
   &.is-chain {
-    color: var(--primary-main);
-    background-color: var(--primary-main-10);
+    color: var(
+      --offensive-security-scan-results-goal-verdict-view-primary-main-color
+    );
+    background-color: var(
+      --offensive-security-scan-results-goal-verdict-view-primary-main-10-bg-color
+    );
   }
 }
 
 .chain-count {
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
 }
 
 .chain-steps {
@@ -236,8 +302,8 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 13px;
-  padding-bottom: 15px;
+  gap: 0.92857em;
+  padding-bottom: 1.07143em;
 
   &:last-child {
     padding-bottom: 0;
@@ -251,7 +317,9 @@
     bottom: -3px;
     left: 11px;
     width: 2px;
-    background-color: var(--border-color-2);
+    background-color: var(
+      --offensive-security-scan-results-goal-verdict-view-border-color-2-bg-color
+    );
   }
 
   &:last-child::before {
@@ -260,7 +328,9 @@
 
   &.is-outcome .chain-text {
     font-weight: 700;
-    color: var(--success-main);
+    color: var(
+      --offensive-security-scan-results-goal-verdict-view-success-main-color
+    );
   }
 }
 
@@ -271,25 +341,38 @@
   flex: none;
   width: 24px;
   height: 24px;
-  border: 1px solid var(--border-color-2);
+  border: 1px solid
+    var(--offensive-security-scan-results-goal-verdict-view-border-color-2);
   border-radius: 50%;
   font-size: 12px;
   font-weight: 700;
-  color: var(--text-secondary);
-  background-color: var(--neutral-grey-100);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-neutral-grey-100-bg-color
+  );
 
   &.is-done {
-    border-color: var(--success-main);
-    color: var(--common-white);
-    background-color: var(--success-main);
+    border-color: var(
+      --offensive-security-scan-results-goal-verdict-view-success-main-border-color
+    );
+    color: var(
+      --offensive-security-scan-results-goal-verdict-view-common-white-color
+    );
+    background-color: var(
+      --offensive-security-scan-results-goal-verdict-view-success-main-bg-color
+    );
   }
 }
 
 .chain-text {
-  padding-top: 2px;
+  padding-top: 0.14286em;
   font-size: 14px;
   line-height: 20px;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
 }
 
 // about two to three cards show, the rest scroll
@@ -309,33 +392,40 @@
   font-size: 12px;
   line-height: 18px;
   overflow-wrap: anywhere;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
 }
 
 .sub-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 18px 0 12px;
+  gap: 0.57143em;
+  margin: 1.28571em 0 0.85714em;
   font-size: 14px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
 
   &::after {
     content: '';
     flex: 1;
     height: 1px;
-    background-color: var(--border-color-1);
+    background-color: var(
+      --offensive-security-scan-results-goal-verdict-view-border-color-1-bg-color
+    );
   }
 }
 
-// ─── Technique cards and fields ──────────────────────────────────────────────
-
 .tech-card {
-  margin-bottom: 14px;
+  margin-bottom: 1em;
   overflow: hidden;
-  border: 1px solid var(--border-color-1);
-  border-radius: 8px;
+  border: 1px solid
+    var(--offensive-security-scan-results-goal-verdict-view-border-color-1);
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-border-radius-8
+  );
 
   &:last-child {
     margin-bottom: 0;
@@ -346,10 +436,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 12px 15px;
-  border-bottom: 1px solid var(--border-color-1);
-  background-color: var(--offensive-security-scan-results-header-bg-color);
+  gap: 0.85714em;
+  padding: 0.85714em 1.07143em;
+  border-bottom: 1px solid
+    var(--offensive-security-scan-results-goal-verdict-view-border-color-1);
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-header-bg-color
+  );
 }
 
 // a narrow card puts the pill under the title instead of squeezing the title beside it
@@ -360,18 +453,22 @@
 
 .step-tag {
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: 0.21429em;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--primary-main);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-primary-main-color
+  );
 }
 
 .tech-name {
   font-size: 14px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
 
   &.is-large {
     font-size: 16px;
@@ -379,13 +476,15 @@
 }
 
 .tech-count {
-  margin-left: 6px;
+  margin-left: 0.42857em;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
 }
 
 .tech-card-b {
-  padding: 15px;
+  padding: 1.07143em;
 }
 
 .card-head {
@@ -393,50 +492,59 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border-color-1);
+  gap: 0.85714em;
+  margin-bottom: 1.14286em;
+  padding-bottom: 1em;
+  border-bottom: 1px solid
+    var(--offensive-security-scan-results-goal-verdict-view-border-color-1);
 }
 
 .field {
-  margin-bottom: 14px;
+  margin-bottom: 1em;
 }
 
 .field-label {
-  margin-bottom: 6px;
+  margin-bottom: 0.42857em;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
 }
 
 .field-text {
   margin: 0;
   font-size: 14px;
   line-height: 20px;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
 }
 
 .location {
   display: block;
-  margin-top: 8px;
+  margin-top: 0.57143em;
   font-size: 13px;
   line-height: 1.55;
   word-break: break-all;
-  color: var(--primary-main);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-primary-main-color
+  );
 }
 
 .repro {
   margin: 0;
-  padding-left: 20px;
+  padding-left: 1.42857em;
   font-size: 14px;
   line-height: 20px;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
 
   li {
-    margin: 0 0 6px;
+    margin: 0 0 0.42857em;
 
     &:last-child {
       margin-bottom: 0;
@@ -450,9 +558,13 @@
 }
 
 .remediation {
-  padding: 14px 16px;
-  border-radius: 8px;
-  background-color: var(--success-light);
+  padding: 1em 1.14286em;
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-border-radius-8
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-success-light-bg-color
+  );
 }
 
 .remediation-text {
@@ -460,18 +572,22 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
 }
 
 .fix-list {
-  margin: 10px 0 0;
-  padding-left: 20px;
+  margin: 0.71429em 0 0;
+  padding-left: 1.42857em;
   font-size: 14px;
   line-height: 20px;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
 
   li {
-    margin: 0 0 6px;
+    margin: 0 0 0.42857em;
 
     &:last-child {
       margin-bottom: 0;
@@ -482,30 +598,39 @@
 .refs {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 4px;
+  gap: 0.5em;
+  margin-top: 0.28571em;
 }
 
 .ref-chip {
-  padding: 3px 8px;
-  border: 1px solid var(--border-color-1);
+  padding: 0.21429em 0.57143em;
+  border: 1px solid
+    var(--offensive-security-scan-results-goal-verdict-view-border-color-1);
   border-radius: 5px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-secondary);
-  background-color: var(--neutral-grey-100);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-neutral-grey-100-bg-color
+  );
 }
-
-// ─── Banner and notes ────────────────────────────────────────────────────────
 
 .banner {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 13px 16px;
-  border-radius: 8px;
-  color: var(--offensive-security-verdict-weakness-color);
-  background-color: var(--offensive-security-verdict-weakness-bg-color);
+  gap: 0.85714em;
+  padding: 0.92857em 1.14286em;
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-border-radius-8
+  );
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-weakness-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-weakness-bg-color
+  );
 }
 
 .banner-icon {
@@ -517,66 +642,92 @@
   margin: 0;
   font-size: 14px;
   line-height: 20px;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-primary-color
+  );
 
   strong {
-    color: var(--offensive-security-verdict-weakness-color);
+    color: var(
+      --offensive-security-scan-results-goal-verdict-view-verdict-weakness-color
+    );
   }
 }
 
 .note {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 12px 15px;
-  border: 1px solid var(--border-color-1);
-  border-radius: 8px;
-  background-color: var(--offensive-security-scan-results-header-bg-color);
+  gap: 0.64286em;
+  padding: 0.85714em 1.07143em;
+  border: 1px solid
+    var(--offensive-security-scan-results-goal-verdict-view-border-color-1);
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-border-radius-8
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-header-bg-color
+  );
 }
 
 .note-icon {
   margin-top: 1px;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
 }
 
 .note-text {
   margin: 0;
   font-size: 14px;
   line-height: 20px;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
 }
-
-// ─── Other techniques page ───────────────────────────────────────────────────
 
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0.57143em;
 }
 
 .filter-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border: 1px solid var(--border-color-1);
-  border-radius: var(--border-radius-capsule);
+  gap: 0.5em;
+  padding: 0.42857em 0.85714em;
+  border: 1px solid
+    var(--offensive-security-scan-results-goal-verdict-view-border-color-1);
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-border-radius-capsule
+  );
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  color: var(--text-secondary);
-  background-color: var(--background-main);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-text-secondary-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-background-main
+  );
 
   &:hover {
-    border-color: var(--border-color-2);
-    color: var(--text-primary);
+    border-color: var(
+      --offensive-security-scan-results-goal-verdict-view-border-color-2
+    );
+    color: var(
+      --offensive-security-scan-results-goal-verdict-view-text-primary-color
+    );
   }
 
   &.is-on {
     border-color: transparent;
-    color: var(--primary-main);
-    background-color: var(--primary-main-10);
+    color: var(
+      --offensive-security-scan-results-goal-verdict-view-primary-main-color
+    );
+    background-color: var(
+      --offensive-security-scan-results-goal-verdict-view-primary-main-10-bg-color
+    );
   }
 }
 
@@ -591,20 +742,26 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 0.57143em;
 }
 
 .budget-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: var(--border-radius-capsule);
+  gap: 0.42857em;
+  padding: 0.21429em 0.71429em;
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-border-radius-capsule
+  );
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  color: var(--offensive-security-verdict-partial-color);
-  background-color: var(--offensive-security-verdict-partial-bg-color);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-partial-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-verdict-partial-bg-color
+  );
 }
 
 @media (max-width: 600px) {
@@ -614,7 +771,7 @@
 
   .panel-h {
     flex-wrap: wrap;
-    padding: 12px;
+    padding: 0.85714em;
   }
 
   .panel-title {
@@ -624,15 +781,15 @@
   .panel-b,
   .chain,
   .tech-card-b {
-    padding: 12px;
+    padding: 0.85714em;
   }
 
   .tech-card-h {
-    padding: 10px 12px;
+    padding: 0.71429em 0.85714em;
   }
 
   .remediation {
-    padding: 12px;
+    padding: 0.85714em;
   }
 }
 

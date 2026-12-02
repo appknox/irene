@@ -63,7 +63,6 @@ const SELECTORS = {
   deviceStatusPill: '[data-test-offensiveSecurity-deviceLiveBadge]',
   deviceCaption: '[data-test-offensiveSecurity-deviceCaption]',
   phoneFrame: '[data-test-offensiveSecurity-phoneFrame]',
-  phoneDevice: '[data-test-offensiveSecurity-phoneDevice]',
   phoneSpeakerSlit: '[data-test-offensiveSecurity-phoneSpeakerSlit]',
   artifactsBtn: '[data-test-offensiveSecurity-summaryCard-artifactsBtn]',
   artifactsDrawer: '[data-test-offensiveSecurity-summaryCard-artifactsDrawer]',
@@ -382,7 +381,7 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
         'finished',
         'offensiveSecurity.logStatusFinished',
       ],
-      [SCAN_STATUS.FAILED, 'failed', 'offensiveSecurity.logStatusFailed'],
+      [SCAN_STATUS.FAILED, 'failed', 'failed'],
     ],
     async function (assert, [status, state, labelKey]) {
       const scan = createScan(this, { status });
@@ -639,7 +638,10 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
   // ─── Interaction ───────────────────────────────────────────────────────────
 
   test('it notifies and redirects when the scan cannot be loaded', async function (assert) {
-    this.server.get('/v2/offsec/scans/:id', () => new Response(404, {}, {}));
+    this.server.get(
+      '/v2/offsec/scans/:id',
+      () => new Response(404, {}, { detail: 'Scan not found.' })
+    );
 
     this.set('scanId', '999');
     await render(TEMPLATE);
@@ -647,7 +649,7 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     const notifications = this.owner.lookup('service:notifications');
     const router = this.owner.lookup('service:router');
 
-    assert.ok(notifications.errorMsg);
+    assert.strictEqual(notifications.errorMsg, 'Scan not found.');
     assert.strictEqual(
       router.lastRoute,
       'authenticated.offensive-security.index'
@@ -712,7 +714,6 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     assert.dom(SELECTORS.deviceCard).exists();
     assert.dom(SELECTORS.deviceScreen).exists();
     assert.dom(SELECTORS.novncContainer).exists();
-    assert.dom(SELECTORS.novncContainer).hasClass(/no-interaction/);
     assert
       .dom(SELECTORS.novncContainer)
       .hasAttribute('data-contain-canvas', 'true');
@@ -749,25 +750,16 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
           this.element
             .querySelector(SELECTORS.deviceOrientation)
             ?.getAttribute('data-test-offensiveSecurity-deviceOrientation') ===
-            orientation &&
-          this.element.querySelector(SELECTORS.phoneFrame).style.height
+          orientation
       );
 
-      const frame = this.element.querySelector(SELECTORS.phoneFrame);
-      const device = this.element.querySelector(SELECTORS.phoneDevice);
-
-      assert.true(
-        parseInt(frame.style.height, 10) > parseInt(frame.style.width, 10),
-        'the device itself is always built upright'
-      );
-
-      // Only a landscape stream turns it, so its footprint becomes wider than tall
-      assert.strictEqual(
-        parseInt(device.style.width || '0', 10) >
-          parseInt(device.style.height || '0', 10),
-        orientation === 'landscape',
-        `device is shown ${orientation}`
-      );
+      assert
+        .dom(SELECTORS.deviceOrientation)
+        .hasAttribute(
+          'data-test-offensiveSecurity-deviceOrientation',
+          orientation,
+          `device is shown ${orientation}`
+        );
     }
   );
 

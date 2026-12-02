@@ -1,4 +1,7 @@
-<section local-class='card' data-test-assessment-type-card>
+<section
+  local-class='card'
+  data-test-offensiveSecurity-newAssessment-assessmentTypeCard
+>
   <div local-class='card-header'>
     <AkTypography
       @variant='subtitle1'
@@ -20,14 +23,17 @@
 
   <div local-class='assessment-options' role='radiogroup'>
     <label
-      local-class='assessment-option {{if this.isComprehensive "is-selected"}}'
-      data-test-card-comprehensive
+      local-class='assessment-option {{if
+        this.offsecNewAssessment.isComprehensive
+        "is-selected"
+      }}'
+      data-test-offensiveSecurity-newAssessment-cardComprehensive
     >
       <input
         type='radio'
         name='offsec-assessment-type'
         value='comprehensive'
-        checked={{this.isComprehensive}}
+        checked={{this.offsecNewAssessment.isComprehensive}}
         local-class='hidden-radio'
         {{on 'change' (fn this.selectAssessmentType 'comprehensive')}}
       />
@@ -56,7 +62,7 @@
 
     <label
       local-class='assessment-option {{if this.isResilience "is-selected"}}'
-      data-test-card-resilience
+      data-test-offensiveSecurity-newAssessment-cardResilience
     >
       <input
         type='radio'

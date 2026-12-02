@@ -92,4 +92,25 @@ module('Integration | Component | upload-app/via-system', function (hooks) {
       }
     }
   );
+
+  test('an unsupported file type is rejected before any upload starts', async function (assert) {
+    let queried = false;
+
+    this.server.get('/organizations/:id/upload_app', () => {
+      queried = true;
+
+      return this.uploadApp;
+    });
+
+    await render(hbs`<UploadApp::ViaSystem />`);
+
+    const file = new File(['not an app'], 'notes.txt', { type: 'text/plain' });
+
+    await selectFiles('[data-test-uploadApp-input]', file);
+
+    const notify = this.owner.lookup('service:notifications');
+
+    assert.strictEqual(notify.errorMsg, t('invalidFileType'));
+    assert.false(queried);
+  });
 });

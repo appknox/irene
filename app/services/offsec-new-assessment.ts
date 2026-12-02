@@ -153,11 +153,24 @@ export default class OffsecNewAssessmentService extends Service {
   }
 
   @action
+  clearCredentials() {
+    this.credentials = [];
+  }
+
+  @action
   reset() {
     this.uploadItem = null;
     this.uploadedFile = null;
     this.assessmentType = 'comprehensive';
     this.credentials = [];
+  }
+
+  get hasUploadedApp(): boolean {
+    return Boolean(this.uploadedFile && this.uploadItem);
+  }
+
+  get isComprehensive(): boolean {
+    return this.assessmentType === 'comprehensive';
   }
 
   get completeCredentials(): CredentialRow[] {

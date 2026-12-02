@@ -14,6 +14,7 @@ export interface GoalVerdictViewFindingsSignature {
     credentials?: GoalCredential[];
     evidence?: string;
     isSafe?: boolean;
+    hideProofOfConcept?: boolean;
   };
 }
 
@@ -84,6 +85,11 @@ export default class GoalVerdictViewFindingsComponent extends Component<GoalVerd
     (finding.places?.length ? finding.places : [finding.where])
       .filter(Boolean)
       .join(', ');
+
+  showsPlace = (finding: PentestFinding): boolean =>
+    this.places(finding) !== '' ||
+    Boolean(finding.pre_run) ||
+    Boolean(finding.at_launch);
 
   /** The arrows sit inside the row's summary; without this a click would also open or close it. */
   moveTo(group: FindingGroup, position: number, event?: Event): void {

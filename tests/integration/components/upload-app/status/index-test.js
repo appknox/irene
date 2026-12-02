@@ -22,6 +22,10 @@ class NotificationsStub extends Service {
   }
 }
 
+class RouterStub extends Service {
+  currentRouteName = null;
+}
+
 module('Integration | Component | upload-app/status', function (hooks) {
   setupRenderingTest(hooks);
   setupMirage(hooks);
@@ -372,21 +376,12 @@ module('Integration | Component | upload-app/status', function (hooks) {
       uploadApp.offsecSubmissionIds.add(id);
 
       this.store.push(
-        this.store.normalize('submission', {
-          id,
-          status: offsecSubmission.status,
-          created_on: offsecSubmission.created_on,
-        })
+        this.store.normalize('submission', offsecSubmission.toJSON())
       );
 
-      Object.defineProperty(
-        this.owner.lookup('service:router'),
-        'currentRouteName',
-        {
-          value: routeName,
-          configurable: true,
-        }
-      );
+      this.owner.unregister('service:router');
+      this.owner.register('service:router', RouterStub);
+      this.owner.lookup('service:router').currentRouteName = routeName;
 
       await render(hbs`<UploadApp::Status @inline={{true}} />`);
 

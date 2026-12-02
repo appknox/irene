@@ -26,7 +26,7 @@ export default class AuthenticatedOffensiveSecurityScanRoute extends ScrollToTop
     const goal = transition.to?.queryParams?.['goal'];
 
     if (goal) {
-      this.router.transitionTo(
+      this.router.replaceWith(
         'authenticated.offensive-security.results',
         model.id,
         { queryParams: { goal } }

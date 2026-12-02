@@ -25,10 +25,12 @@
             >{{group.title}}</span>
 
             <span local-class='finding-chips'>
-              <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
-                @cvss={{finding.audit.cvss}}
-                @reproduced={{finding.reproduced}}
-              />
+              {{#unless (this.isOpen group)}}
+                <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
+                  @cvss={{finding.audit.cvss}}
+                  @reproduced={{finding.reproduced}}
+                />
+              {{/unless}}
               {{#if (this.showsAgentSeverity finding)}}
                 <span
                   local-class='chip'
@@ -112,7 +114,7 @@
             <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
               @detail={{true}}
               @cvss={{finding.audit.cvss}}
-              @pocReason={{finding.poc_reason}}
+              @pocReason={{unless @hideProofOfConcept finding.poc_reason}}
             />
 
             {{#if finding.audit.reason}}
@@ -176,40 +178,50 @@
               </div>
             {{/if}}
 
-            {{#if (this.places finding)}}
+            {{#if (this.showsPlace finding)}}
               <div
                 local-class='finding-field'
                 data-test-offensiveSecurity-goalView-finding-field='place'
               >
-                <div
-                  local-class='finding-field-label'
-                  data-test-offensiveSecurity-goalView-finding-fieldLabel
-                >
-                  {{t 'offensiveSecurity.goalView.foundAt'}}
+                <div local-class='finding-field-head'>
+                  <div
+                    local-class='finding-field-label'
+                    data-test-offensiveSecurity-goalView-finding-fieldLabel
+                  >
+                    {{t 'offensiveSecurity.goalView.foundAt'}}
+                  </div>
+
+                  {{#if finding.pre_run}}
+                    <AkChip
+                      local-class='finding-origin'
+                      @label={{t 'offensiveSecurity.goalView.foundBeforeRun'}}
+                      @variant='outlined'
+                      @color='primary'
+                      @size='small'
+                      data-test-offensiveSecurity-goalView-finding-preRun
+                    />
+                  {{/if}}
+
+                  {{#if finding.at_launch}}
+                    <AkChip
+                      local-class='finding-origin'
+                      @label={{t 'offensiveSecurity.goalView.seenAtLaunch'}}
+                      @variant='outlined'
+                      @color='primary'
+                      @size='small'
+                      data-test-offensiveSecurity-goalView-finding-atLaunch
+                    />
+                  {{/if}}
                 </div>
-                <code
-                  local-class='finding-place'
-                  data-test-offensiveSecurity-goalView-finding-place
-                >{{this.places finding}}</code>
+
+                {{#if (this.places finding)}}
+                  <KnoxIq::CodeBlock
+                    @compact={{true}}
+                    @code={{this.places finding}}
+                    data-test-offensiveSecurity-goalView-finding-place
+                  />
+                {{/if}}
               </div>
-            {{/if}}
-
-            {{#if finding.pre_run}}
-              <span
-                local-class='chip'
-                data-test-offensiveSecurity-goalView-finding-preRun
-              >
-                {{t 'offensiveSecurity.goalView.foundBeforeRun'}}
-              </span>
-            {{/if}}
-
-            {{#if finding.at_launch}}
-              <span
-                local-class='chip'
-                data-test-offensiveSecurity-goalView-finding-atLaunch
-              >
-                {{t 'offensiveSecurity.goalView.seenAtLaunch'}}
-              </span>
             {{/if}}
           </div>
         </details>

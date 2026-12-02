@@ -8,13 +8,13 @@
   box-sizing: border-box;
   height: 24px;
   min-width: 96px;
-  padding: 0 8px;
-  border-radius: 4px;
+  padding: 0 0.57143em;
+  border-radius: var(--offensive-security-status-chip-border-radius-4);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: normal;
   line-height: 1;
-  gap: 6px;
+  gap: 0.42857em;
   border: 1px solid transparent;
   background-color: var(--offensive-security-status-chip-bg-color);
   color: var(--offensive-security-status-chip-color);
@@ -66,4 +66,48 @@
       --offensive-security-status-chip-running-track-color
     ) !important;
   }
+}
+
+.bordered-chip {
+  height: 30px;
+  min-width: 0;
+  padding: 0 0.85714em;
+  gap: 0.5em;
+  border-radius: var(--offensive-security-status-chip-border-radius-6);
+  border: 1px solid
+    var(--offensive-security-status-chip-neutral-grey-300-border-color);
+  background-color: var(
+    --offensive-security-status-chip-neutral-grey-100-bg-color
+  );
+  color: var(--offensive-security-status-chip-neutral-grey-700-color);
+}
+
+.bordered-failed {
+  border-color: var(
+    --offensive-security-status-chip-bordered-failed-border-color
+  );
+  background-color: var(
+    --offensive-security-status-chip-bordered-failed-bg-color
+  );
+  color: var(--offensive-security-status-chip-bordered-failed-color);
+}
+
+.bordered-completed {
+  border-color: var(
+    --offensive-security-status-chip-bordered-completed-border-color
+  );
+  background-color: var(
+    --offensive-security-status-chip-bordered-completed-bg-color
+  );
+  color: var(--offensive-security-status-chip-bordered-completed-color);
+}
+
+.bordered-running {
+  border-color: var(
+    --offensive-security-status-chip-bordered-running-border-color
+  );
+  background-color: var(
+    --offensive-security-status-chip-bordered-running-bg-color
+  );
+  color: var(--offensive-security-status-chip-bordered-running-color);
 }

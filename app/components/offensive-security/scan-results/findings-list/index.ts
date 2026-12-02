@@ -35,38 +35,6 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
     return this.groupedFindings.length > 0;
   }
 
-  formatGroupTitle(key: string) {
-    if (!key) {
-      return '';
-    }
-
-    const acronyms: Record<string, string> = {
-      ssl: 'SSL',
-      tls: 'TLS',
-      usb: 'USB',
-      sdk: 'SDK',
-      ocr: 'OCR',
-      api: 'API',
-      cwe: 'CWE',
-      cve: 'CVE',
-      apk: 'APK',
-      ipa: 'IPA',
-    };
-
-    return key
-      .split(/[-_/]+/)
-      .filter(Boolean)
-      .map((word) => {
-        const lower = word.toLowerCase();
-        if (acronyms[lower]) {
-          return acronyms[lower];
-        }
-
-        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-      })
-      .join(' ');
-  }
-
   /**
    * Groups findings by their key (e.g. "anti-debug-ptrace", "debug-settings-probe")
    * and formats the group title to Title Case ("Anti Debug Ptrace").
@@ -169,12 +137,36 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
     return !this.args.scan?.isInProgress && triggered + untested > 0;
   }
 
-  @action
-  handleCategoryClick(group: FindingGroup): void {
-    const firstFinding = group.findings[0];
-    if (firstFinding?.id) {
-      this.args.onFindingClick(firstFinding.id);
+  formatGroupTitle(key: string) {
+    if (!key) {
+      return '';
     }
+
+    const acronyms: Record<string, string> = {
+      ssl: 'SSL',
+      tls: 'TLS',
+      usb: 'USB',
+      sdk: 'SDK',
+      ocr: 'OCR',
+      api: 'API',
+      cwe: 'CWE',
+      cve: 'CVE',
+      apk: 'APK',
+      ipa: 'IPA',
+    };
+
+    return key
+      .split(/[-_/]+/)
+      .filter(Boolean)
+      .map((word) => {
+        const lower = word.toLowerCase();
+        if (acronyms[lower]) {
+          return acronyms[lower];
+        }
+
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      })
+      .join(' ');
   }
 
   /**
@@ -182,7 +174,6 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
    * runtime: `triggered` (its mechanism fired, it has a backtrace) versus `not_attempted`
    * (detected only statically, never fired). Bypassed/resisted/error keep their own outcome.
    */
-  @action
   statusKey(finding: OffsecScanEmbeddedFinding) {
     const outcome = finding.outcome || '';
     if (
@@ -199,7 +190,6 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
     return outcome || 'not_attempted';
   }
 
-  @action
   outcomeClass(outcome: string) {
     switch (outcome) {
       case 'bypassed':
@@ -208,13 +198,18 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
         return 'defended';
       case 'triggered':
         return 'detected';
-      case 'not_attempted':
-      case 'unassessed':
-        return 'neutral';
       case 'error':
         return 'errored';
       default:
         return 'neutral';
+    }
+  }
+
+  @action
+  handleCategoryClick(group: FindingGroup): void {
+    const firstFinding = group.findings[0];
+    if (firstFinding?.id) {
+      this.args.onFindingClick(firstFinding.id);
     }
   }
 }

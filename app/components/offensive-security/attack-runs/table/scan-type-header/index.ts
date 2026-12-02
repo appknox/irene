@@ -22,7 +22,7 @@ export default class OffensiveSecurityAttackRunsTableScanTypeHeaderComponent ext
     return [
       { label: this.intl.t('all'), value: 'all' },
       {
-        label: this.intl.t('offensiveSecurity.comprehensive'),
+        label: this.intl.t('comprehensive'),
         value: 'comprehensive',
       },
       {
@@ -32,8 +32,10 @@ export default class OffensiveSecurityAttackRunsTableScanTypeHeaderComponent ext
     ];
   }
 
-  get filterApplied() {
-    return this.args.selectedScanType && this.args.selectedScanType !== 'all';
+  get filterApplied(): boolean {
+    return Boolean(
+      this.args.selectedScanType && this.args.selectedScanType !== 'all'
+    );
   }
 
   @action

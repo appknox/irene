@@ -371,4 +371,46 @@ module('Unit | Model | offsec-scan', function (hooks) {
     );
     assert.false(running.isLoadedTerminal, 'a live scan is always refetched');
   });
+
+  // ─── Assessment type ───────────────────────────────────────────────────────
+
+  test.each(
+    'assessment type getters read the type from either attribute',
+    [
+      [{ assessmentType: 'comprehensive' }, true, false, false],
+      [{ assessment_type: 'Comprehensive' }, true, false, false],
+      [{ assessmentType: 'resilience' }, false, true, true],
+      [{ assessment_type: 'Resilience_Only' }, false, true, true],
+    ],
+    function (assert, [attrs, comprehensive, resilienceOnly, explicit]) {
+      const scan = this.store.createRecord('offsec-scan', attrs);
+
+      assert.strictEqual(scan.isComprehensive, comprehensive);
+      assert.strictEqual(scan.isResilienceOnly, resilienceOnly);
+      assert.strictEqual(scan.isExplicitlyResilienceOnly, explicit);
+    }
+  );
+
+  test('without a stated type, goals decide: none means resilience only, but not explicitly', function (assert) {
+    const scan = this.store.createRecord('offsec-scan', { id: '1' });
+
+    assert.false(scan.isComprehensive);
+    assert.true(scan.isResilienceOnly);
+    assert.false(
+      scan.isExplicitlyResilienceOnly,
+      'it never guesses from missing data'
+    );
+  });
+
+  test('without a stated type, a scan with pentest goals is comprehensive', function (assert) {
+    const scan = this.store.createRecord('offsec-scan', {
+      id: '1',
+      pentestGoalResults: [{ goal_id: 'g1', goal_name: 'Goal' }],
+    });
+
+    assert.true(scan.hasPentestResult);
+    assert.true(scan.isComprehensive);
+    assert.false(scan.isResilienceOnly);
+    assert.false(scan.isExplicitlyResilienceOnly);
+  });
 });

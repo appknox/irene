@@ -29,9 +29,7 @@
 {{else}}
   <AkStack @spacing='1.5' @alignItems='center'>
     {{#if this.hasSubmissions}}
-      {{#unless @hideDivider}}
-        <div local-class='divider'></div>
-      {{/unless}}
+      <div local-class='divider'></div>
 
       <AkLoader
         data-test-uploadAppStatus-loader

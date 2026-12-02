@@ -1,6 +1,6 @@
 <li
   local-class='item-root'
-  data-test-new-assessment-summary-item={{@state}}
+  data-test-offensiveSecurity-newAssessment-summaryItem={{@state}}
   ...attributes
 >
   <span local-class='state-icon state-{{@state}}'>
@@ -22,7 +22,7 @@
         @fontWeight='bold'
         @color='textSecondary'
         local-class='item-label'
-        data-test-new-assessment-summary-item-label
+        data-test-offensiveSecurity-newAssessment-summaryItemLabel
       >
         {{@label}}
       </AkTypography>
@@ -36,7 +36,7 @@
       @color={{if (eq @state 'locked') 'textSecondary' 'textPrimary'}}
       local-class='item-value'
       title={{@value}}
-      data-test-new-assessment-summary-item-value
+      data-test-offensiveSecurity-newAssessment-summaryItemValue
     >
       {{@value}}
     </AkTypography>
@@ -46,7 +46,7 @@
       @color='textSecondary'
       class='offsec-prose'
       local-class='item-sub'
-      data-test-new-assessment-summary-item-sub
+      data-test-offensiveSecurity-newAssessment-summaryItemSub
     >
       {{@sub}}
     </AkTypography>

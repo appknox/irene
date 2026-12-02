@@ -41,10 +41,10 @@ export type OtherFilter = 'all' | 'confirmed' | 'not_tested' | 'safe';
 const OTHER_FILTERS: OtherFilter[] = ['all', 'confirmed', 'not_tested', 'safe'];
 
 const OTHER_FILTER_LABEL: Record<OtherFilter, string> = {
-  all: 'filterAll',
-  confirmed: 'filterConfirmed',
-  not_tested: 'filterNotTested',
-  safe: 'filterSafe',
+  all: 'all',
+  confirmed: 'offensiveSecurity.verdict.weakness',
+  not_tested: 'untested',
+  safe: 'offensiveSecurity.verdict.held',
 };
 
 // weaknesses first, then what never ran, then what came back clean
@@ -305,6 +305,68 @@ export default class OffensiveSecurityScanResultsGoalVerdictViewComponent extend
     }`;
   }
 
+  /** Everything assessed beyond the cards on the goal page; a weakness-only goal already lists its weaknesses. */
+  get allOthers(): GoalTechnique[] {
+    const skipConfirmed = !this.showPathsPanel && this.verdict === 'weakness';
+    const shown = this.pathTechniqueIds;
+
+    return this.techniques
+      .filter(
+        (t) =>
+          t.status !== 'exploited' &&
+          !shown.has(t.id) &&
+          !(skipConfirmed && t.status === 'confirmed')
+      )
+      .sort(
+        (a, b) => (OTHER_RANK[a.status] ?? 3) - (OTHER_RANK[b.status] ?? 3)
+      );
+  }
+
+  get otherFilterOptions() {
+    return OTHER_FILTERS.map((key) => ({
+      key,
+      labelKey: OTHER_FILTER_LABEL[key],
+      count:
+        key === 'all'
+          ? this.allOthers.length
+          : this.allOthers.filter((t) => t.status === key).length,
+      isActive: this.activeOtherFilter === key,
+    })).filter((option) => option.key === 'all' || option.count > 0);
+  }
+
+  /** The chosen chip, or All when its technique count is zero. */
+  get activeOtherFilter(): OtherFilter {
+    const hasAny =
+      this.otherFilter === 'all' ||
+      this.allOthers.some((t) => t.status === this.otherFilter);
+
+    return hasAny ? this.otherFilter : 'all';
+  }
+
+  get otherCards(): TechniqueCard[] {
+    const filter = this.activeOtherFilter;
+
+    return this.toCards(
+      filter === 'all'
+        ? this.allOthers
+        : this.allOthers.filter((t) => t.status === filter)
+    );
+  }
+
+  get otherSafeIndex(): number {
+    return Math.min(this.otherIndex, Math.max(0, this.otherCards.length - 1));
+  }
+
+  get currentOther(): TechniqueCard | undefined {
+    return this.otherCards[this.otherSafeIndex];
+  }
+
+  get otherKickerKey(): string {
+    return this.metrics.exploited > 0
+      ? 'offensiveSecurity.otherTechniques.kickerOther'
+      : 'offensiveSecurity.otherTechniques.kickerAll';
+  }
+
   /** A step as the tool it called, in words; the raw step text shows under it. */
   stepName = (step: GoalPathStep): string => verbName(step.verb);
 
@@ -362,68 +424,6 @@ export default class OffensiveSecurityScanResultsGoalVerdictViewComponent extend
   weaknessText = (technique: GoalTechnique): string =>
     this.join(this.flawText(technique), technique.impact ?? '');
 
-  /** Everything assessed beyond the cards on the goal page; a weakness-only goal already lists its weaknesses. */
-  get allOthers(): GoalTechnique[] {
-    const skipConfirmed = !this.showPathsPanel && this.verdict === 'weakness';
-    const shown = this.pathTechniqueIds;
-
-    return this.techniques
-      .filter(
-        (t) =>
-          t.status !== 'exploited' &&
-          !shown.has(t.id) &&
-          !(skipConfirmed && t.status === 'confirmed')
-      )
-      .sort(
-        (a, b) => (OTHER_RANK[a.status] ?? 3) - (OTHER_RANK[b.status] ?? 3)
-      );
-  }
-
-  get otherFilterOptions() {
-    return OTHER_FILTERS.map((key) => ({
-      key,
-      labelKey: `offensiveSecurity.otherTechniques.${OTHER_FILTER_LABEL[key]}`,
-      count:
-        key === 'all'
-          ? this.allOthers.length
-          : this.allOthers.filter((t) => t.status === key).length,
-      isActive: this.activeOtherFilter === key,
-    })).filter((option) => option.key === 'all' || option.count > 0);
-  }
-
-  /** The chosen chip, or All when its technique count is zero. */
-  get activeOtherFilter(): OtherFilter {
-    const hasAny =
-      this.otherFilter === 'all' ||
-      this.allOthers.some((t) => t.status === this.otherFilter);
-
-    return hasAny ? this.otherFilter : 'all';
-  }
-
-  get otherCards(): TechniqueCard[] {
-    const filter = this.activeOtherFilter;
-
-    return this.toCards(
-      filter === 'all'
-        ? this.allOthers
-        : this.allOthers.filter((t) => t.status === filter)
-    );
-  }
-
-  get otherSafeIndex(): number {
-    return Math.min(this.otherIndex, Math.max(0, this.otherCards.length - 1));
-  }
-
-  get currentOther(): TechniqueCard | undefined {
-    return this.otherCards[this.otherSafeIndex];
-  }
-
-  get otherKickerKey(): string {
-    return this.metrics.exploited > 0
-      ? 'offensiveSecurity.otherTechniques.kickerOther'
-      : 'offensiveSecurity.otherTechniques.kickerAll';
-  }
-
   /** The reason behind an other technique's result, with the default outcome and conclusion for its status. */
   otherReason = (technique: GoalTechnique): string => {
     const tried = this.triedText(technique);
@@ -433,7 +433,8 @@ export default class OffensiveSecurityScanResultsGoalVerdictViewComponent extend
       return this.join(
         tried,
         technique.safe_result ?? this.intl.t(key('outcomeSafe')),
-        technique.safe_conclusion ?? this.intl.t(key('conclusionSafe'))
+        technique.safe_conclusion ??
+          this.intl.t('offensiveSecurity.goalView.safeDefaultConclusion')
       );
     }
 
@@ -443,35 +444,6 @@ export default class OffensiveSecurityScanResultsGoalVerdictViewComponent extend
       this.intl.t(key('conclusionNotTested'))
     );
   };
-
-  @action
-  setOtherFilter(filter: OtherFilter): void {
-    this.otherFilter = filter;
-    this.otherIndex = 0;
-  }
-
-  @action
-  otherPrevious(): void {
-    this.otherIndex = Math.max(0, this.otherSafeIndex - 1);
-  }
-
-  @action
-  otherNext(): void {
-    this.otherIndex = Math.min(
-      this.otherCards.length - 1,
-      this.otherSafeIndex + 1
-    );
-  }
-
-  @action
-  previous(): void {
-    this.pageIndex = Math.max(0, this.safeIndex - 1);
-  }
-
-  @action
-  next(): void {
-    this.pageIndex = Math.min(this.pageCount - 1, this.safeIndex + 1);
-  }
 
   /** The techniques that worked on a numbered path, as cards. */
   private numberedPathPage(path: GoalPath, number: number): PathPage {
@@ -554,6 +526,35 @@ export default class OffensiveSecurityScanResultsGoalVerdictViewComponent extend
 
   private join(...parts: string[]): string {
     return parts.filter(Boolean).join(' ');
+  }
+
+  @action
+  setOtherFilter(filter: OtherFilter): void {
+    this.otherFilter = filter;
+    this.otherIndex = 0;
+  }
+
+  @action
+  otherPrevious(): void {
+    this.otherIndex = Math.max(0, this.otherSafeIndex - 1);
+  }
+
+  @action
+  otherNext(): void {
+    this.otherIndex = Math.min(
+      this.otherCards.length - 1,
+      this.otherSafeIndex + 1
+    );
+  }
+
+  @action
+  previous(): void {
+    this.pageIndex = Math.max(0, this.safeIndex - 1);
+  }
+
+  @action
+  next(): void {
+    this.pageIndex = Math.min(this.pageCount - 1, this.safeIndex + 1);
   }
 }
 

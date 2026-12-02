@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { setupIntl } from 'ember-intl/test-support';
+import { setupIntl, t } from 'ember-intl/test-support';
 import {
   render,
   click,
@@ -94,40 +94,67 @@ module(
       await render(hbs`<OffensiveSecurity::NewAssessment />`);
 
       assert
-        .dom('[data-test-new-assessment-title]')
+        .dom('[data-test-offensiveSecurity-newAssessment-title]')
         .hasText('Start a new assessment');
-      assert.dom('[data-test-new-assessment-header-card]').exists();
-      assert.dom('[data-test-new-assessment-dropzone]').exists();
-      assert.dom('[data-test-file-input]').exists();
-      assert.dom('[data-test-uploaded-build-card]').doesNotExist();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-headerCard]')
+        .exists();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-dropzone]')
+        .exists();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-fileInput]')
+        .exists();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-uploadedBuildCard]')
+        .doesNotExist();
 
       assert
         .dom(
-          '[data-test-new-assessment-step="1"] [data-test-new-assessment-step-marker]'
+          '[data-test-offensiveSecurity-newAssessment-step="1"] [data-test-offensiveSecurity-newAssessment-stepMarker]'
         )
-        .hasAttribute('data-test-new-assessment-step-marker', 'current');
+        .hasAttribute(
+          'data-test-offensiveSecurity-newAssessment-stepMarker',
+          'current'
+        );
       assert
         .dom(
-          '[data-test-new-assessment-step="2"] [data-test-new-assessment-step-marker]'
+          '[data-test-offensiveSecurity-newAssessment-step="2"] [data-test-offensiveSecurity-newAssessment-stepMarker]'
         )
-        .hasAttribute('data-test-new-assessment-step-marker', 'upcoming');
-
-      assert.dom('[data-test-assessment-type-locked]').exists();
-      assert.dom('[data-test-credentials-locked]').exists();
-      assert.dom('[data-test-card-comprehensive]').doesNotExist();
-      assert.dom('[data-test-credentials-card]').doesNotExist();
+        .hasAttribute(
+          'data-test-offensiveSecurity-newAssessment-stepMarker',
+          'upcoming'
+        );
 
       assert
-        .dom('[data-test-new-assessment-summary-build]')
-        .hasAttribute('data-test-new-assessment-summary-item', 'locked');
+        .dom('[data-test-offensiveSecurity-newAssessment-assessmentTypeLocked]')
+        .exists();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-credentialsLocked]')
+        .exists();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-cardComprehensive]')
+        .doesNotExist();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-credentialsCard]')
+        .doesNotExist();
+
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-summaryBuild]')
+        .hasAttribute(
+          'data-test-offensiveSecurity-newAssessment-summaryItem',
+          'locked'
+        );
       assert
         .dom(
-          '[data-test-new-assessment-summary-build] [data-test-new-assessment-summary-item-value]'
+          '[data-test-offensiveSecurity-newAssessment-summaryBuild] [data-test-offensiveSecurity-newAssessment-summaryItemValue]'
         )
         .hasText('No build yet');
-      assert.dom('[data-test-begin-assessment-btn]').isDisabled();
       assert
-        .dom('[data-test-begin-assessment-help]')
+        .dom('[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]')
+        .isDisabled();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-beginAssessmentHelp]')
         .hasText('Upload a build to continue.');
     });
 
@@ -143,66 +170,89 @@ module(
 
       assert
         .dom(
-          '[data-test-new-assessment-step="1"] [data-test-new-assessment-step-marker]'
+          '[data-test-offensiveSecurity-newAssessment-step="1"] [data-test-offensiveSecurity-newAssessment-stepMarker]'
         )
-        .hasAttribute('data-test-new-assessment-step-marker', 'done');
+        .hasAttribute(
+          'data-test-offensiveSecurity-newAssessment-stepMarker',
+          'done'
+        );
 
       assert
         .dom(
-          '[data-test-new-assessment-summary-build] [data-test-new-assessment-summary-item-value]'
+          '[data-test-offensiveSecurity-newAssessment-summaryBuild] [data-test-offensiveSecurity-newAssessment-summaryItemValue]'
         )
         .hasText('bank.ipa');
       assert
         .dom(
-          '[data-test-new-assessment-summary-build] [data-test-new-assessment-summary-item-sub]'
+          '[data-test-offensiveSecurity-newAssessment-summaryBuild] [data-test-offensiveSecurity-newAssessment-summaryItemSub]'
         )
         .hasText('Uploaded · 10.0 MB · iOS');
 
       assert
         .dom(
-          '[data-test-new-assessment-summary-type] [data-test-new-assessment-summary-item-value]'
+          '[data-test-offensiveSecurity-newAssessment-summaryType] [data-test-offensiveSecurity-newAssessment-summaryItemValue]'
         )
         .hasText('Comprehensive Offensive PT');
 
-      await click('[data-test-card-resilience]');
+      await click('[data-test-offensiveSecurity-newAssessment-cardResilience]');
       assert
         .dom(
-          '[data-test-new-assessment-summary-type] [data-test-new-assessment-summary-item-value]'
+          '[data-test-offensiveSecurity-newAssessment-summaryType] [data-test-offensiveSecurity-newAssessment-summaryItemValue]'
         )
         .hasText('Only Resilience Assessment');
 
       assert
-        .dom('[data-test-new-assessment-summary-credentials]')
-        .hasAttribute('data-test-new-assessment-summary-item', 'optional');
+        .dom('[data-test-offensiveSecurity-newAssessment-summaryCredentials]')
+        .hasAttribute(
+          'data-test-offensiveSecurity-newAssessment-summaryItem',
+          'optional'
+        );
       assert
         .dom(
-          '[data-test-new-assessment-summary-credentials] [data-test-new-assessment-summary-item-value]'
+          '[data-test-offensiveSecurity-newAssessment-summaryCredentials] [data-test-offensiveSecurity-newAssessment-summaryItemValue]'
         )
         .hasText('None added');
 
-      await click('[data-test-add-first-credential-btn]');
-      await fillIn('[data-test-cred-role="0"]', 'Admin');
-      await fillIn('[data-test-cred-username="0"]', 'admin@example.com');
-      await fillIn('[data-test-cred-password="0"]', 'Secret123!');
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-addFirstCredentialBtn]'
+      );
+      await fillIn(
+        '[data-test-offensiveSecurity-newAssessment-credRole="0"]',
+        'Admin'
+      );
+      await fillIn(
+        '[data-test-offensiveSecurity-newAssessment-credUsername="0"]',
+        'admin@example.com'
+      );
+      await fillIn(
+        '[data-test-offensiveSecurity-newAssessment-credPassword="0"]',
+        'Secret123!'
+      );
 
       assert
-        .dom('[data-test-new-assessment-summary-credentials]')
-        .hasAttribute('data-test-new-assessment-summary-item', 'done');
+        .dom('[data-test-offensiveSecurity-newAssessment-summaryCredentials]')
+        .hasAttribute(
+          'data-test-offensiveSecurity-newAssessment-summaryItem',
+          'done'
+        );
       assert
         .dom(
-          '[data-test-new-assessment-summary-credentials] [data-test-new-assessment-summary-item-value]'
+          '[data-test-offensiveSecurity-newAssessment-summaryCredentials] [data-test-offensiveSecurity-newAssessment-summaryItemValue]'
         )
         .hasText('1 credential added');
       assert
         .dom(
-          '[data-test-new-assessment-summary-credentials] [data-test-new-assessment-summary-item-sub]'
+          '[data-test-offensiveSecurity-newAssessment-summaryCredentials] [data-test-offensiveSecurity-newAssessment-summaryItemSub]'
         )
         .hasText('Admin');
       assert
         .dom(
-          '[data-test-new-assessment-step="3"] [data-test-new-assessment-step-marker]'
+          '[data-test-offensiveSecurity-newAssessment-step="3"] [data-test-offensiveSecurity-newAssessment-stepMarker]'
         )
-        .hasAttribute('data-test-new-assessment-step-marker', 'done');
+        .hasAttribute(
+          'data-test-offensiveSecurity-newAssessment-stepMarker',
+          'done'
+        );
     });
 
     test('it renders Step 2 when an uploaded file is in state, and allows switching type & credentials', async function (assert) {
@@ -225,50 +275,95 @@ module(
 
       await render(hbs`<OffensiveSecurity::NewAssessment />`);
 
-      assert.dom('[data-test-uploaded-build-card]').exists();
-      assert.dom('[data-test-uploaded-filename]').hasText('my-app.apk');
-      assert.dom('[data-test-card-comprehensive]').exists();
-      assert.dom('[data-test-card-resilience]').exists();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-uploadedBuildCard]')
+        .exists();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-uploadedFilename]')
+        .hasText('my-app.apk');
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-cardComprehensive]')
+        .exists();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-cardResilience]')
+        .exists();
 
       assert
-        .dom('[data-test-begin-assessment-btn]')
+        .dom('[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]')
         .containsText('Begin assessment');
 
       // Switch to resilience
-      await click('[data-test-card-resilience]');
+      await click('[data-test-offensiveSecurity-newAssessment-cardResilience]');
       assert.strictEqual(offsecService.assessmentType, 'resilience');
 
       // Credentials start empty, with an add button
-      assert.dom('[data-test-credentials-empty]').exists();
-      assert.strictEqual(findAll('[data-test-credential-row]').length, 0);
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-credentialsEmpty]')
+        .exists();
+      assert.strictEqual(
+        findAll('[data-test-offensiveSecurity-newAssessment-credentialRow]')
+          .length,
+        0
+      );
 
-      await click('[data-test-add-first-credential-btn]');
-      assert.strictEqual(findAll('[data-test-credential-row]').length, 1);
-      assert.dom('[data-test-credentials-count]').hasText('1 of 5');
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-addFirstCredentialBtn]'
+      );
+      assert.strictEqual(
+        findAll('[data-test-offensiveSecurity-newAssessment-credentialRow]')
+          .length,
+        1
+      );
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-credentialsCount]')
+        .hasText('1 of 5');
 
       // Add another credential row
-      await click('[data-test-add-role-btn]');
-      assert.strictEqual(findAll('[data-test-credential-row]').length, 2);
-      assert.dom('[data-test-credentials-count]').hasText('2 of 5');
+      await click('[data-test-offensiveSecurity-newAssessment-addRoleBtn]');
+      assert.strictEqual(
+        findAll('[data-test-offensiveSecurity-newAssessment-credentialRow]')
+          .length,
+        2
+      );
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-credentialsCount]')
+        .hasText('2 of 5');
 
       // Fill in credentials
-      await fillIn('[data-test-cred-role="0"]', 'Security Auditor');
-      await fillIn('[data-test-cred-username="0"]', 'audit@example.com');
-      await fillIn('[data-test-cred-password="0"]', 'SuperSecret123');
+      await fillIn(
+        '[data-test-offensiveSecurity-newAssessment-credRole="0"]',
+        'Security Auditor'
+      );
+      await fillIn(
+        '[data-test-offensiveSecurity-newAssessment-credUsername="0"]',
+        'audit@example.com'
+      );
+      await fillIn(
+        '[data-test-offensiveSecurity-newAssessment-credPassword="0"]',
+        'SuperSecret123'
+      );
 
       // Test eye icon visibility toggle
       assert
-        .dom('[data-test-cred-password="0"]')
+        .dom('[data-test-offensiveSecurity-newAssessment-credPassword="0"]')
         .hasAttribute('type', 'password');
-      await click('[data-test-show-hide-btn="0"]');
-      assert.dom('[data-test-cred-password="0"]').hasAttribute('type', 'text');
-      await click('[data-test-show-hide-btn="0"]');
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-showHideBtn="0"]'
+      );
       assert
-        .dom('[data-test-cred-password="0"]')
+        .dom('[data-test-offensiveSecurity-newAssessment-credPassword="0"]')
+        .hasAttribute('type', 'text');
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-showHideBtn="0"]'
+      );
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-credPassword="0"]')
         .hasAttribute('type', 'password');
 
       // Click Begin Assessment CTA
-      await click('[data-test-begin-assessment-btn]');
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]'
+      );
 
       assert.ok(savedOptions, 'uploadItem.save was called');
       assert.strictEqual(
@@ -312,11 +407,17 @@ module(
       });
 
       await render(hbs`<OffensiveSecurity::NewAssessment />`);
-      assert.dom('[data-test-uploaded-build-card]').exists();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-uploadedBuildCard]')
+        .exists();
 
-      await click('[data-test-change-build-btn]');
-      assert.dom('[data-test-uploaded-build-card]').doesNotExist();
-      assert.dom('[data-test-new-assessment-dropzone]').exists();
+      await click('[data-test-offensiveSecurity-newAssessment-changeBuildBtn]');
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-uploadedBuildCard]')
+        .doesNotExist();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-dropzone]')
+        .exists();
     });
 
     test('unfilled credential rows are omitted and not sent to backend in resilience mode', async function (assert) {
@@ -338,14 +439,22 @@ module(
       await render(hbs`<OffensiveSecurity::NewAssessment />`);
 
       // Switch to resilience where credentials are optional
-      await click('[data-test-card-resilience]');
+      await click('[data-test-offensiveSecurity-newAssessment-cardResilience]');
 
       // An added row left empty is omitted
-      await click('[data-test-add-first-credential-btn]');
-      assert.strictEqual(findAll('[data-test-credential-row]').length, 1);
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-addFirstCredentialBtn]'
+      );
+      assert.strictEqual(
+        findAll('[data-test-offensiveSecurity-newAssessment-credentialRow]')
+          .length,
+        1
+      );
 
       // User submits without filling the row
-      await click('[data-test-begin-assessment-btn]');
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]'
+      );
 
       assert.ok(savedOptions, 'uploadItem.save was called');
       assert.deepEqual(
@@ -373,13 +482,20 @@ module(
 
       await render(hbs`<OffensiveSecurity::NewAssessment />`);
 
-      // Default is comprehensive: credentials are optional, no mandatory badge or hint
-      assert.dom('[data-test-creds-mandatory-badge]').doesNotExist();
-      assert.dom('[data-test-creds-missing-hint]').doesNotExist();
-      assert.dom('[data-test-begin-assessment-btn]').isNotDisabled();
+      // Default is comprehensive: credentials are optional
+      assert
+        .dom(
+          '[data-test-offensiveSecurity-newAssessment-credentialsOptionalChip]'
+        )
+        .hasText(t('optional'));
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]')
+        .isNotDisabled();
 
       // Submit comprehensive assessment without credentials
-      await click('[data-test-begin-assessment-btn]');
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]'
+      );
 
       assert.ok(savedOptions, 'uploadItem.save was called');
       assert.strictEqual(
@@ -411,12 +527,25 @@ module(
 
       await render(hbs`<OffensiveSecurity::NewAssessment />`);
 
-      await click('[data-test-add-first-credential-btn]');
-      await fillIn('[data-test-cred-role="0"]', 'Auditor');
-      await fillIn('[data-test-cred-username="0"]', 'audit@example.com');
-      await fillIn('[data-test-cred-password="0"]', 'Secret123!');
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-addFirstCredentialBtn]'
+      );
+      await fillIn(
+        '[data-test-offensiveSecurity-newAssessment-credRole="0"]',
+        'Auditor'
+      );
+      await fillIn(
+        '[data-test-offensiveSecurity-newAssessment-credUsername="0"]',
+        'audit@example.com'
+      );
+      await fillIn(
+        '[data-test-offensiveSecurity-newAssessment-credPassword="0"]',
+        'Secret123!'
+      );
 
-      await click('[data-test-begin-assessment-btn]');
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]'
+      );
 
       assert.ok(savedOptions, 'uploadItem.save was called');
       assert.strictEqual(
@@ -444,21 +573,39 @@ module(
 
       await render(hbs`<OffensiveSecurity::NewAssessment />`);
 
-      await click('[data-test-add-first-credential-btn]');
-      await fillIn('[data-test-cred-username="0"]', 'audit@example.com');
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-addFirstCredentialBtn]'
+      );
+      await fillIn(
+        '[data-test-offensiveSecurity-newAssessment-credUsername="0"]',
+        'audit@example.com'
+      );
 
       assert
-        .dom('[data-test-credential-row-error="0"]')
+        .dom(
+          '[data-test-offensiveSecurity-newAssessment-credentialRowError="0"]'
+        )
         .hasText('Fill in all three fields, or remove this row.');
-      assert.dom('[data-test-begin-assessment-btn]').isDisabled();
       assert
-        .dom('[data-test-new-assessment-summary-credentials]')
-        .hasAttribute('data-test-new-assessment-summary-item', 'todo');
+        .dom('[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]')
+        .isDisabled();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-summaryCredentials]')
+        .hasAttribute(
+          'data-test-offensiveSecurity-newAssessment-summaryItem',
+          'todo'
+        );
 
-      await click('[data-test-remove-cred-btn="0"]');
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-removeCredBtn="0"]'
+      );
 
-      assert.dom('[data-test-credential-row-error]').doesNotExist();
-      assert.dom('[data-test-begin-assessment-btn]').isNotDisabled();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-credentialRowError]')
+        .doesNotExist();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]')
+        .isNotDisabled();
     });
 
     test('switching between comprehensive and resilience keeps credentials optional in both modes', async function (assert) {
@@ -477,21 +624,38 @@ module(
       await render(hbs`<OffensiveSecurity::NewAssessment />`);
 
       // In comprehensive, credentials are optional, button enabled
-      assert.dom('[data-test-creds-mandatory-badge]').doesNotExist();
-      assert.dom('[data-test-creds-missing-hint]').doesNotExist();
-      assert.dom('[data-test-begin-assessment-btn]').isNotDisabled();
+      assert
+        .dom(
+          '[data-test-offensiveSecurity-newAssessment-credentialsOptionalChip]'
+        )
+        .hasText(t('optional'));
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]')
+        .isNotDisabled();
 
       // Switch to resilience: credentials optional, button enabled
-      await click('[data-test-card-resilience]');
-      assert.dom('[data-test-creds-mandatory-badge]').doesNotExist();
-      assert.dom('[data-test-creds-missing-hint]').doesNotExist();
-      assert.dom('[data-test-begin-assessment-btn]').isNotDisabled();
+      await click('[data-test-offensiveSecurity-newAssessment-cardResilience]');
+      assert
+        .dom(
+          '[data-test-offensiveSecurity-newAssessment-credentialsOptionalChip]'
+        )
+        .hasText(t('optional'));
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]')
+        .isNotDisabled();
 
       // Switch back to comprehensive: credentials still optional, button enabled
-      await click('[data-test-card-comprehensive]');
-      assert.dom('[data-test-creds-mandatory-badge]').doesNotExist();
-      assert.dom('[data-test-creds-missing-hint]').doesNotExist();
-      assert.dom('[data-test-begin-assessment-btn]').isNotDisabled();
+      await click(
+        '[data-test-offensiveSecurity-newAssessment-cardComprehensive]'
+      );
+      assert
+        .dom(
+          '[data-test-offensiveSecurity-newAssessment-credentialsOptionalChip]'
+        )
+        .hasText(t('optional'));
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-beginAssessmentBtn]')
+        .isNotDisabled();
     });
 
     test('it renders the dropzone in idle state without progress bar before upload starts', async function (assert) {
@@ -500,8 +664,12 @@ module(
 
       await render(hbs`<OffensiveSecurity::NewAssessment />`);
 
-      assert.dom('[data-test-new-assessment-dropzone]').exists();
-      assert.dom('[data-test-upload-progress-bar]').doesNotExist();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-dropzone]')
+        .exists();
+      assert
+        .dom('[data-test-offensiveSecurity-newAssessment-uploadProgressBar]')
+        .doesNotExist();
     });
 
     module('leaving while a build is uploading', function (hooks) {
@@ -519,8 +687,13 @@ module(
 
         const file = new File(['content'], 'my-app.apk');
 
-        selectFiles('[data-test-file-input]', file);
-        await waitFor('[data-test-upload-progress-bar]');
+        selectFiles(
+          '[data-test-offensiveSecurity-newAssessment-fileInput]',
+          file
+        );
+        await waitFor(
+          '[data-test-offensiveSecurity-newAssessment-uploadProgressBar]'
+        );
 
         this.fakeTransition = {
           aborted: false,
@@ -569,7 +742,9 @@ module(
         await waitUntil(() => !find('[data-test-confirmbox-description]'));
 
         assert.dom('[data-test-confirmbox-description]').doesNotExist();
-        assert.dom('[data-test-upload-progress-bar]').exists();
+        assert
+          .dom('[data-test-offensiveSecurity-newAssessment-uploadProgressBar]')
+          .exists();
         assert.false(this.fakeTransition.retried, 'navigation stays cancelled');
       });
 

@@ -833,10 +833,6 @@ export default class OffsecScanModel extends Model {
     return raw.toLowerCase().includes('resilience');
   }
 
-  get assessmentTypeLabel(): string {
-    return this.isComprehensive ? 'Comprehensive' : 'Resilience Only';
-  }
-
   /** Single source for the date the list both shows and sorts on: when the run started, so a late finish or failure doesn't reorder it. */
   get scannedOn(): Date | null {
     return this.createdAt;

@@ -1,22 +1,30 @@
 .card {
-  background-color: var(--offensive-security-new-assessment-card-bg-color);
-  border: var(--offensive-security-new-assessment-card-border);
-  border-radius: var(--offensive-security-new-assessment-card-border-radius);
+  background-color: var(
+    --offensive-security-new-assessment-assessment-type-card-bg-color
+  );
+  border: var(--offensive-security-new-assessment-assessment-type-card-border);
+  border-radius: var(
+    --offensive-security-new-assessment-assessment-type-card-border-radius
+  );
 }
 
 .card-header {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 16px 24px;
-  border-bottom: var(--offensive-security-new-assessment-divider-border);
+  gap: 0.14286em;
+  padding: 1.14286em 1.71429em;
+  border-bottom: var(
+    --offensive-security-new-assessment-assessment-type-divider-border
+  );
 }
 
 .card-title {
   font-size: 14px;
   font-weight: 700;
   line-height: 1.5;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-new-assessment-assessment-type-text-primary-color
+  );
 }
 
 .card-subtitle {
@@ -26,39 +34,50 @@
 
 .assessment-options {
   display: grid;
-  gap: 12px;
-  padding: 24px;
+  gap: 0.85714em;
+  padding: 1.71429em;
 }
 
 .assessment-option {
   display: block;
-  padding: 20px;
+  padding: 1.42857em;
   cursor: pointer;
-  border: var(--offensive-security-new-assessment-divider-border);
-  border-radius: var(--offensive-security-new-assessment-card-border-radius);
-  background-color: var(--offensive-security-new-assessment-card-bg-color);
+  border: var(
+    --offensive-security-new-assessment-assessment-type-divider-border
+  );
+  border-radius: var(
+    --offensive-security-new-assessment-assessment-type-card-border-radius
+  );
+  background-color: var(
+    --offensive-security-new-assessment-assessment-type-card-bg-color
+  );
   transition:
     border-color 0.2s ease-in-out,
     background-color 0.2s ease-in-out;
 
   &:hover {
     border-color: var(
-      --offensive-security-new-assessment-option-hover-border-color
+      --offensive-security-new-assessment-assessment-type-option-border-color
     );
   }
 
   &:focus-within {
-    outline: 2px solid var(--offensive-security-new-assessment-selected-color);
+    outline: 2px solid
+      var(--offensive-security-new-assessment-assessment-type-selected-color);
     outline-offset: 2px;
   }
 
   &.is-selected {
-    border-color: var(--offensive-security-new-assessment-selected-color);
+    border-color: var(
+      --offensive-security-new-assessment-assessment-type-selected-color
+    );
     background-color: var(
-      --offensive-security-new-assessment-selected-bg-color
+      --offensive-security-new-assessment-assessment-type-selected-bg-color
     );
     box-shadow: 0 0 0 1px
-      var(--offensive-security-new-assessment-selected-color);
+      var(
+        --offensive-security-new-assessment-assessment-type-selected-color-box-shadow
+      );
   }
 }
 
@@ -73,7 +92,7 @@
 .option-top-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.85714em;
 }
 
 .radio-indicator {
@@ -84,17 +103,22 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 2px solid var(--offensive-security-new-assessment-radio-border-color);
+  border: 2px solid
+    var(--offensive-security-new-assessment-assessment-type-option-border-color);
 
   .is-selected & {
-    border-color: var(--offensive-security-new-assessment-selected-color);
+    border-color: var(
+      --offensive-security-new-assessment-assessment-type-selected-color
+    );
 
     &::after {
       content: '';
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background-color: var(--offensive-security-new-assessment-selected-color);
+      background-color: var(
+        --offensive-security-new-assessment-assessment-type-selected-color
+      );
     }
   }
 }
@@ -105,38 +129,44 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 20px;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-new-assessment-assessment-type-text-primary-color
+  );
 }
 
 .option-tag {
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
-  padding: 3px 10px;
+  padding: 0.21429em 0.71429em;
   border-radius: 9999px;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
 
   &.tag-success {
-    color: var(--offensive-security-new-assessment-tag-success-color);
+    color: var(
+      --offensive-security-new-assessment-assessment-type-tag-success-color
+    );
     background-color: var(
-      --offensive-security-new-assessment-tag-success-bg-color
+      --offensive-security-new-assessment-assessment-type-tag-success-bg-color
     );
   }
 
   &.tag-info {
-    color: var(--offensive-security-new-assessment-tag-info-color);
+    color: var(
+      --offensive-security-new-assessment-assessment-type-tag-info-color
+    );
     background-color: var(
-      --offensive-security-new-assessment-tag-info-bg-color
+      --offensive-security-new-assessment-assessment-type-tag-info-bg-color
     );
   }
 }
 
 .option-description {
   display: block;
-  margin-top: 4px;
-  padding-left: 30px;
+  margin-top: 0.28571em;
+  padding-left: 2.14286em;
   font-size: 14px;
   line-height: 20px;
 }

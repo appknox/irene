@@ -1,20 +1,26 @@
 .summary-card {
   overflow: hidden;
-  background-color: var(--offensive-security-new-assessment-card-bg-color);
-  border: var(--offensive-security-new-assessment-card-border);
-  border-radius: var(--offensive-security-new-assessment-card-border-radius);
+  background-color: var(
+    --offensive-security-new-assessment-summary-card-bg-color
+  );
+  border: var(--offensive-security-new-assessment-summary-card-border);
+  border-radius: var(
+    --offensive-security-new-assessment-summary-card-border-radius
+  );
 }
 
 .summary-header {
-  padding: 16px 20px;
-  border-bottom: var(--offensive-security-new-assessment-divider-border);
+  padding: 1.14286em 1.42857em;
+  border-bottom: var(
+    --offensive-security-new-assessment-summary-divider-border
+  );
 }
 
 .summary-title {
   font-size: 14px;
   font-weight: 700;
   line-height: 1.5;
-  color: var(--text-primary);
+  color: var(--offensive-security-new-assessment-summary-text-primary-color);
 }
 
 .summary-list {
@@ -24,9 +30,11 @@
 }
 
 .summary-footer {
-  padding: 20px;
-  border-top: var(--offensive-security-new-assessment-divider-border);
-  background-color: var(--offensive-security-new-assessment-footer-bg-color);
+  padding: 1.42857em;
+  border-top: var(--offensive-security-new-assessment-summary-divider-border);
+  background-color: var(
+    --offensive-security-new-assessment-summary-footer-bg-color
+  );
 }
 
 .begin-btn {
@@ -37,20 +45,20 @@
 .optional-tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: 0.21429em 0.71429em;
   border-radius: 9999px;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
-  color: var(--offensive-security-new-assessment-optional-tag-color);
+  color: var(--offensive-security-new-assessment-summary-optional-tag-color);
   background-color: var(
-    --offensive-security-new-assessment-optional-tag-bg-color
+    --offensive-security-new-assessment-summary-optional-tag-bg-color
   );
 }
 
 .begin-help {
-  margin-top: 12px;
+  margin-top: 0.85714em;
   font-size: 13px;
   line-height: 1.5;
 }

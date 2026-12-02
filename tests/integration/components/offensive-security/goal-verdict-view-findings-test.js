@@ -195,7 +195,8 @@ module(
       assert
         .dom(selectors.fieldLabel, find(selectors.field('place')))
         .hasText(t('offensiveSecurity.goalView.foundAt'));
-      assert.dom(selectors.place).hasText('inspect_strings Bestbuy-mApp');
+      assert.dom(selectors.place).containsText('inspect_strings Bestbuy-mApp');
+      assert.dom(selectors.place).containsText(t('copy'));
 
       assert
         .dom(selectors.preRun)
@@ -374,13 +375,63 @@ module(
         .hasText('a server-side key lets an attacker act as the backend');
       assert
         .dom(selectors.cvssVector)
-        .hasText(
+        .containsText(
           'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:H/SI:H/SA:L/E:P'
         );
       assert.dom(selectors.poc).hasText('the script never read the token');
       assert
         .dom(selectors.whySevere)
         .doesNotExist('the agent severity reasons give way to the CVSS reason');
+    });
+
+    test('expanding a scored finding moves its score from the row into the body', async function (assert) {
+      this.set('findings', [
+        {
+          ...FULL_FINDING,
+          audit: {
+            status: 'valid',
+            cvss: { score: 2.7, rating: 'Low', vector: 'CVSS:4.0/AV:N' },
+          },
+        },
+      ]);
+
+      await render(TEMPLATE);
+
+      assert.dom(selectors.cvssChip).hasText('Low 2.7');
+
+      const row = find(selectors.row);
+
+      row.open = true;
+      await triggerEvent(row, 'toggle');
+
+      assert.dom(selectors.cvssChip).doesNotExist();
+      assert.dom(selectors.cvssScore).hasText('Low 2.7');
+
+      row.open = false;
+      await triggerEvent(row, 'toggle');
+
+      assert.dom(selectors.cvssChip).hasText('Low 2.7');
+    });
+
+    test('the proof of concept is hidden when the section asks for it', async function (assert) {
+      this.set('findings', [
+        {
+          ...FULL_FINDING,
+          poc_reason: 'the script never read the token',
+          audit: {
+            status: 'valid',
+            cvss: { score: 9.3, rating: 'Critical', vector: 'CVSS:4.0/AV:N' },
+          },
+        },
+      ]);
+
+      await render(hbs`<OffensiveSecurity::ScanResults::GoalVerdictView::Findings
+        @findings={{this.findings}}
+        @hideProofOfConcept={{true}}
+      />`);
+
+      assert.dom(selectors.cvssScore).hasText('Critical 9.3');
+      assert.dom(selectors.poc).doesNotExist();
     });
 
     test('scored findings sort by CVSS score, highest first', async function (assert) {

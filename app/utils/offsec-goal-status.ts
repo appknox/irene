@@ -1,3 +1,5 @@
+import type IntlService from 'ember-intl/services/intl';
+
 export type OffsecGoalStatusClass =
   'budget-exhausted' | 'completed' | 'failed' | 'in-progress' | 'neutral';
 
@@ -25,22 +27,25 @@ export function offsecGoalStatusClass(status?: string): OffsecGoalStatusClass {
 }
 
 /** Maps a raw pentest goal status from the agent to a readable label. */
-export function offsecGoalStatusLabel(status?: string): string {
+export function offsecGoalStatusLabel(
+  intl: IntlService,
+  status?: string
+): string {
   const raw = status || '';
 
   switch (offsecGoalStatusClass(raw)) {
     case 'budget-exhausted':
-      return 'Budget Exhausted';
+      return intl.t('offensiveSecurity.goalStatusBudgetExhausted');
     case 'completed':
-      return 'Completed';
+      return intl.t('offensiveSecurity.status.completed');
     case 'failed':
-      return 'Failed';
+      return intl.t('offensiveSecurity.status.failed');
     case 'in-progress':
-      return 'In Progress';
+      return intl.t('offensiveSecurity.status.running');
     default:
       return (
         raw.replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase()) ||
-        'Finished'
+        intl.t('offensiveSecurity.goalStatusFinished')
       );
   }
 }

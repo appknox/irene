@@ -188,7 +188,10 @@
         {{on 'scroll' this.handleScroll}}
       >
         {{#each this.styledLines as |line|}}
-          <div local-class='log-line {{line.tone}}'>{{line.text}}</div>
+          <div
+            local-class='log-line {{line.tone}}'
+            data-test-offensiveSecurity-agentLog-line
+          >{{line.text}}</div>
         {{/each}}
       </div>
     {{/if}}

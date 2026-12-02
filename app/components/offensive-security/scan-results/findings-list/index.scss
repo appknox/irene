@@ -7,20 +7,19 @@
   overflow: hidden;
   background-color: var(--offensive-security-scan-results-card-bg-color);
   border: var(--offensive-security-scan-results-card-border);
-  border-radius: 10px;
+  border-radius: 0.71429em;
 }
 
 .intro-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 16px;
+  gap: 1.71429em;
+  margin-bottom: 1.14286em;
 }
 
 .intro {
   margin: 0;
-  font-family: var(--font-family-prose, inherit);
   font-size: 14px;
   line-height: 20px;
   color: var(--text-primary);
@@ -34,7 +33,7 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
-  color: var(--offensive-security-scan-results-in-progress-color);
+  color: var(--offensive-security-scan-results-findings-list-in-progress-color);
 }
 
 .spinner {
@@ -52,9 +51,12 @@
   padding: 0.75rem 1.5rem;
   font-size: 13px;
   font-weight: 600;
-  color: var(--offensive-security-scan-results-label-color);
-  border-bottom: 1px solid var(--offensive-security-scan-results-divider-color);
-  background-color: var(--offensive-security-scan-results-header-bg-color);
+  color: var(--offensive-security-scan-results-findings-list-label-color);
+  border-bottom: 1px solid
+    var(--offensive-security-scan-results-findings-list-divider-color);
+  background-color: var(
+    --offensive-security-scan-results-findings-list-header-bg-color
+  );
 }
 
 .groups-list {
@@ -63,7 +65,8 @@
   list-style: none;
 
   li + li {
-    border-top: 1px solid var(--offensive-security-scan-results-divider-color);
+    border-top: 1px solid
+      var(--offensive-security-scan-results-findings-list-divider-color);
   }
 }
 
@@ -77,11 +80,14 @@
   transition: background-color 0.15s ease;
 
   &:hover {
-    background-color: var(--offensive-security-scan-results-header-bg-color);
+    background-color: var(
+      --offensive-security-scan-results-findings-list-header-bg-color
+    );
   }
 
   &:focus-visible {
-    outline: 2px solid var(--offensive-security-scan-results-focus-color);
+    outline: 2px solid
+      var(--offensive-security-scan-results-findings-list-focus-color);
     outline-offset: -2px;
   }
 }
@@ -100,9 +106,15 @@
   flex-shrink: 0;
   width: 40px;
   height: 40px;
-  border-radius: 8px;
-  color: var(--neutral-grey-700);
-  background-color: var(--offensive-security-scan-results-icon-bg-color);
+  border-radius: var(
+    --offensive-security-scan-results-findings-list-border-radius-8
+  );
+  color: var(
+    --offensive-security-scan-results-findings-list-neutral-grey-700-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-findings-list-icon-bg-color
+  );
 }
 
 .group-text {
@@ -119,38 +131,48 @@
 
 .group-summary {
   display: block;
-  margin-top: 2px;
+  margin-top: 0.14286em;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 13px;
   line-height: 18px;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-findings-list-text-secondary-color
+  );
 }
 
 .group-count {
   font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
+  color: var(
+    --offensive-security-scan-results-findings-list-text-primary-color
+  );
 
   &.is-none {
-    color: var(--text-secondary);
+    color: var(
+      --offensive-security-scan-results-findings-list-text-secondary-color
+    );
   }
 }
 
 .group-count-total {
   font-size: 13px;
   font-weight: 400;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-findings-list-text-secondary-color
+  );
 }
 
 .posture-card {
   margin-bottom: 1rem;
   padding: 1.25rem;
-  background-color: var(--offensive-security-scan-results-card-bg-color);
-  border: var(--offensive-security-scan-results-card-border);
-  border-radius: 10px;
+  background-color: var(
+    --offensive-security-scan-results-findings-list-card-bg-color
+  );
+  border: var(--offensive-security-scan-results-findings-list-card-border);
+  border-radius: 0.71429em;
 }
 
 .posture-header {
@@ -180,9 +202,13 @@
   display: flex;
   height: 34px;
   overflow: hidden;
-  border: var(--offensive-security-scan-results-card-border);
-  border-radius: 8px;
-  background-color: var(--offensive-security-scan-results-icon-bg-color);
+  border: var(--offensive-security-scan-results-findings-list-card-border);
+  border-radius: var(
+    --offensive-security-scan-results-findings-list-border-radius-8
+  );
+  background-color: var(
+    --offensive-security-scan-results-findings-list-icon-bg-color
+  );
 }
 
 .posture-segment {
@@ -192,23 +218,33 @@
   min-width: 34px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--common-white);
+  color: var(
+    --offensive-security-scan-results-findings-list-common-white-color
+  );
 }
 
 .segment-bypassed {
-  background-color: var(--offensive-security-scan-results-stat-exploited-color);
+  background-color: var(
+    --offensive-security-scan-results-findings-list-stat-exploited-color
+  );
 }
 
 .segment-held {
-  background-color: var(--offensive-security-scan-results-stat-defended-color);
+  background-color: var(
+    --offensive-security-scan-results-findings-list-stat-defended-color
+  );
 }
 
 .segment-triggered {
-  background-color: var(--offensive-security-scan-results-in-progress-color);
+  background-color: var(
+    --offensive-security-scan-results-findings-list-in-progress-color
+  );
 }
 
 .segment-untested {
-  background-color: var(--neutral-grey-500);
+  background-color: var(
+    --offensive-security-scan-results-findings-list-neutral-grey-500-bg-color
+  );
 }
 
 .posture-legend {
@@ -224,12 +260,16 @@
     align-items: center;
     gap: 0.4375rem;
     font-size: 13px;
-    color: var(--text-secondary);
+    color: var(
+      --offensive-security-scan-results-findings-list-text-secondary-color
+    );
   }
 
   strong {
     font-variant-numeric: tabular-nums;
-    color: var(--text-primary);
+    color: var(
+      --offensive-security-scan-results-findings-list-text-primary-color
+    );
   }
 }
 
@@ -245,14 +285,20 @@
   gap: 0.75rem;
   margin-top: 1rem;
   padding: 0.8125rem 1rem;
-  border-radius: 8px;
-  background-color: var(--offensive-security-scan-results-header-bg-color);
+  border-radius: var(
+    --offensive-security-scan-results-findings-list-border-radius-8
+  );
+  background-color: var(
+    --offensive-security-scan-results-findings-list-header-bg-color
+  );
 }
 
 .bypass-note-icon {
   flex-shrink: 0;
   margin-top: 1px;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-findings-list-text-secondary-color
+  );
 }
 
 .bypass-note-text {
@@ -264,13 +310,17 @@
 
 .row-chevron {
   justify-self: end;
-  color: var(--neutral-grey-600);
+  color: var(
+    --offensive-security-scan-results-findings-list-neutral-grey-600-color
+  );
 }
 
 .findings-empty {
   padding: 1.25rem 1.5rem;
   font-size: 14px;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-findings-list-text-secondary-color
+  );
 }
 
 @keyframes findings-spin {
@@ -292,7 +342,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 3px 8px;
+  padding: 0.21429em 0.57143em;
   border-radius: 4px;
   font-size: 13px;
   font-weight: 700;
@@ -311,12 +361,16 @@
 }
 
 .detected {
-  background-color: var(--offensive-security-finding-detail-detected-bg-color);
+  background-color: var(
+    --offensive-security-scan-results-findings-list-detected-bg-color
+  );
   color: var(--offensive-security-finding-detail-detected-color);
 }
 
 .errored {
-  background-color: var(--offensive-security-finding-detail-errored-bg-color);
+  background-color: var(
+    --offensive-security-scan-results-findings-list-errored-bg-color
+  );
   color: var(--offensive-security-finding-detail-errored-color);
 }
 
@@ -341,21 +395,21 @@
 @media (max-width: 900px) {
   .intro-row {
     flex-direction: column;
-    gap: 8px;
+    gap: 0.57143em;
   }
 
   .findings-grid {
     grid-template-columns: minmax(0, 1fr) 64px 64px 18px;
-    gap: 10px;
+    gap: 0.71429em;
   }
 
   .findings-column-header {
-    padding: 10px 12px;
+    padding: 0.71429em 0.85714em;
     font-size: 11px;
   }
 
   .group-row {
-    padding: 12px;
+    padding: 0.85714em;
   }
 
   .group-icon-box {

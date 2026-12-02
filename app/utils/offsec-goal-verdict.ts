@@ -1,4 +1,5 @@
 import { capitalize } from '@ember/string';
+import type IntlService from 'ember-intl/services/intl';
 
 import { cvssFields } from 'irene/utils/offsec-cvss';
 import type {
@@ -29,11 +30,6 @@ export function normalizeGoalVerdict(raw?: string | null): GoalVerdict | null {
   const verdict = (raw || '').toLowerCase() as GoalVerdict;
 
   return VERDICTS.includes(verdict) ? verdict : null;
-}
-
-/** The translation key for a verdict's label (Exploited, Partly exploited, Weakness found...). */
-export function goalVerdictLabelKey(verdict: GoalVerdict): string {
-  return `offensiveSecurity.verdict.${verdict}`;
 }
 
 /** The label shown on a technique's pill: its result in the goal verdict's words. */
@@ -185,7 +181,10 @@ function findingsForTechnique(
  * Gives each technique the API sent the credentials of the findings behind it. When it sent no
  * techniques, or no paths and no route in its detail, they are built from the findings instead.
  */
-function withCredentials(goal: ResolvedGoalResult): ResolvedGoalResult {
+function withCredentials(
+  goal: ResolvedGoalResult,
+  intl: IntlService
+): ResolvedGoalResult {
   const findings = goal.findings ?? [];
 
   if (!findings.length) {
@@ -198,11 +197,13 @@ function withCredentials(goal: ResolvedGoalResult): ResolvedGoalResult {
 
     return {
       ...goal,
-      techniques: findings.map(techniqueFromFinding),
+      techniques: findings.map((finding, index) =>
+        techniqueFromFinding(finding, index, intl)
+      ),
       paths:
         goal.paths?.length || hasRoute
           ? goal.paths
-          : pathsFromFindings(findings),
+          : pathsFromFindings(findings, intl),
     };
   }
 
@@ -259,14 +260,17 @@ function unclaimedFindings(
 
 function techniqueFromFinding(
   finding: PentestFinding,
-  index: number
+  index: number,
+  intl: IntlService
 ): GoalTechnique {
   const [flaw = '', ...rest] = finding.severity_because ?? [];
   const target = findingTarget(finding);
 
   const technique: GoalTechnique = {
     id: `finding-${index}`,
-    category: humanize(finding.kind) || 'Finding',
+    category:
+      humanize(finding.kind) ||
+      intl.t('offensiveSecurity.goalView.findingFallback'),
     name: humanize(finding.pattern) || humanize(finding.verb),
     flaw,
     status: isDemonstrated(finding) ? 'exploited' : 'confirmed',
@@ -284,7 +288,10 @@ function techniqueFromFinding(
 
   if (technique.status === 'exploited') {
     technique.repro = [
-      `Ran ${finding.verb ?? 'the agent'} against ${target}.`,
+      intl.t('offensiveSecurity.goalView.ranAgainst', {
+        verb: finding.verb ?? intl.t('offensiveSecurity.goalView.theAgent'),
+        target,
+      }),
       sentence(finding.exploitability_because),
     ].filter(Boolean);
   }
@@ -293,7 +300,10 @@ function techniqueFromFinding(
 }
 
 /** One path per file the secrets were read from, each step being one secret recovered there. */
-function pathsFromFindings(findings: PentestFinding[]): GoalPath[] {
+function pathsFromFindings(
+  findings: PentestFinding[],
+  intl: IntlService
+): GoalPath[] {
   const byTarget = new Map<string, { finding: PentestFinding; id: string }[]>();
 
   findings.forEach((finding, index) => {
@@ -316,10 +326,10 @@ function pathsFromFindings(findings: PentestFinding[]): GoalPath[] {
         secretText(finding) ?? finding.redacted ?? ''
       }`,
     })),
-    outcome:
-      group.length > 1
-        ? `${group.length} secrets recovered from ${target}`
-        : `Secret recovered from ${target}`,
+    outcome: intl.t('offensiveSecurity.goalView.secretsRecovered', {
+      count: group.length,
+      target,
+    }),
     summary: sentence(group[0]?.finding.exploitability_because),
   }));
 }
@@ -337,13 +347,18 @@ function planEvidence(plan: PentestPlan, goal: PentestGoalResult): string {
 
 function techniqueFromPlan(
   plan: PentestPlan,
-  goal: PentestGoalResult
+  goal: PentestGoalResult,
+  intl: IntlService
 ): GoalTechnique {
   const status = (plan.status || '').toLowerCase();
 
   const base = {
     id: `plan-${plan.number}`,
-    category: humanize(plan.steps[0]) || `Plan ${plan.number}`,
+    category:
+      humanize(plan.steps[0]) ||
+      intl.t('offensiveSecurity.goalView.planCategory', {
+        number: plan.number,
+      }),
     name: plan.hypothesis,
     flaw: plan.expected,
   };
@@ -401,10 +416,16 @@ function agentTechniqueStatus(
 }
 
 /** One "Pattern: value" line per value the agent recovered, each value once. */
-function agentEvidence(technique: PentestTechnique): string | undefined {
+function agentEvidence(
+  technique: PentestTechnique,
+  intl: IntlService
+): string | undefined {
   const lines = (technique.evidence ?? [])
     .filter((e) => e.value)
-    .map((e) => `${humanize(e.pattern) || 'Value'}: ${e.value}`);
+    .map(
+      (e) =>
+        `${humanize(e.pattern) || intl.t('offensiveSecurity.goalView.valueFallback')}: ${e.value}`
+    );
 
   return [...new Set(lines)].join('\n') || undefined;
 }
@@ -429,7 +450,8 @@ function agentText(raw?: string): string {
 
 function techniqueFromAgent(
   technique: PentestTechnique,
-  exploitedGoal: boolean
+  exploitedGoal: boolean,
+  intl: IntlService
 ): GoalTechnique {
   const status = agentTechniqueStatus(technique, exploitedGoal);
   const how = sentence(agentText(technique.how)) || undefined;
@@ -441,7 +463,7 @@ function techniqueFromAgent(
     flaw: '',
     status,
     impact: agentText(technique.impact) || undefined,
-    evidence: agentEvidence(technique),
+    evidence: agentEvidence(technique, intl),
     tried: how,
     repro: technique.status === 'worked' && how ? [how] : undefined,
     safe_result: sentence(agentText(technique.why_failed)) || undefined,
@@ -485,7 +507,10 @@ function withoutFalsePositives(goal: PentestGoalResult): PentestGoalResult {
 }
 
 /** The goal with each technique the agent reported in the shape the goal page reads. */
-function withAgentTechniques(goal: PentestGoalResult): ResolvedGoalResult {
+function withAgentTechniques(
+  goal: PentestGoalResult,
+  intl: IntlService
+): ResolvedGoalResult {
   // without an agent technique every technique already has the goal page's shape
   if (!goal.techniques?.some(isAgentTechnique)) {
     return goal as ResolvedGoalResult;
@@ -498,7 +523,7 @@ function withAgentTechniques(goal: PentestGoalResult): ResolvedGoalResult {
     ...goal,
     techniques: goal.techniques.map((technique) =>
       isAgentTechnique(technique)
-        ? techniqueFromAgent(technique, exploitedGoal)
+        ? techniqueFromAgent(technique, exploitedGoal, intl)
         : technique
     ),
   };
@@ -508,22 +533,27 @@ function withAgentTechniques(goal: PentestGoalResult): ResolvedGoalResult {
  * The goal as the single-card page needs it. Fields the API sent win; the rest are built from the
  * findings and attack plans every goal already has, so older payloads open the same page.
  */
-export function resolveGoalView(raw: PentestGoalResult): ResolvedGoalResult {
-  const goal = withAgentTechniques(withoutFalsePositives(raw));
+export function resolveGoalView(
+  raw: PentestGoalResult,
+  intl: IntlService
+): ResolvedGoalResult {
+  const goal = withAgentTechniques(withoutFalsePositives(raw), intl);
 
   if (normalizeGoalVerdict(goal.verdict) || goal.goal_id === 'login') {
-    return withCredentials(goal);
+    return withCredentials(goal, intl);
   }
 
-  const findingTechniques = (goal.findings ?? []).map(techniqueFromFinding);
+  const findingTechniques = (goal.findings ?? []).map((finding, index) =>
+    techniqueFromFinding(finding, index, intl)
+  );
   const plans = goal.plans ?? [];
   const paths = [
     ...plans.filter(isSucceeded).map(pathFromPlan),
-    ...pathsFromFindings(goal.findings ?? []),
+    ...pathsFromFindings(goal.findings ?? [], intl),
   ];
 
   const techniques = [
-    ...plans.map((plan) => techniqueFromPlan(plan, goal)),
+    ...plans.map((plan) => techniqueFromPlan(plan, goal, intl)),
     ...findingTechniques,
   ];
 

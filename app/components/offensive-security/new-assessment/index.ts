@@ -4,6 +4,7 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { waitForPromise } from '@ember/test-waiters';
 import { task, timeout } from 'ember-concurrency';
+import parseError from 'irene/utils/parse-error';
 import type Store from '@ember-data/store';
 import type RouterService from '@ember/routing/router-service';
 import type Transition from '@ember/routing/transition';
@@ -23,7 +24,7 @@ const STARTED_SCAN_POLL_MAX_ATTEMPTS = 100;
 /** The upload promise from ember-file-upload is cancelable at runtime. */
 type UploadRequest = Promise<unknown> & { abort?: () => unknown };
 
-export function formatFileSize(bytes?: number): string {
+function formatFileSize(bytes?: number): string {
   if (!bytes || bytes <= 0) {
     return '0 B';
   }
@@ -37,11 +38,17 @@ export function formatFileSize(bytes?: number): string {
 export default class OffensiveSecurityNewAssessmentComponent extends Component {
   @service declare store: Store;
   @service declare intl: IntlService;
-  @service('notifications') declare notify: NotificationService;
   @service declare router: RouterService;
   @service declare realtime: RealtimeService;
   @service declare fileQueue: FileQueueService;
   @service declare offsecNewAssessment: OffsecNewAssessmentService;
+  @service('browser/window') declare window: Window;
+  @service('notifications') declare notify: NotificationService;
+
+  pendingTransition: Transition | null = null;
+  isLeaveConfirmed = false;
+  uploadRequest: UploadRequest | null = null;
+  fileQueueName = 'offsecAssessmentUpload';
 
   @tracked isUploading = false;
   @tracked uploadProgress = 0;
@@ -49,24 +56,11 @@ export default class OffensiveSecurityNewAssessmentComponent extends Component {
   @tracked isStartingAssessment = false;
   @tracked showLeaveConfirm = false;
 
-  pendingTransition: Transition | null = null;
-  isLeaveConfirmed = false;
-  uploadRequest: UploadRequest | null = null;
-
-  fileQueueName = 'offsecAssessmentUpload';
-
   constructor(owner: unknown, args: object) {
     super(owner, args);
 
     this.router.on('routeWillChange', this.handleRouteWillChange);
-    window.addEventListener('beforeunload', this.handleBeforeUnload);
-  }
-
-  willDestroy() {
-    super.willDestroy();
-
-    this.router.off('routeWillChange', this.handleRouteWillChange);
-    window.removeEventListener('beforeunload', this.handleBeforeUnload);
+    this.window.addEventListener('beforeunload', this.handleBeforeUnload);
   }
 
   get progress(): number {
@@ -89,19 +83,8 @@ export default class OffensiveSecurityNewAssessmentComponent extends Component {
     return this.ringCircumference * (1 - Math.min(this.progress, 100) / 100);
   }
 
-  get hasUploadedApp(): boolean {
-    return Boolean(
-      this.offsecNewAssessment.uploadedFile &&
-      this.offsecNewAssessment.uploadItem
-    );
-  }
-
-  get uploadedFile() {
-    return this.offsecNewAssessment.uploadedFile;
-  }
-
   get formattedFileSize(): string {
-    return formatFileSize(this.uploadedFile?.size);
+    return formatFileSize(this.offsecNewAssessment.uploadedFile?.size);
   }
 
   get hasValidCredentials(): boolean {
@@ -109,19 +92,19 @@ export default class OffensiveSecurityNewAssessmentComponent extends Component {
   }
 
   get isIosBuild(): boolean {
-    return /\.ipa$/i.test(this.uploadedFile?.name ?? '');
+    return /\.ipa$/i.test(this.offsecNewAssessment.uploadedFile?.name ?? '');
   }
 
   get uploadStepState(): NewAssessmentStepState {
-    return this.hasUploadedApp ? 'done' : 'current';
+    return this.offsecNewAssessment.hasUploadedApp ? 'done' : 'current';
   }
 
   get typeStepState(): NewAssessmentStepState {
-    return this.hasUploadedApp ? 'done' : 'upcoming';
+    return this.offsecNewAssessment.hasUploadedApp ? 'done' : 'upcoming';
   }
 
   get credentialsStepState(): NewAssessmentStepState {
-    if (!this.hasUploadedApp) {
+    if (!this.offsecNewAssessment.hasUploadedApp) {
       return 'upcoming';
     }
 
@@ -137,15 +120,11 @@ export default class OffensiveSecurityNewAssessmentComponent extends Component {
       return true;
     }
 
-    if (!this.hasUploadedApp) {
+    if (!this.offsecNewAssessment.hasUploadedApp) {
       return true;
     }
 
     return this.offsecNewAssessment.hasIncompleteCredential;
-  }
-
-  get beginCtaLabel(): string {
-    return this.intl.t('offensiveSecurity.beginAssessment');
   }
 
   /** Holds navigation while a build is uploading and asks the user first. */
@@ -244,7 +223,9 @@ export default class OffensiveSecurityNewAssessmentComponent extends Component {
       this.notify.success(this.intl.t('fileUploadedSuccessfully'));
     } catch (error) {
       if (!this.isLeaveConfirmed) {
-        this.notify.error(this.intl.t('errorWhileUploading'));
+        this.notify.error(
+          parseError(error, this.intl.t('errorWhileUploading'))
+        );
       }
     } finally {
       this.isUploading = false;
@@ -288,13 +269,12 @@ export default class OffensiveSecurityNewAssessmentComponent extends Component {
       this.offsecNewAssessment.markAssessmentStarted();
       this.waitForStartedScan.perform();
     } catch (error) {
-      this.notify.error(this.intl.t('errorWhileUploading'));
+      this.notify.error(parseError(error, this.intl.t('pleaseTryAgain')));
     } finally {
       this.isStartingAssessment = false;
     }
   }
 
-  /** Polls until the scan for the begun assessment exists, then opens it. */
   waitForStartedScan = task({ restartable: true }, async () => {
     for (let i = 0; i < STARTED_SCAN_POLL_MAX_ATTEMPTS; i++) {
       try {
@@ -316,13 +296,21 @@ export default class OffensiveSecurityNewAssessmentComponent extends Component {
 
           return;
         }
-      } catch (error) {
+      } catch {
         // transient failure, keep polling
       }
 
       await timeout(STARTED_SCAN_POLL_INTERVAL_MS);
     }
   });
+
+  willDestroy() {
+    super.willDestroy();
+
+    this.router.off('routeWillChange', this.handleRouteWillChange);
+    this.window.removeEventListener('beforeunload', this.handleBeforeUnload);
+    this.offsecNewAssessment.clearCredentials();
+  }
 }
 
 declare module '@glint/environment-ember-loose/registry' {

@@ -172,7 +172,6 @@ function routes() {
   };
 
   this.get('/api/v2/offsec/scans/:id/screen/', handleScreenStream);
-  this.get('/api/v2/offsec/scans/:id/screen', handleScreenStream);
 
   this.get(
     '/api/v2/offsec/scans/:id/artifacts/:artifactName/download_url',

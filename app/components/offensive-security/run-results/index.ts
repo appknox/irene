@@ -93,6 +93,10 @@ export default class OffensiveSecurityRunResultsComponent extends Component<Offe
       : (this.pentestGoals[this.activeGoalIndex] ?? null);
   }
 
+  get showOtherTechniques(): boolean {
+    return this.args.activeViewParam === 'others';
+  }
+
   scrollToTop() {
     scrollDashboardMainContainerTo({ top: 0, left: 0 });
     this.window.scrollTo({ top: 0, left: 0 });
@@ -115,11 +119,6 @@ export default class OffensiveSecurityRunResultsComponent extends Component<Offe
   closeGoal(): void {
     this.args.onGoalParamChange(null);
     this.scrollToTop();
-  }
-
-  /** True while the open goal shows its other-techniques page. */
-  get showOtherTechniques(): boolean {
-    return this.args.activeViewParam === 'others';
   }
 
   /** Opens or closes the other-techniques page through the URL, so each one is a history entry. */

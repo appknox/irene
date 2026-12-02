@@ -44,6 +44,7 @@
             >
               {{#each this.findingPositionOptions as |position|}}
                 <option
+                  data-test-offensiveSecurity-findingNav-option={{position.value}}
                   value={{position.value}}
                   selected={{eq position.value this.currentFindingIndex}}
                 >
@@ -201,12 +202,10 @@
                   <div local-class='step-content'>
                     <span local-class='step-text'>{{step.text}}</span>
                     {{#if step.code}}
-                      <div local-class='step-code-wrapper'>
-                        <KnoxIq::CodeBlock
-                          @compact={{true}}
-                          @code={{step.code}}
-                        />
-                      </div>
+                      <KnoxIq::CodeBlock
+                        @compact={{true}}
+                        @code={{step.code}}
+                      />
                     {{/if}}
                   </div>
                 </div>
@@ -596,7 +595,7 @@
                 <path d='M13 2 3 14h7l-1 8 10-12h-7z' />
               </svg>
             </span>
-            <h2>{{t 'offensiveSecurity.findingDetail.impact'}}</h2>
+            <h2>{{t 'impact'}}</h2>
           </div>
           <div local-class='card-b'>
             {{#if this.impactSummary}}
@@ -690,7 +689,7 @@
           type='button'
           local-class='drawer-close'
           {{on 'click' this.closeDrawer}}
-          aria-label={{t 'offensiveSecurity.findingDetail.close'}}
+          aria-label={{t 'close'}}
         >
           <svg
             width='14'

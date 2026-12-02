@@ -1,4 +1,3 @@
-{{! template-lint-disable no-invalid-interactive }}
 <AkStack
   @width='full'
   @direction='column'
@@ -18,8 +17,7 @@
       <AkStack @width='full' @direction='column' @spacing='1'>
         {{#each @artifacts as |artifact|}}
           <div
-            local-class='artifact-box cursor-pointer'
-            {{on 'click' (fn this.handleDownload artifact)}}
+            local-class='artifact-box'
             data-test-offensiveSecurity-artifactsCard-row
           >
             <AkStack
@@ -44,6 +42,7 @@
                   @fontWeight='bold'
                   local-class='artifact-description artifact-title'
                   title={{this.getArtifactDescription artifact}}
+                  data-test-offensiveSecurity-artifactsCard-title
                 >
                   {{this.getArtifactDescription artifact}}
                 </AkTypography>
@@ -52,6 +51,7 @@
                   @variant='caption'
                   @color='textSecondary'
                   local-class='artifact-size'
+                  data-test-offensiveSecurity-artifactsCard-size
                 >
                   {{this.sizeLabel artifact.size}}
                 </AkTypography>
@@ -62,7 +62,11 @@
               <AkIconButton
                 local-class='download-btn'
                 {{on 'click' (fn this.handleDownload artifact)}}
-                @disabled={{@isDownloading}}
+                disabled={{@isDownloading}}
+                aria-label={{t
+                  'offensiveSecurity.findingDetail.downloadFile'
+                  name=artifact.name
+                }}
                 data-test-offensiveSecurity-artifactsCard-download
               >
                 <AkIcon @iconName='download' @size='small' />

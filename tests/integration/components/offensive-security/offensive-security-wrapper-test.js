@@ -1,7 +1,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { setupMirage } from 'ember-cli-mirage/test-support';
-import { setupIntl } from 'ember-intl/test-support';
+import { setupIntl, t } from 'ember-intl/test-support';
 import { render, click, clearRender } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
@@ -42,11 +42,6 @@ module(
     setupMirage(hooks);
     setupIntl(hooks, 'en');
 
-    hooks.afterEach(function () {
-      window.localStorage.removeItem('offsecTheme');
-      document.documentElement.removeAttribute('data-offsec-theme');
-    });
-
     hooks.beforeEach(async function () {
       this.server.createList('organization', 1);
 
@@ -61,10 +56,15 @@ module(
       }));
 
       const store = this.owner.lookup('service:store');
-      const organizationMe = store.createRecord('organization-me', {
-        is_owner: true,
-        is_admin: true,
-      });
+
+      const organizationMe = store.push(
+        store.normalize(
+          'organization-me',
+          this.server
+            .create('organization-me', { is_owner: true, is_admin: true })
+            .toJSON()
+        )
+      );
 
       class OrganizationMeStub extends Service {
         org = organizationMe;
@@ -79,6 +79,11 @@ module(
       this.set('user', { username: 'testuser' });
     });
 
+    hooks.afterEach(function () {
+      window.localStorage.removeItem('offsecTheme');
+      document.documentElement.removeAttribute('data-offsec-theme');
+    });
+
     test('it renders TopNav with New Assessment button and clicking it transitions route', async function (assert) {
       await render(hbs`
         <OffensiveSecurityWrapper @user={{this.user}}>
@@ -89,12 +94,12 @@ module(
       assert.dom('[data-test-main-content]').hasText('Main Body');
       assert
         .dom('[data-test-offensiveSecurity-topNav-uploadLead]')
-        .hasText('Upload an App');
+        .hasText(t('uploadAnApp'));
       assert
-        .dom('[data-test-topNav-newAssessmentBtn]')
-        .hasText('New Assessment');
+        .dom('[data-test-offensiveSecurity-topNav-newAssessmentBtn]')
+        .hasText(t('offensiveSecurity.newAssessment'));
 
-      await click('[data-test-topNav-newAssessmentBtn]');
+      await click('[data-test-offensiveSecurity-topNav-newAssessmentBtn]');
 
       const router = this.owner.lookup('service:router');
       assert.strictEqual(

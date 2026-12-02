@@ -1,6 +1,9 @@
 {{#if @scan.isFailed}}
   <div
-    local-class='chip-container failed-chip'
+    local-class='chip-container failed-chip {{if
+      @bordered
+      "bordered-chip bordered-failed"
+    }}'
     data-test-offensiveSecurity-statusChip-failed
     ...attributes
   >
@@ -14,7 +17,10 @@
   </div>
 {{else if @scan.isCompleted}}
   <div
-    local-class='chip-container completed-chip'
+    local-class='chip-container completed-chip {{if
+      @bordered
+      "bordered-chip bordered-completed"
+    }}'
     data-test-offensiveSecurity-statusChip-completed
     ...attributes
   >
@@ -28,7 +34,7 @@
   </div>
 {{else if @scan.isNotStarted}}
   <div
-    local-class='chip-container pending-chip'
+    local-class='chip-container pending-chip {{if @bordered "bordered-chip"}}'
     data-test-offensiveSecurity-statusChip-pending
     ...attributes
   >
@@ -36,7 +42,7 @@
   </div>
 {{else if @scan.isQueued}}
   <div
-    local-class='chip-container running-chip'
+    local-class='chip-container running-chip {{if @bordered "bordered-chip"}}'
     data-test-offensiveSecurity-statusChip-queued
     ...attributes
   >
@@ -51,7 +57,10 @@
   </div>
 {{else}}
   <div
-    local-class='chip-container running-chip'
+    local-class='chip-container running-chip {{if
+      @bordered
+      "bordered-chip bordered-running"
+    }}'
     data-test-offensiveSecurity-statusChip-running
     ...attributes
   >

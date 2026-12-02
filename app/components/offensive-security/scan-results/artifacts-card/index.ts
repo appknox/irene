@@ -16,6 +16,35 @@ export interface OffensiveSecurityScanResultsArtifactsCardSignature {
   };
 }
 
+type ArtifactLike = Partial<OffsecScanArtifact>;
+
+function toArtifact(artifactOrName: OffsecScanArtifact | string): ArtifactLike {
+  return typeof artifactOrName === 'object' && artifactOrName !== null
+    ? artifactOrName
+    : { name: artifactOrName };
+}
+
+function isApk(artifact: ArtifactLike): boolean {
+  const contentType = (artifact.content_type || '').toLowerCase();
+
+  return (
+    (artifact.name || '').toLowerCase().endsWith('.apk') ||
+    contentType.includes('android') ||
+    contentType.includes('package-archive')
+  );
+}
+
+function isIpa(artifact: ArtifactLike): boolean {
+  const contentType = (artifact.content_type || '').toLowerCase();
+
+  return (
+    (artifact.name || '').toLowerCase().endsWith('.ipa') ||
+    ['iphone', 'apple', 'ios', 'x-itunes-ipa'].some((type) =>
+      contentType.includes(type)
+    )
+  );
+}
+
 export default class OffensiveSecurityScanResultsArtifactsCardComponent extends Component<OffensiveSecurityScanResultsArtifactsCardSignature> {
   @service declare intl: IntlService;
 
@@ -23,7 +52,6 @@ export default class OffensiveSecurityScanResultsArtifactsCardComponent extends 
     return (this.args.artifacts || []).length > 0;
   }
 
-  @action
   sizeLabel(bytes: number) {
     if (!bytes && bytes !== 0) {
       return '—';
@@ -36,90 +64,16 @@ export default class OffensiveSecurityScanResultsArtifactsCardComponent extends 
     return `${(bytes / 1024).toFixed(1)} KB`;
   }
 
-  @action
-  getArtifactDescription(artifactOrName: OffsecScanArtifact | string) {
-    const artifact =
-      typeof artifactOrName === 'object' && artifactOrName !== null
-        ? artifactOrName
-        : ({ name: artifactOrName } as Partial<OffsecScanArtifact>);
-
-    // If description is explicitly provided from the API response, use it!
-    const explicitDesc = artifact.description || artifact.desc;
-    if (typeof explicitDesc === 'string' && explicitDesc.trim().length > 0) {
-      return explicitDesc.trim();
-    }
-
-    const name = artifact.name || '';
-    const description = artifact.description || '';
-    const lowerName = name.toLowerCase();
-    const contentType = (artifact.content_type || '').toLowerCase();
-
-    if (description) {
-      return description;
-    }
-
-    if (
-      lowerName.endsWith('.apk') ||
-      contentType.includes('android') ||
-      contentType.includes('package-archive')
-    ) {
-      return 'Android application package (APK)';
-    }
-
-    if (
-      lowerName.endsWith('.ipa') ||
-      contentType.includes('iphone') ||
-      contentType.includes('apple') ||
-      contentType.includes('ios') ||
-      contentType.includes('x-itunes-ipa')
-    ) {
-      return 'iOS application archive (IPA)';
-    }
-
-    if (lowerName.includes('exploit')) {
-      return this.intl.t('offensiveSecurity.artifactDesc.exploit');
-    }
-    if (lowerName.includes('resilience')) {
-      return this.intl.t('offensiveSecurity.artifactDesc.resilience');
-    }
-    if (lowerName.includes('evidence') || lowerName.includes('investigation')) {
-      return this.intl.t('offensiveSecurity.artifactDesc.evidence');
-    }
-    if (lowerName.includes('loadout')) {
-      return this.intl.t('offensiveSecurity.artifactDesc.loadout');
-    }
-    if (lowerName.includes('summary')) {
-      return this.intl.t('offensiveSecurity.artifactDesc.summary');
-    }
-
-    return this.intl.t('offensiveSecurity.artifactDesc.default');
-  }
-
-  @action
   getArtifactIcon(artifactOrName: OffsecScanArtifact | string) {
-    const artifact =
-      typeof artifactOrName === 'object' && artifactOrName !== null
-        ? artifactOrName
-        : ({ name: artifactOrName } as Partial<OffsecScanArtifact>);
-
+    const artifact = toArtifact(artifactOrName);
     const lowerName = (artifact.name || '').toLowerCase();
     const contentType = (artifact.content_type || '').toLowerCase();
 
-    if (
-      lowerName.endsWith('.apk') ||
-      contentType.includes('android') ||
-      contentType.includes('package-archive')
-    ) {
+    if (isApk(artifact)) {
       return 'android';
     }
 
-    if (
-      lowerName.endsWith('.ipa') ||
-      contentType.includes('iphone') ||
-      contentType.includes('apple') ||
-      contentType.includes('ios') ||
-      contentType.includes('x-itunes-ipa')
-    ) {
+    if (isIpa(artifact)) {
       return 'apple';
     }
 
@@ -161,31 +115,16 @@ export default class OffensiveSecurityScanResultsArtifactsCardComponent extends 
     return 'folder-outline';
   }
 
-  @action
   getArtifactIconClass(artifactOrName: OffsecScanArtifact | string) {
-    const artifact =
-      typeof artifactOrName === 'object' && artifactOrName !== null
-        ? artifactOrName
-        : ({ name: artifactOrName } as Partial<OffsecScanArtifact>);
-
+    const artifact = toArtifact(artifactOrName);
     const lowerName = (artifact.name || '').toLowerCase();
     const contentType = (artifact.content_type || '').toLowerCase();
 
-    if (
-      lowerName.endsWith('.apk') ||
-      contentType.includes('android') ||
-      contentType.includes('package-archive')
-    ) {
+    if (isApk(artifact)) {
       return 'icon-green';
     }
 
-    if (
-      lowerName.endsWith('.ipa') ||
-      contentType.includes('iphone') ||
-      contentType.includes('apple') ||
-      contentType.includes('ios') ||
-      contentType.includes('x-itunes-ipa')
-    ) {
+    if (isIpa(artifact)) {
       return 'icon-blue';
     }
 
@@ -214,6 +153,44 @@ export default class OffensiveSecurityScanResultsArtifactsCardComponent extends 
     }
 
     return 'icon-blue';
+  }
+
+  @action
+  getArtifactDescription(artifactOrName: OffsecScanArtifact | string) {
+    const artifact = toArtifact(artifactOrName);
+    const explicitDesc = artifact.description || artifact.desc;
+
+    if (typeof explicitDesc === 'string' && explicitDesc.trim().length > 0) {
+      return explicitDesc.trim();
+    }
+
+    const lowerName = (artifact.name || '').toLowerCase();
+
+    if (isApk(artifact)) {
+      return this.intl.t('offensiveSecurity.artifactDesc.apk');
+    }
+
+    if (isIpa(artifact)) {
+      return this.intl.t('offensiveSecurity.artifactDesc.ipa');
+    }
+
+    if (lowerName.includes('exploit')) {
+      return this.intl.t('offensiveSecurity.artifactDesc.exploit');
+    }
+    if (lowerName.includes('resilience')) {
+      return this.intl.t('offensiveSecurity.artifactDesc.resilience');
+    }
+    if (lowerName.includes('evidence') || lowerName.includes('investigation')) {
+      return this.intl.t('offensiveSecurity.artifactDesc.evidence');
+    }
+    if (lowerName.includes('loadout')) {
+      return this.intl.t('offensiveSecurity.artifactDesc.loadout');
+    }
+    if (lowerName.includes('summary')) {
+      return this.intl.t('offensiveSecurity.artifactDesc.summary');
+    }
+
+    return this.intl.t('offensiveSecurity.artifactDesc.default');
   }
 
   @action

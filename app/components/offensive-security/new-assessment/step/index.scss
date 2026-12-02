@@ -17,7 +17,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  margin-top: 8px;
+  margin-top: 0.57143em;
   border-radius: 50%;
   font-size: 14px;
   font-weight: 700;
@@ -32,7 +32,9 @@
 
   &.marker-current {
     color: var(--offensive-security-new-assessment-step-active-color);
-    background-color: var(--offensive-security-new-assessment-selected-color);
+    background-color: var(
+      --offensive-security-new-assessment-step-selected-color
+    );
   }
 
   &.marker-done {

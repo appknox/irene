@@ -5,11 +5,12 @@
   gap: 1rem;
   width: 100%;
   min-height: 72px;
-  padding: 13px 17px 13px 18px;
+  padding: 0.92857em 1.21429em 0.92857em 1.28571em;
   background-color: var(--offensive-security-scan-results-card-bg-color);
-  border: 1px solid #f1f1f1;
-  border-radius: 6px;
-  box-shadow: var(--box-shadow-3);
+  border: 1px solid
+    var(--offensive-security-attack-runs-color-f1f1f1-border-color);
+  border-radius: var(--offensive-security-attack-runs-border-radius-6);
+  box-shadow: var(--offensive-security-attack-runs-box-shadow-3);
 
   :global(:root[data-offsec-theme='dark']) & {
     border-color: var(--border-color-1);
@@ -19,9 +20,9 @@
 .header-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0.28571em;
   min-width: 0;
-  color: var(--text-primary);
+  color: var(--offensive-security-attack-runs-text-primary-color);
 }
 
 .header-title {
@@ -58,9 +59,10 @@
   flex-direction: column;
   padding: 1.25rem;
   background-color: var(--offensive-security-scan-results-card-bg-color);
-  border: 1px solid #f1f1f1;
-  border-radius: 6px;
-  box-shadow: var(--box-shadow-3);
+  border: 1px solid
+    var(--offensive-security-attack-runs-color-f1f1f1-border-color);
+  border-radius: var(--offensive-security-attack-runs-border-radius-6);
+  box-shadow: var(--offensive-security-attack-runs-box-shadow-3);
 
   :global(:root[data-offsec-theme='dark']) & {
     border-color: var(--border-color-1);
@@ -119,22 +121,22 @@
   padding-right: 3rem;
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--offensive-security-attack-runs-text-primary-color);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .stat-number {
-  margin-top: 8px;
-  font-size: var(--text-h4, 1.5rem);
+  margin-top: 0.57143em;
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 23px;
-  color: var(--text-primary);
+  color: var(--offensive-security-attack-runs-text-primary-color);
 }
 
 .stat-subtext {
-  margin-top: 8px;
+  margin-top: 0.57143em;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-secondary);
@@ -167,7 +169,7 @@
     thead tr th {
       background-color: var(--ak-table-header-background-neutral) !important;
       border-bottom: 1px solid var(--file-details-summary-border-color);
-      padding: 12px 20px;
+      padding: 0.85714em 1.42857em;
       color: var(--text-primary);
       font-weight: 600;
     }
@@ -177,7 +179,7 @@
       transition: background-color 0.15s ease;
 
       td {
-        padding: 14px 20px;
+        padding: 1em 1.42857em;
         border-bottom: none;
         color: var(--text-primary);
         background-color: var(--offensive-security-scan-results-card-bg-color);
@@ -185,7 +187,9 @@
 
       // Zebra striping, no row dividers
       &:nth-child(even) td {
-        background-color: var(--ak-table-header-background-neutral);
+        background-color: var(
+          --offensive-security-attack-runs-table-header-background-neutral-bg-color
+        );
       }
 
       &:last-child td {

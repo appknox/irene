@@ -1,25 +1,31 @@
 .column-filter {
   width: 12.5em;
-  background-color: var(--offensive-security-attack-runs-filter-bg-color);
-  box-shadow: var(--offensive-security-attack-runs-filter-box-shadow);
-  border-radius: var(--offensive-security-attack-runs-filter-border-radius);
+  background-color: var(
+    --offensive-security-attack-runs-table-scan-type-header-filter-bg-color
+  );
+  box-shadow: var(
+    --offensive-security-attack-runs-table-scan-type-header-filter-box-shadow
+  );
+  border-radius: var(
+    --offensive-security-attack-runs-table-scan-type-header-filter-border-radius
+  );
 
   .filter-option:hover {
     background-color: var(
-      --offensive-security-attack-runs-filter-option-hover-bg-color
+      --offensive-security-attack-runs-table-scan-type-header-filter-option-hover-bg-color
     );
   }
 
   .clear-filter-section {
     background-color: var(
-      --offensive-security-attack-runs-filter-clear-bg-color
+      --offensive-security-attack-runs-table-scan-type-header-filter-clear-bg-color
     );
   }
 
   .filter-header {
     padding: 0.5em 1em;
     background-color: var(
-      --offensive-security-attack-runs-filter-header-bg-color
+      --offensive-security-attack-runs-table-scan-type-header-filter-header-bg-color
     );
 
     .filter-header-text {

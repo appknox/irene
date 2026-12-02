@@ -1,12 +1,18 @@
-<div local-class='new-assessment-container' data-test-offsec-new-assessment>
+<div
+  local-class='new-assessment-container'
+  data-test-offensiveSecurity-newAssessment-root
+>
   <AkBreadcrumbs::AutoTrail class='mb-4' />
 
-  <div local-class='header-card' data-test-new-assessment-header-card>
+  <div
+    local-class='header-card'
+    data-test-offensiveSecurity-newAssessment-headerCard
+  >
     <AkTypography
       @variant='h5'
       @fontWeight='bold'
       local-class='header-title'
-      data-test-new-assessment-title
+      data-test-offensiveSecurity-newAssessment-title
     >
       {{t 'offensiveSecurity.startNewAssessment'}}
     </AkTypography>
@@ -15,9 +21,9 @@
       @variant='body2'
       class='offsec-prose'
       local-class='header-subtitle'
-      data-test-new-assessment-subtitle
+      data-test-offensiveSecurity-newAssessment-subtitle
     >
-      {{#if this.hasUploadedApp}}
+      {{#if this.offsecNewAssessment.hasUploadedApp}}
         {{t 'offensiveSecurity.startNewAssessmentReadySubtitle'}}
       {{else}}
         {{t 'offensiveSecurity.startNewAssessmentSubtitle'}}
@@ -26,15 +32,18 @@
   </div>
 
   <div local-class='layout-grid'>
-    <ol local-class='steps-list' data-test-new-assessment-steps>
+    <ol
+      local-class='steps-list'
+      data-test-offensiveSecurity-newAssessment-steps
+    >
       <OffensiveSecurity::NewAssessment::Step
         @number={{1}}
         @state={{this.uploadStepState}}
       >
-        {{#if this.hasUploadedApp}}
+        {{#if this.offsecNewAssessment.hasUploadedApp}}
           <div
             local-class='card build-card build-card-rise'
-            data-test-uploaded-build-card
+            data-test-offensiveSecurity-newAssessment-uploadedBuildCard
           >
             <div local-class='platform-icon-box'>
               <AkIcon @iconName={{if this.isIosBuild 'ios' 'android'}} />
@@ -54,10 +63,10 @@
                   @fontWeight='bold'
                   @noWrap={{true}}
                   local-class='build-text'
-                  title={{this.uploadedFile.name}}
-                  data-test-uploaded-filename
+                  title={{this.offsecNewAssessment.uploadedFile.name}}
+                  data-test-offensiveSecurity-newAssessment-uploadedFilename
                 >
-                  {{this.uploadedFile.name}}
+                  {{this.offsecNewAssessment.uploadedFile.name}}
                 </AkTypography>
 
                 <AkTypography
@@ -74,7 +83,7 @@
               @variant='outlined'
               @color='primary'
               @type='button'
-              data-test-change-build-btn
+              data-test-offensiveSecurity-newAssessment-changeBuildBtn
               {{on 'click' this.changeBuild}}
             >
               <:leftIcon>
@@ -115,13 +124,13 @@
                     dropzone.active
                     "is-dragover"
                   }} {{if this.isUploading "is-uploading"}}'
-                  data-test-new-assessment-dropzone
+                  data-test-offensiveSecurity-newAssessment-dropzone
                 >
                   <input
                     type='file'
                     accept='.apk,.ipa,.aab'
                     local-class='hidden-file-input'
-                    data-test-file-input
+                    data-test-offensiveSecurity-newAssessment-fileInput
                     {{queue.selectFile}}
                   />
 
@@ -129,7 +138,7 @@
                     <svg
                       local-class='march-border'
                       aria-hidden='true'
-                      data-test-new-assessment-dropzone-march
+                      data-test-offensiveSecurity-newAssessment-dropzoneMarch
                     >
                       <rect
                         x='1'
@@ -188,7 +197,7 @@
                         <AkIcon
                           @iconName='check'
                           local-class='ring-check'
-                          data-test-new-assessment-dropzone-complete
+                          data-test-offensiveSecurity-newAssessment-dropzoneComplete
                         />
                       {{else}}
                         <svg
@@ -242,7 +251,7 @@
                         aria-valuenow={{this.progress}}
                         aria-valuemin='0'
                         aria-valuemax='100'
-                        data-test-upload-progress-bar
+                        data-test-offensiveSecurity-newAssessment-uploadProgressBar
                       >
                         <div
                           local-class='progress-fill
@@ -288,12 +297,12 @@
         @number={{2}}
         @state={{this.typeStepState}}
       >
-        {{#if this.hasUploadedApp}}
+        {{#if this.offsecNewAssessment.hasUploadedApp}}
           <OffensiveSecurity::NewAssessment::AssessmentType />
         {{else}}
           <section
             local-class='card locked-card'
-            data-test-assessment-type-locked
+            data-test-offensiveSecurity-newAssessment-assessmentTypeLocked
           >
             <AkTypography
               @variant='subtitle1'
@@ -320,10 +329,13 @@
         @state={{this.credentialsStepState}}
         @isLast={{true}}
       >
-        {{#if this.hasUploadedApp}}
+        {{#if this.offsecNewAssessment.hasUploadedApp}}
           <OffensiveSecurity::NewAssessment::Credentials />
         {{else}}
-          <section local-class='card locked-card' data-test-credentials-locked>
+          <section
+            local-class='card locked-card'
+            data-test-offensiveSecurity-newAssessment-credentialsLocked
+          >
             <AkTypography
               @variant='subtitle1'
               @fontWeight='bold'
@@ -354,7 +366,6 @@
         @formattedFileSize={{this.formattedFileSize}}
         @isStartingAssessment={{this.isStartingAssessment}}
         @isBeginDisabled={{this.isBeginDisabled}}
-        @beginLabel={{this.beginCtaLabel}}
         @onBegin={{this.beginAssessment}}
       />
     </aside>

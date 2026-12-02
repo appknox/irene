@@ -10,6 +10,7 @@ import { htmlSafe } from '@ember/template';
 import type { SafeString } from '@ember/template/-private/handlebars';
 
 import ENV from 'irene/config/environment';
+import ENUMS from 'irene/enums';
 import parseError from 'irene/utils/parse-error';
 import type OffsecScanModel from 'irene/models/offsec-scan';
 import type { OffsecScanArtifact } from 'irene/models/offsec-scan';
@@ -119,14 +120,30 @@ export interface OffensiveSecurityScanResultsSignature {
   };
 }
 
+const TERMINAL_STATUS_VALUES = [
+  'completed',
+  'failed',
+  'terminal',
+  String(ENUMS.OFFSEC_SCAN_STATUS.COMPLETED),
+  String(ENUMS.OFFSEC_SCAN_STATUS.FAILED),
+];
+
 export default class OffensiveSecurityScanResultsComponent extends Component<OffensiveSecurityScanResultsSignature> {
   @service declare store: Store;
   @service declare intl: IntlService;
   @service declare router: RouterService;
-  @service('notifications') declare notify: NotificationService;
   @service declare poll: PollService;
   @service declare eventBus: EventBusService;
   @service declare devicefarm: DevicefarmService;
+  @service('notifications') declare notify: NotificationService;
+
+  private deviceObserver: MutationObserver | null = null;
+  private canvasMutationObserver: MutationObserver | null = null;
+  private canvasResizeObserver: ResizeObserver | null = null;
+  private canvasPollTimer: number | null = null;
+  private cropTimer: number | null = null;
+  private cropProbe: HTMLCanvasElement | null = null;
+  stopPolling?: () => void;
 
   @tracked scan: OffsecScanModel | null = null;
   @tracked logLines: string[] = [];
@@ -139,143 +156,21 @@ export default class OffensiveSecurityScanResultsComponent extends Component<Off
   @tracked deviceCrop: DeviceCrop | null = null;
   @tracked viewport = { width: window.innerWidth, height: window.innerHeight };
 
-  private deviceObserver: MutationObserver | null = null;
-  private canvasMutationObserver: MutationObserver | null = null;
-  private canvasResizeObserver: ResizeObserver | null = null;
-  private canvasPollTimer: number | null = null;
-  private cropTimer: number | null = null;
-  private cropProbe: HTMLCanvasElement | null = null;
+  constructor(
+    owner: unknown,
+    args: OffensiveSecurityScanResultsSignature['Args']
+  ) {
+    super(owner, args);
 
-  @action
-  setupDeviceObserver(wrapperElement: HTMLElement): void {
-    this.teardownDeviceObserver();
-
-    const checkCanvas = () => {
-      const canvas = wrapperElement.querySelector('canvas');
-      if (canvas) {
-        const width = canvas.width;
-        const height = canvas.height;
-        if (width > 0 && height > 0) {
-          const ar = width / height;
-          if (
-            Number.isFinite(ar) &&
-            ar > 0 &&
-            Math.abs((this.deviceAspectRatio ?? 0) - ar) > 0.001
-          ) {
-            this.deviceAspectRatio = ar;
-            this.deviceCrop = null;
-          }
-        }
-      }
-    };
-
-    checkCanvas();
-
-    if (typeof MutationObserver !== 'undefined') {
-      this.deviceObserver = new MutationObserver(() => {
-        checkCanvas();
-        const canvas = wrapperElement.querySelector('canvas');
-        if (canvas && !this.canvasMutationObserver) {
-          this.canvasMutationObserver = new MutationObserver(checkCanvas);
-          this.canvasMutationObserver.observe(canvas, {
-            attributes: true,
-            attributeFilter: ['width', 'height'],
-          });
-        }
-      });
-
-      this.deviceObserver.observe(wrapperElement, {
-        childList: true,
-        subtree: true,
-      });
-
-      const existingCanvas = wrapperElement.querySelector('canvas');
-      if (existingCanvas) {
-        this.canvasMutationObserver = new MutationObserver(checkCanvas);
-        this.canvasMutationObserver.observe(existingCanvas, {
-          attributes: true,
-          attributeFilter: ['width', 'height'],
-        });
-      }
-    }
-
-    if (typeof ResizeObserver !== 'undefined') {
-      this.canvasResizeObserver = new ResizeObserver(checkCanvas);
-      this.canvasResizeObserver.observe(wrapperElement);
-    }
-
-    this.cropTimer = window.setInterval(
-      () => this.sampleCrop(wrapperElement),
-      CROP_SAMPLE_INTERVAL_MS
+    this.eventBus.on(
+      'ws:offsec-scan:update',
+      this,
+      this.handleWsOffsecScanUpdate
     );
 
-    let pollCount = 0;
-    this.canvasPollTimer = window.setInterval(() => {
-      checkCanvas();
-      pollCount++;
-      if (this.deviceAspectRatio || pollCount > 30) {
-        if (this.canvasPollTimer !== null) {
-          clearInterval(this.canvasPollTimer);
-          this.canvasPollTimer = null;
-        }
-      }
-    }, 300);
-  }
+    window.addEventListener('keydown', this.handleDocumentKeyDown);
 
-  @action
-  teardownDeviceObserver(): void {
-    if (this.deviceObserver) {
-      this.deviceObserver.disconnect();
-      this.deviceObserver = null;
-    }
-    if (this.canvasMutationObserver) {
-      this.canvasMutationObserver.disconnect();
-      this.canvasMutationObserver = null;
-    }
-    if (this.canvasResizeObserver) {
-      this.canvasResizeObserver.disconnect();
-      this.canvasResizeObserver = null;
-    }
-    if (this.canvasPollTimer !== null) {
-      clearInterval(this.canvasPollTimer);
-      this.canvasPollTimer = null;
-    }
-    if (this.cropTimer !== null) {
-      clearInterval(this.cropTimer);
-      this.cropTimer = null;
-    }
-    this.deviceAspectRatio = null;
-    this.deviceCrop = null;
-  }
-
-  /**
-   * Keeps the smallest margins seen so far: later frames can only show more picture, so a dark
-   * moment never crops real content for long.
-   */
-  sampleCrop(wrapperElement: HTMLElement): void {
-    const canvas = wrapperElement.querySelector('canvas');
-
-    if (!canvas || this.isDeviceLandscape) {
-      return;
-    }
-
-    this.cropProbe ??= document.createElement('canvas');
-
-    const measured = measureBlackMargins(canvas, this.cropProbe);
-
-    if (!measured) {
-      return;
-    }
-
-    const current = this.deviceCrop;
-    const next = {
-      left: current ? Math.min(current.left, measured.left) : measured.left,
-      right: current ? Math.min(current.right, measured.right) : measured.right,
-    };
-
-    if (next.left !== current?.left || next.right !== current?.right) {
-      this.deviceCrop = next;
-    }
+    this.loadScan.perform(args.scanId);
   }
 
   get isIosDevice(): boolean {
@@ -413,89 +308,6 @@ export default class OffensiveSecurityScanResultsComponent extends Component<Off
     };
   }
 
-  @action
-  toggleFileDetails(): void {
-    this.isFileDetailsExpanded = !this.isFileDetailsExpanded;
-  }
-
-  @action
-  toggleDeviceExpand(): void {
-    this.isDeviceExpanded = !this.isDeviceExpanded;
-    if (this.isDeviceExpanded) {
-      document.body.style.overflow = 'hidden';
-      this.updateViewport();
-      window.addEventListener('resize', this.updateViewport);
-    } else {
-      document.body.style.overflow = '';
-      window.removeEventListener('resize', this.updateViewport);
-    }
-  }
-
-  /** Remembers the window size so the expanded preview can fill the room it has. */
-  updateViewport = () => {
-    this.viewport = { width: window.innerWidth, height: window.innerHeight };
-  };
-
-  @action
-  handleDocumentKeyDown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && this.isDeviceExpanded) {
-      event.preventDefault();
-      this.toggleDeviceExpand();
-    }
-  }
-
-  stopPolling?: () => void;
-
-  constructor(
-    owner: unknown,
-    args: OffensiveSecurityScanResultsSignature['Args']
-  ) {
-    super(owner, args);
-
-    this.eventBus.on(
-      'ws:offsec-scan:update',
-      this,
-      this.handleWsOffsecScanUpdate
-    );
-
-    window.addEventListener('keydown', this.handleDocumentKeyDown);
-
-    this.loadScan.perform(args.scanId);
-  }
-
-  willDestroy(): void {
-    super.willDestroy();
-    window.removeEventListener('resize', this.updateViewport);
-
-    this.eventBus.off(
-      'ws:offsec-scan:update',
-      this,
-      this.handleWsOffsecScanUpdate
-    );
-    window.removeEventListener('keydown', this.handleDocumentKeyDown);
-    document.body.style.overflow = '';
-    this.stopPolling?.();
-    this.teardownDeviceObserver();
-  }
-
-  @action
-  handleWsOffsecScanUpdate(updatedScan: OffsecScanModel): void {
-    if (updatedScan && String(updatedScan.id) === String(this.args.scanId)) {
-      this.scan = updatedScan;
-      if (updatedScan.isTerminal) {
-        this.activeScreenUrl = null;
-        this.activeScreenPassword = null;
-        this.stopPolling?.();
-        this.stopPolling = undefined;
-        if (!this.hasLog && !this.scan.logAttempted) {
-          this.loadLog.perform();
-        }
-      } else if (updatedScan.isRunning && !this.activeScreenUrl) {
-        this.loadScreenStream.perform();
-      }
-    }
-  }
-
   get adapter(): OffsecScanAdapter {
     return this.store.adapterFor('offsec-scan');
   }
@@ -625,91 +437,40 @@ export default class OffensiveSecurityScanResultsComponent extends Component<Off
     );
   }
 
-  @action
-  viewResults(): void {
-    this.router.transitionTo(
-      'authenticated.offensive-security.results',
-      this.args.scanId
-    );
-  }
-
-  initiateStaticScanTask = task({ drop: true }, async () => {
-    try {
-      const targetFileId = String(
-        this.scan?.fileId ??
-          (this.scan as unknown as Record<string, unknown>)?.['file'] ??
-          this.args.scanId
-      );
-      const fileAdapter = this.store.adapterFor('file') as FileAdapter;
-      await fileAdapter.startStaticScan(targetFileId);
-
-      if (this.scan) {
-        this.scan.isStaticScanStarted = true;
-        this.scan.staticScanStarted = true;
-      }
-      this.notify.success('Static scan initiated successfully!');
-      this.loadScan.perform(this.args.scanId, { reload: true });
-    } catch (error) {
-      this.notify.error(parseError(error, this.intl.t('pleaseTryAgain')));
-    }
-  });
-
-  @action
-  handleInitiateStaticScan(): void {
-    this.initiateStaticScanTask.perform();
-  }
-
   /**
-   * Artifact and log URLs may arrive presigned on the artifact payload, or are fetched
-   * at click time via the adapter.
+   * Keeps the smallest margins seen so far: later frames can only show more picture, so a dark
+   * moment never crops real content for long.
    */
-  downloadArtifact = task(
-    { drop: true },
-    async (artifactOrName: OffsecScanArtifact | string) => {
-      try {
-        const artifactName =
-          typeof artifactOrName === 'string'
-            ? artifactOrName
-            : artifactOrName.name;
+  sampleCrop(wrapperElement: HTMLElement): void {
+    const canvas = wrapperElement.querySelector('canvas');
 
-        let url: string | undefined;
-
-        // Try adapter first to get fresh presigned download URL
-        try {
-          const res = await this.adapter.fetchArtifactDownloadUrl(
-            'offsec-scan',
-            this.args.scanId,
-            artifactName
-          );
-          url = res?.url || res?.download_url || res?.log_url;
-        } catch {
-          // If adapter fetch fails, fallback to artifact download_url
-        }
-
-        // If not directly present from adapter, check passed object or scan artifacts
-        if (!url) {
-          if (typeof artifactOrName === 'object' && artifactOrName !== null) {
-            url = artifactOrName.download_url;
-          }
-        }
-
-        if (!url && this.scan?.artifacts) {
-          const matched = this.scan.artifacts.find(
-            (a) => a.name === artifactName
-          );
-          url = matched?.download_url;
-        }
-
-        if (!url) {
-          throw new Error('No download URL returned');
-        }
-
-        await this.triggerFileDownload(url, artifactName);
-      } catch (error) {
-        this.notify.error(parseError(error, this.intl.t('pleaseTryAgain')));
-      }
+    if (!canvas || this.isDeviceLandscape) {
+      return;
     }
-  );
+
+    this.cropProbe ??= document.createElement('canvas');
+
+    const measured = measureBlackMargins(canvas, this.cropProbe);
+
+    if (!measured) {
+      return;
+    }
+
+    const current = this.deviceCrop;
+    const next = {
+      left: current ? Math.min(current.left, measured.left) : measured.left,
+      right: current ? Math.min(current.right, measured.right) : measured.right,
+    };
+
+    if (next.left !== current?.left || next.right !== current?.right) {
+      this.deviceCrop = next;
+    }
+  }
+
+  /** Remembers the window size so the expanded preview can fill the room it has. */
+  updateViewport = () => {
+    this.viewport = { width: window.innerWidth, height: window.innerHeight };
+  };
 
   async triggerFileDownload(url: string, fileName: string): Promise<void> {
     // 1. Try fetching as a blob first. If CORS allows it (e.g. in staging/prod or same-origin),
@@ -768,6 +529,294 @@ export default class OffensiveSecurityScanResultsComponent extends Component<Off
       link.remove();
     }, 1000);
   }
+
+  private async fetchRemoteLogLines(): Promise<string[]> {
+    const res = await this.adapter.fetchLogUrl('offsec-scan', this.args.scanId);
+
+    const targetUrl = res?.url || res?.log_url;
+
+    if (!targetUrl) {
+      throw new Error('No log URL returned');
+    }
+
+    if (this.scan) {
+      this.scan.cachedLogUrl = targetUrl;
+    }
+
+    const response = await fetch(targetUrl);
+
+    if (!response.ok) {
+      throw new Error(`log fetch failed: ${response.status}`);
+    }
+
+    const text = await response.text();
+
+    return text.split('\n').filter(Boolean);
+  }
+
+  private async fallbackLogStream(): Promise<boolean> {
+    if (!this.scan?.isQueued && !this.scan?.isRunning) {
+      return false;
+    }
+
+    try {
+      await this.loadLogStream.perform();
+
+      return this.logLines.length > 0;
+    } catch {
+      return false;
+    }
+  }
+
+  managePolling(): void {
+    if (!this.scan || this.scan.isTerminal) {
+      this.stopPolling?.();
+      this.stopPolling = undefined;
+
+      return;
+    }
+
+    if (this.stopPolling) {
+      return;
+    }
+
+    this.stopPolling = this.poll.startPolling(
+      () => this.loadLogStream.perform(),
+      POLL_INTERVAL_MS
+    );
+  }
+
+  @action
+  setupDeviceObserver(wrapperElement: HTMLElement): void {
+    this.teardownDeviceObserver();
+
+    const checkCanvas = () => {
+      const canvas = wrapperElement.querySelector('canvas');
+      if (canvas) {
+        const width = canvas.width;
+        const height = canvas.height;
+        if (width > 0 && height > 0) {
+          const ar = width / height;
+          if (
+            Number.isFinite(ar) &&
+            ar > 0 &&
+            Math.abs((this.deviceAspectRatio ?? 0) - ar) > 0.001
+          ) {
+            this.deviceAspectRatio = ar;
+            this.deviceCrop = null;
+          }
+        }
+      }
+    };
+
+    checkCanvas();
+
+    if (typeof MutationObserver !== 'undefined') {
+      this.deviceObserver = new MutationObserver(() => {
+        checkCanvas();
+        const canvas = wrapperElement.querySelector('canvas');
+        if (canvas && !this.canvasMutationObserver) {
+          this.canvasMutationObserver = new MutationObserver(checkCanvas);
+          this.canvasMutationObserver.observe(canvas, {
+            attributes: true,
+            attributeFilter: ['width', 'height'],
+          });
+        }
+      });
+
+      this.deviceObserver.observe(wrapperElement, {
+        childList: true,
+        subtree: true,
+      });
+
+      const existingCanvas = wrapperElement.querySelector('canvas');
+      if (existingCanvas) {
+        this.canvasMutationObserver = new MutationObserver(checkCanvas);
+        this.canvasMutationObserver.observe(existingCanvas, {
+          attributes: true,
+          attributeFilter: ['width', 'height'],
+        });
+      }
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      this.canvasResizeObserver = new ResizeObserver(checkCanvas);
+      this.canvasResizeObserver.observe(wrapperElement);
+    }
+
+    this.cropTimer = window.setInterval(
+      () => this.sampleCrop(wrapperElement),
+      CROP_SAMPLE_INTERVAL_MS
+    );
+
+    let pollCount = 0;
+    this.canvasPollTimer = window.setInterval(() => {
+      checkCanvas();
+      pollCount++;
+      if (this.deviceAspectRatio || pollCount > 30) {
+        if (this.canvasPollTimer !== null) {
+          clearInterval(this.canvasPollTimer);
+          this.canvasPollTimer = null;
+        }
+      }
+    }, 300);
+  }
+
+  @action
+  teardownDeviceObserver(): void {
+    if (this.deviceObserver) {
+      this.deviceObserver.disconnect();
+      this.deviceObserver = null;
+    }
+    if (this.canvasMutationObserver) {
+      this.canvasMutationObserver.disconnect();
+      this.canvasMutationObserver = null;
+    }
+    if (this.canvasResizeObserver) {
+      this.canvasResizeObserver.disconnect();
+      this.canvasResizeObserver = null;
+    }
+    if (this.canvasPollTimer !== null) {
+      clearInterval(this.canvasPollTimer);
+      this.canvasPollTimer = null;
+    }
+    if (this.cropTimer !== null) {
+      clearInterval(this.cropTimer);
+      this.cropTimer = null;
+    }
+    this.deviceAspectRatio = null;
+    this.deviceCrop = null;
+  }
+
+  @action
+  toggleFileDetails(): void {
+    this.isFileDetailsExpanded = !this.isFileDetailsExpanded;
+  }
+
+  @action
+  toggleDeviceExpand(): void {
+    this.isDeviceExpanded = !this.isDeviceExpanded;
+    if (this.isDeviceExpanded) {
+      document.body.style.overflow = 'hidden';
+      this.updateViewport();
+      window.addEventListener('resize', this.updateViewport);
+    } else {
+      document.body.style.overflow = '';
+      window.removeEventListener('resize', this.updateViewport);
+    }
+  }
+
+  @action
+  handleDocumentKeyDown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.isDeviceExpanded) {
+      event.preventDefault();
+      this.toggleDeviceExpand();
+    }
+  }
+
+  @action
+  handleWsOffsecScanUpdate(updatedScan: OffsecScanModel): void {
+    if (updatedScan && String(updatedScan.id) === String(this.args.scanId)) {
+      this.scan = updatedScan;
+      if (updatedScan.isTerminal) {
+        this.activeScreenUrl = null;
+        this.activeScreenPassword = null;
+        this.stopPolling?.();
+        this.stopPolling = undefined;
+        if (!this.hasLog && !this.scan.logAttempted) {
+          this.loadLog.perform();
+        }
+      } else if (updatedScan.isRunning && !this.activeScreenUrl) {
+        this.loadScreenStream.perform();
+      }
+    }
+  }
+
+  @action
+  viewResults(): void {
+    this.router.transitionTo(
+      'authenticated.offensive-security.results',
+      this.args.scanId
+    );
+  }
+
+  @action
+  handleInitiateStaticScan(): void {
+    this.initiateStaticScanTask.perform();
+  }
+
+  initiateStaticScanTask = task({ drop: true }, async () => {
+    try {
+      const targetFileId = String(
+        this.scan?.fileId ??
+          (this.scan as unknown as Record<string, unknown>)?.['file'] ??
+          this.args.scanId
+      );
+      const fileAdapter = this.store.adapterFor('file') as FileAdapter;
+      await fileAdapter.startStaticScan(targetFileId);
+
+      if (this.scan) {
+        this.scan.isStaticScanStarted = true;
+        this.scan.staticScanStarted = true;
+      }
+      this.notify.success(this.intl.t('offensiveSecurity.staticScanInitiated'));
+      this.loadScan.perform(this.args.scanId, { reload: true });
+    } catch (error) {
+      this.notify.error(parseError(error, this.intl.t('pleaseTryAgain')));
+    }
+  });
+
+  /**
+   * Artifact and log URLs may arrive presigned on the artifact payload, or are fetched
+   * at click time via the adapter.
+   */
+  downloadArtifact = task(
+    { drop: true },
+    async (artifactOrName: OffsecScanArtifact | string) => {
+      try {
+        const artifactName =
+          typeof artifactOrName === 'string'
+            ? artifactOrName
+            : artifactOrName.name;
+
+        let url: string | undefined;
+
+        // Try adapter first to get fresh presigned download URL
+        try {
+          const res = await this.adapter.fetchArtifactDownloadUrl(
+            'offsec-scan',
+            this.args.scanId,
+            artifactName
+          );
+          url = res?.url || res?.download_url || res?.log_url;
+        } catch {
+          // If adapter fetch fails, fallback to artifact download_url
+        }
+
+        // If not directly present from adapter, check passed object or scan artifacts
+        if (!url) {
+          if (typeof artifactOrName === 'object' && artifactOrName !== null) {
+            url = artifactOrName.download_url;
+          }
+        }
+
+        if (!url && this.scan?.artifacts) {
+          const matched = this.scan.artifacts.find(
+            (a) => a.name === artifactName
+          );
+          url = matched?.download_url;
+        }
+
+        if (!url) {
+          throw new Error('No download URL returned');
+        }
+
+        await this.triggerFileDownload(url, artifactName);
+      } catch (error) {
+        this.notify.error(parseError(error, this.intl.t('pleaseTryAgain')));
+      }
+    }
+  );
 
   loadScan = task(
     { drop: true },
@@ -899,8 +948,7 @@ export default class OffensiveSecurityScanResultsComponent extends Component<Off
 
       const wasTerminal = this.scan?.isTerminal;
       const isNowTerminal =
-        ['completed', 'failed', 'terminal', '3', '4'].includes(rawStatusStr) ||
-        Boolean(wasTerminal);
+        TERMINAL_STATUS_VALUES.includes(rawStatusStr) || Boolean(wasTerminal);
 
       if (isNowTerminal) {
         this.activeScreenUrl = null;
@@ -925,44 +973,6 @@ export default class OffensiveSecurityScanResultsComponent extends Component<Off
       // Stream polling failed
     }
   });
-
-  private async fetchRemoteLogLines(): Promise<string[]> {
-    const res = await this.adapter.fetchLogUrl('offsec-scan', this.args.scanId);
-
-    const targetUrl = res?.url || res?.log_url;
-
-    if (!targetUrl) {
-      throw new Error('No log URL returned');
-    }
-
-    if (this.scan) {
-      this.scan.cachedLogUrl = targetUrl;
-    }
-
-    const response = await fetch(targetUrl);
-
-    if (!response.ok) {
-      throw new Error(`log fetch failed: ${response.status}`);
-    }
-
-    const text = await response.text();
-
-    return text.split('\n').filter(Boolean);
-  }
-
-  private async fallbackLogStream(): Promise<boolean> {
-    if (!this.scan?.isQueued && !this.scan?.isRunning) {
-      return false;
-    }
-
-    try {
-      await this.loadLogStream.perform();
-
-      return this.logLines.length > 0;
-    } catch {
-      return false;
-    }
-  }
 
   loadLog = task({ drop: true }, async () => {
     if (this.scan?.cachedLogLines?.length) {
@@ -1000,22 +1010,19 @@ export default class OffensiveSecurityScanResultsComponent extends Component<Off
     }
   });
 
-  managePolling(): void {
-    if (!this.scan || this.scan.isTerminal) {
-      this.stopPolling?.();
-      this.stopPolling = undefined;
+  willDestroy(): void {
+    super.willDestroy();
+    window.removeEventListener('resize', this.updateViewport);
 
-      return;
-    }
-
-    if (this.stopPolling) {
-      return;
-    }
-
-    this.stopPolling = this.poll.startPolling(
-      () => this.loadLogStream.perform(),
-      POLL_INTERVAL_MS
+    this.eventBus.off(
+      'ws:offsec-scan:update',
+      this,
+      this.handleWsOffsecScanUpdate
     );
+    window.removeEventListener('keydown', this.handleDocumentKeyDown);
+    document.body.style.overflow = '';
+    this.stopPolling?.();
+    this.teardownDeviceObserver();
   }
 }
 

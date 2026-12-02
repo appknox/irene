@@ -1,8 +1,11 @@
-<li local-class='step-root' data-test-new-assessment-step={{@number}}>
+<li
+  local-class='step-root'
+  data-test-offensiveSecurity-newAssessment-step={{@number}}
+>
   <div local-class='marker-column'>
     <span
       local-class='marker marker-{{@state}}'
-      data-test-new-assessment-step-marker={{@state}}
+      data-test-offensiveSecurity-newAssessment-stepMarker={{@state}}
     >
       {{#if this.isDone}}
         <AkIcon @iconName='check' @size='small' />

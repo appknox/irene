@@ -14,7 +14,6 @@ export interface OffensiveSecurityNewAssessmentSummarySignature {
     formattedFileSize: string;
     isStartingAssessment: boolean;
     isBeginDisabled: boolean;
-    beginLabel: string;
     onBegin: () => void;
   };
 }
@@ -23,23 +22,8 @@ export default class OffensiveSecurityNewAssessmentSummaryComponent extends Comp
   @service declare intl: IntlService;
   @service declare offsecNewAssessment: OffsecNewAssessmentService;
 
-  get hasUploadedApp(): boolean {
-    return Boolean(
-      this.offsecNewAssessment.uploadedFile &&
-      this.offsecNewAssessment.uploadItem
-    );
-  }
-
-  get hasIncompleteCredential(): boolean {
-    return this.offsecNewAssessment.hasIncompleteCredential;
-  }
-
-  get completeCredentials() {
-    return this.offsecNewAssessment.completeCredentials;
-  }
-
   get buildState(): NewAssessmentSummaryItemState {
-    if (this.hasUploadedApp) {
+    if (this.offsecNewAssessment.hasUploadedApp) {
       return 'done';
     }
 
@@ -47,7 +31,7 @@ export default class OffensiveSecurityNewAssessmentSummaryComponent extends Comp
   }
 
   get buildValue(): string {
-    if (this.hasUploadedApp) {
+    if (this.offsecNewAssessment.hasUploadedApp) {
       return this.offsecNewAssessment.uploadedFile?.name ?? '';
     }
 
@@ -59,7 +43,7 @@ export default class OffensiveSecurityNewAssessmentSummaryComponent extends Comp
   }
 
   get buildSub(): string {
-    if (this.hasUploadedApp) {
+    if (this.offsecNewAssessment.hasUploadedApp) {
       return this.intl.t('offensiveSecurity.uploadedBuildMeta', {
         size: this.args.formattedFileSize,
         platform: this.intl.t(this.args.isIosBuild ? 'ios' : 'android'),
@@ -76,35 +60,31 @@ export default class OffensiveSecurityNewAssessmentSummaryComponent extends Comp
   }
 
   get typeState(): NewAssessmentSummaryItemState {
-    return this.hasUploadedApp ? 'done' : 'locked';
-  }
-
-  get isComprehensive(): boolean {
-    return this.offsecNewAssessment.assessmentType === 'comprehensive';
+    return this.offsecNewAssessment.hasUploadedApp ? 'done' : 'locked';
   }
 
   get typeValue(): string {
     return this.intl.t(
-      this.isComprehensive
+      this.offsecNewAssessment.isComprehensive
         ? 'offensiveSecurity.comprehensiveTitle'
         : 'offensiveSecurity.resilienceTitle'
     );
   }
 
   get typeSub(): string {
-    if (!this.hasUploadedApp) {
+    if (!this.offsecNewAssessment.hasUploadedApp) {
       return this.intl.t('offensiveSecurity.availableAfterUpload');
     }
 
     return this.intl.t(
-      this.isComprehensive
+      this.offsecNewAssessment.isComprehensive
         ? 'offensiveSecurity.comprehensiveNote'
         : 'offensiveSecurity.resilienceNote'
     );
   }
 
   get credentialsState(): NewAssessmentSummaryItemState {
-    if (!this.hasUploadedApp) {
+    if (!this.offsecNewAssessment.hasUploadedApp) {
       return 'locked';
     }
 
@@ -112,7 +92,9 @@ export default class OffensiveSecurityNewAssessmentSummaryComponent extends Comp
       return 'todo';
     }
 
-    return this.completeCredentials.length > 0 ? 'done' : 'optional';
+    return this.offsecNewAssessment.completeCredentials.length > 0
+      ? 'done'
+      : 'optional';
   }
 
   get credentialsValue(): string {
@@ -120,7 +102,7 @@ export default class OffensiveSecurityNewAssessmentSummaryComponent extends Comp
       return this.intl.t('offensiveSecurity.incompleteRow');
     }
 
-    const count = this.completeCredentials.length;
+    const count = this.offsecNewAssessment.completeCredentials.length;
 
     return count > 0
       ? this.intl.t('offensiveSecurity.credentialsAdded', { count })
@@ -128,7 +110,7 @@ export default class OffensiveSecurityNewAssessmentSummaryComponent extends Comp
   }
 
   get credentialsSub(): string {
-    if (!this.hasUploadedApp) {
+    if (!this.offsecNewAssessment.hasUploadedApp) {
       return this.intl.t('offensiveSecurity.availableAfterUpload');
     }
 
@@ -136,7 +118,9 @@ export default class OffensiveSecurityNewAssessmentSummaryComponent extends Comp
       return this.intl.t('offensiveSecurity.finishOrRemoveRow');
     }
 
-    const roles = this.completeCredentials.map((c) => c.role.trim()).join(', ');
+    const roles = this.offsecNewAssessment.completeCredentials
+      .map((c) => c.role.trim())
+      .join(', ');
 
     return roles || this.intl.t('offensiveSecurity.addCredentialHint');
   }

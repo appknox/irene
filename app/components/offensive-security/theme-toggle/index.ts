@@ -4,9 +4,7 @@ import { service } from '@ember/service';
 import type OffsecThemeService from 'irene/services/offsec-theme';
 
 export interface OffensiveSecurityThemeToggleSignature {
-  Args: {
-    buttonClass?: string;
-  };
+  Args: Record<string, never>;
 }
 
 export default class OffensiveSecurityThemeToggleComponent extends Component<OffensiveSecurityThemeToggleSignature> {

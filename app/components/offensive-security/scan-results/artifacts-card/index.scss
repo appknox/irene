@@ -20,29 +20,40 @@
     max-height: none;
     overflow: visible;
     padding-right: 0;
-    border-top: 1px solid var(--border-color-1);
+    border-top: 1px solid
+      var(--offensive-security-scan-results-artifacts-card-border-color-1);
   }
 
   .artifact-box {
-    gap: 12px;
-    padding: 16px 20px;
+    gap: 0.85714em;
+    padding: 1.14286em 1.42857em;
     border: 0;
-    border-bottom: 1px solid var(--border-color-1);
+    border-bottom: 1px solid
+      var(--offensive-security-scan-results-artifacts-card-border-color-1);
     border-radius: 0;
 
     &:hover {
-      border-color: var(--border-color-1);
+      border-color: var(
+        --offensive-security-scan-results-artifacts-card-border-color-1
+      );
     }
   }
 
   .artifact-icon-box {
     width: 36px;
     height: 36px;
-    border-radius: 8px;
-    color: var(--primary-main) !important;
+    border-radius: var(
+      --offensive-security-scan-results-artifacts-card-border-radius-8
+    );
+    color: var(
+      --offensive-security-scan-results-artifacts-card-primary-main-color
+    ) !important;
     background-color: color-mix(
       in oklab,
-      var(--primary-main) 10%,
+      var(
+          --offensive-security-scan-results-artifacts-card-primary-main-bg-color
+        )
+        10%,
       transparent
     ) !important;
   }
@@ -51,28 +62,45 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 20px;
-    color: var(--text-primary);
+    color: var(
+      --offensive-security-scan-results-artifacts-card-text-primary-color
+    );
   }
 
   .artifact-size {
     font-family: inherit;
     font-size: 13px;
     line-height: normal;
-    color: var(--text-secondary);
+    color: var(
+      --offensive-security-scan-results-artifacts-card-text-secondary-color
+    );
   }
 
   .download-btn {
     width: 34px;
     height: 34px;
     padding: 0;
-    border-radius: 6px;
-    border: 1px solid var(--neutral-grey-400);
-    background-color: var(--background-main);
-    color: var(--neutral-grey-700);
+    border-radius: var(
+      --offensive-security-scan-results-artifacts-card-border-radius-6
+    );
+    border: 1px solid
+      var(
+        --offensive-security-scan-results-artifacts-card-neutral-grey-400-border-color
+      );
+    background-color: var(
+      --offensive-security-scan-results-artifacts-card-background-main
+    );
+    color: var(
+      --offensive-security-scan-results-artifacts-card-neutral-grey-700-color
+    );
 
     &:hover {
-      border-color: var(--neutral-grey-500);
-      background-color: var(--neutral-grey-100);
+      border-color: var(
+        --offensive-security-scan-results-artifacts-card-neutral-grey-500-border-color
+      );
+      background-color: var(
+        --offensive-security-scan-results-artifacts-card-neutral-grey-100-bg-color
+      );
     }
   }
 }
@@ -84,7 +112,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  padding-right: 4px;
+  padding-right: 0.28571em;
 
   &::-webkit-scrollbar {
     width: 6px;
@@ -95,11 +123,17 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background: var(--neutral-grey-300, #d1d5db);
-    border-radius: 4px;
+    background: var(
+      --offensive-security-scan-results-artifacts-card-neutral-grey-300-bg-color
+    );
+    border-radius: var(
+      --offensive-security-scan-results-artifacts-card-border-radius-4
+    );
 
     &:hover {
-      background: var(--neutral-grey-400, #9ca3af);
+      background: var(
+        --offensive-security-scan-results-artifacts-card-neutral-grey-400-bg-color
+      );
     }
   }
 }
@@ -128,7 +162,9 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 6px;
+  border-radius: var(
+    --offensive-security-scan-results-artifacts-card-border-radius-6
+  );
   flex-shrink: 0;
 
   &.icon-blue {
@@ -137,12 +173,16 @@
   }
 
   &.icon-purple {
-    background-color: var(--offensive-security-scan-results-artifact-purple-bg);
+    background-color: var(
+      --offensive-security-scan-results-artifacts-card-artifact-purple-bg
+    );
     color: var(--offensive-security-scan-results-artifact-purple-color);
   }
 
   &.icon-orange {
-    background-color: var(--offensive-security-scan-results-artifact-orange-bg);
+    background-color: var(
+      --offensive-security-scan-results-artifacts-card-artifact-orange-bg
+    );
     color: var(--offensive-security-scan-results-artifact-orange-color);
   }
 

@@ -93,7 +93,7 @@
   --offensive-security-artifact-green-bg: #12301a;
   --offensive-security-artifact-green-color: #6fd66a;
 
-  --offensive-security-finding-detail-hero-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --offensive-security-box-shadow-6: 0 1px 3px rgba(0, 0, 0, 0.3);
   --offensive-security-finding-detail-amber-kicker: #f5c26b;
   --offensive-security-finding-detail-amber-border: #5a4a1d;
   --offensive-security-finding-detail-amber-bg: #3a3112;
@@ -133,11 +133,9 @@
 :root[data-offsec-theme='dark'] body {
   --ak-pagination-button-background: var(--background-main);
 
-  --offensive-security-attack-runs-bg-color: var(--background-main);
   --offensive-security-attack-runs-filter-bg-color: var(--background-main);
   --offensive-security-new-assessment-card-bg-color: var(--background-main);
   --offensive-security-scan-results-card-bg-color: var(--background-main);
-  --offensive-security-finding-detail-card-bg-color: var(--background-main);
   --offensive-security-finding-detail-drawer-bg: var(--background-main);
 
   // finding-detail surfaces that were built from the slate palette (the terminal keeps it)
@@ -161,13 +159,22 @@
   --offensive-security-status-chip-running-bg-color: #4aa3f0;
   --offensive-security-status-chip-running-color: #08203a;
   --offensive-security-status-chip-running-track-color: rgba(8, 32, 58, 0.25);
+  --offensive-security-status-chip-bordered-failed-border-color: #5a2a2d;
+  --offensive-security-status-chip-bordered-failed-bg-color: #3a1a1c;
+  --offensive-security-status-chip-bordered-failed-color: #f08080;
+  --offensive-security-status-chip-bordered-completed-border-color: #1f4a28;
+  --offensive-security-status-chip-bordered-completed-bg-color: #12301a;
+  --offensive-security-status-chip-bordered-completed-color: #6fd66a;
+  --offensive-security-status-chip-bordered-running-border-color: #1f4366;
+  --offensive-security-status-chip-bordered-running-bg-color: #12283d;
+  --offensive-security-status-chip-bordered-running-color: #7ab8f5;
 
-  --offensive-security-verdict-exploited-bg-color: #ef5b5b;
-  --offensive-security-verdict-exploited-color: #2e0a0a;
-  --offensive-security-verdict-held-bg-color: #43c538;
-  --offensive-security-verdict-held-color: #0b2a08;
-  --offensive-security-verdict-partial-color: #3a1d08;
-  --offensive-security-verdict-partial-bg-color: #f0a35a;
+  --offensive-security-scan-results-goal-verdict-view-verdict-exploited-bg-color: #ef5b5b;
+  --offensive-security-scan-results-goal-verdict-view-verdict-exploited-color: #2e0a0a;
+  --offensive-security-scan-results-goal-verdict-view-verdict-held-bg-color: #43c538;
+  --offensive-security-scan-results-goal-verdict-view-verdict-held-color: #0b2a08;
+  --offensive-security-scan-results-goal-verdict-view-verdict-partial-color: #3a1d08;
+  --offensive-security-scan-results-goal-verdict-view-verdict-partial-bg-color: #f0a35a;
 
   --offensive-security-new-assessment-card-border: 1px solid
     var(--border-color-1);
@@ -177,10 +184,53 @@
     63,
     0.12
   );
-  --offensive-security-new-assessment-tag-success-color: #6fd66a;
-  --offensive-security-new-assessment-tag-success-bg-color: #15321a;
-  --offensive-security-new-assessment-tag-info-color: #a99cf5;
-  --offensive-security-new-assessment-tag-info-bg-color: #25214a;
-  --offensive-security-new-assessment-optional-tag-color: #e8c76a;
-  --offensive-security-new-assessment-optional-tag-bg-color: #3a3112;
+
+  // Bridges that components now own instead of borrowing from a parent component
+  --offensive-security-attack-runs-table-scan-type-header-filter-bg-color: var(
+    --background-main
+  );
+  --offensive-security-new-assessment-assessment-type-card-bg-color: var(
+    --background-main
+  );
+  --offensive-security-new-assessment-assessment-type-card-border: 1px solid
+    var(--border-color-1);
+  --offensive-security-new-assessment-assessment-type-selected-bg-color: rgba(
+    254,
+    77,
+    63,
+    0.12
+  );
+  --offensive-security-new-assessment-assessment-type-tag-success-color: #6fd66a;
+  --offensive-security-new-assessment-assessment-type-tag-success-bg-color: #15321a;
+  --offensive-security-new-assessment-assessment-type-tag-info-color: #a99cf5;
+  --offensive-security-new-assessment-assessment-type-tag-info-bg-color: #25214a;
+  --offensive-security-new-assessment-credentials-card-bg-color: var(
+    --background-main
+  );
+  --offensive-security-new-assessment-credentials-card-border: 1px solid
+    var(--border-color-1);
+  --offensive-security-new-assessment-credentials-optional-tag-color: #e8c76a;
+  --offensive-security-new-assessment-credentials-optional-tag-bg-color: #3a3112;
+  --offensive-security-new-assessment-summary-card-bg-color: var(
+    --background-main
+  );
+  --offensive-security-new-assessment-summary-card-border: 1px solid
+    var(--border-color-1);
+  --offensive-security-new-assessment-summary-optional-tag-color: #e8c76a;
+  --offensive-security-new-assessment-summary-optional-tag-bg-color: #3a3112;
+  --offensive-security-scan-results-findings-list-card-bg-color: var(
+    --background-main
+  );
+  --offensive-security-scan-results-goal-verdict-view-card-bg-color: var(
+    --background-main
+  );
+  --offensive-security-scan-results-pentest-goals-card-bg-color: var(
+    --background-main
+  );
+  --offensive-security-scan-results-pentest-goals-card-verdict-exploited-color: #2e0a0a;
+  --offensive-security-scan-results-pentest-goals-card-verdict-exploited-bg-color: #ef5b5b;
+  --offensive-security-scan-results-pentest-goals-card-verdict-partial-color: #3a1d08;
+  --offensive-security-scan-results-pentest-goals-card-verdict-partial-bg-color: #f0a35a;
+  --offensive-security-scan-results-pentest-goals-card-verdict-held-color: #0b2a08;
+  --offensive-security-scan-results-pentest-goals-card-verdict-held-bg-color: #43c538;
 }

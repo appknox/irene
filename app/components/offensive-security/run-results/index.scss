@@ -14,33 +14,34 @@
 
 .tabs {
   display: flex;
-  gap: 24px;
-  border-bottom: 1px solid var(--border-color-1);
+  gap: 1.71429em;
+  border-bottom: 1px solid var(--offensive-security-run-results-border-color-1);
 }
 
 .tab {
   position: relative;
-  padding: 12px 4px;
+  padding: 0.85714em 0.28571em;
   border: 0;
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
   cursor: pointer;
-  color: var(--text-secondary);
+  color: var(--offensive-security-run-results-text-secondary-color);
   background-color: transparent;
 
   &:hover {
-    color: var(--text-primary);
+    color: var(--offensive-security-run-results-text-primary-color);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--primary-main);
+    outline: 2px solid
+      var(--offensive-security-run-results-primary-main-outline-color);
     outline-offset: 2px;
   }
 
   &.is-active {
-    color: var(--text-primary);
+    color: var(--offensive-security-run-results-text-primary-color);
 
     &::after {
       content: '';
@@ -50,7 +51,9 @@
       left: 0;
       height: 2px;
       border-radius: 2px;
-      background-color: var(--primary-main);
+      background-color: var(
+        --offensive-security-run-results-primary-main-bg-color
+      );
     }
   }
 }

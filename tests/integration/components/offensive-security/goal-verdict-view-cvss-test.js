@@ -113,7 +113,8 @@ module(
       assert.dom(selectors.fieldLabel).hasText(t('cvssScore'));
       assert.dom(selectors.score).hasText('Critical 9.3');
       assert.dom(selectors.because).hasText(CVSS.because);
-      assert.dom(selectors.vector).hasText(CVSS.vector);
+      assert.dom(selectors.vector).containsText(CVSS.vector);
+      assert.dom(selectors.vector).containsText(t('copy'));
       assert.dom(selectors.chip).doesNotExist();
       assert.dom(selectors.notReproduced).doesNotExist();
     });

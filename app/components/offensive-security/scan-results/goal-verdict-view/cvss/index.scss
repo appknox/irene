@@ -1,5 +1,4 @@
-.chip,
-.score {
+.chip {
   &.band-critical {
     --band-color: var(
       --offensive-security-scan-results-goal-verdict-view-cvss-critical-color
@@ -58,8 +57,26 @@
   background: var(--band-color);
 }
 
+// 1em above and below, like every other field; the last one adds nothing to its card's padding
 .field {
-  margin: 0.71429em 0 1em;
+  margin: 1em 0;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// the label with the score chip beside it; the head owns the gap to the content
+.field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42857em 0.57143em;
+  margin-bottom: 0.42857em;
+
+  .field-label {
+    margin-bottom: 0;
+  }
 }
 
 .field-label {
@@ -73,22 +90,20 @@
   );
 }
 
-.score {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--band-color);
-}
-
 .text {
-  margin: 0.28571em 0 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-cvss-text-color
+  );
 }
 
+// 8px under the reason text; right under the head when there is no reason
 .vector {
-  display: block;
-  margin-top: 0.42857em;
-  font-size: 12px;
-  word-break: break-all;
-  color: var(
-    --offensive-security-scan-results-goal-verdict-view-cvss-label-color
-  );
+  margin-top: 0.57143em;
+
+  .field-head + & {
+    margin-top: 0;
+  }
 }

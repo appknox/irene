@@ -1,11 +1,13 @@
 .item-root {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 16px 20px;
+  gap: 0.85714em;
+  padding: 1.14286em 1.42857em;
 
   & + & {
-    border-top: var(--offensive-security-new-assessment-divider-border);
+    border-top: var(
+      --offensive-security-new-assessment-summary-item-divider-border
+    );
   }
 }
 
@@ -18,9 +20,11 @@
   height: 22px;
   margin-top: 1px;
   border-radius: 50%;
-  color: var(--offensive-security-new-assessment-step-upcoming-color);
+  color: var(
+    --offensive-security-new-assessment-summary-item-step-upcoming-color
+  );
   background-color: var(
-    --offensive-security-new-assessment-step-upcoming-bg-color
+    --offensive-security-new-assessment-summary-item-step-upcoming-bg-color
   );
 
   &.state-done iconify-icon {
@@ -32,21 +36,31 @@
   }
 
   &.state-done {
-    color: var(--offensive-security-new-assessment-step-active-color);
-    background-color: var(--offensive-security-new-assessment-step-done-color);
+    color: var(
+      --offensive-security-new-assessment-summary-item-step-active-color
+    );
+    background-color: var(
+      --offensive-security-new-assessment-summary-item-step-done-color
+    );
     animation: summary-item-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)
       backwards;
   }
 
   &.state-todo {
-    color: var(--primary-main);
-    background-color: var(--primary-light, #fff7f6);
+    color: var(
+      --offensive-security-new-assessment-summary-item-primary-main-color
+    );
+    background-color: var(
+      --offensive-security-new-assessment-summary-item-primary-light-bg-color
+    );
   }
 
   &.state-active {
-    color: var(--offensive-security-new-assessment-step-done-color);
+    color: var(
+      --offensive-security-new-assessment-summary-item-step-done-color
+    );
     background-color: var(
-      --offensive-security-new-assessment-step-done-bg-color
+      --offensive-security-new-assessment-summary-item-step-done-bg-color
     );
   }
 }
@@ -56,7 +70,7 @@
   height: 6px;
   border-radius: 50%;
   background-color: var(
-    --offensive-security-new-assessment-state-locked-dot-color
+    --offensive-security-new-assessment-summary-item-state-locked-dot-color
   );
 
   .state-optional & {
@@ -97,7 +111,7 @@
 .item-content {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.14286em;
   flex: 1;
   min-width: 0;
 }

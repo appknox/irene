@@ -28,9 +28,9 @@ export default class OffensiveSecurityWrapperComponent extends Component<Offensi
   @service declare router: RouterService;
   @service declare offsecTheme: OffsecThemeService;
 
-  @tracked isSidebarCollapsed: boolean;
-
   productVersion = ENV.productVersions['appknox'];
+
+  @tracked isSidebarCollapsed: boolean;
 
   constructor(owner: unknown, args: OffensiveSecurityWrapperSignature['Args']) {
     super(owner, args);
@@ -41,13 +41,6 @@ export default class OffensiveSecurityWrapperComponent extends Component<Offensi
       storedState !== null ? storedState === 'collapsed' : true;
 
     this.offsecTheme.activate();
-  }
-
-  willDestroy() {
-    super.willDestroy();
-
-    // The dark theme belongs to offensive security only; other products stay light
-    this.offsecTheme.deactivate();
   }
 
   get menuItems(): MenuItem[] {
@@ -74,6 +67,13 @@ export default class OffensiveSecurityWrapperComponent extends Component<Offensi
   @action
   navigateToNewAssessment() {
     this.router.transitionTo('authenticated.offensive-security.new-assessment');
+  }
+
+  willDestroy() {
+    super.willDestroy();
+
+    // The dark theme belongs to offensive security only; other products stay light
+    this.offsecTheme.deactivate();
   }
 }
 

@@ -212,7 +212,6 @@
       </AkStack>
     {{/if}}
 
-    {{! Unified Offensive Security Run Card }}
     <div local-class='run-card'>
       <div local-class='run-card-header'>
         <div local-class='run-title-group'>
@@ -228,7 +227,10 @@
         </div>
 
         <div local-class='run-card-header-actions'>
-          <OffensiveSecurity::StatusChip @scan={{this.scan}} />
+          <OffensiveSecurity::StatusChip
+            @scan={{this.scan}}
+            @bordered={{true}}
+          />
         </div>
       </div>
 
@@ -298,12 +300,12 @@
                 @variant='default'
                 aria-label={{if
                   this.isDeviceExpanded
-                  'Collapse preview (Esc)'
+                  (t 'offensiveSecurity.collapsePreview')
                   (t 'offensiveSecurity.expandPreview')
                 }}
                 title={{if
                   this.isDeviceExpanded
-                  'Collapse preview (Esc)'
+                  (t 'offensiveSecurity.collapsePreview')
                   (t 'offensiveSecurity.expandPreview')
                 }}
                 local-class='collapse-panel-btn'

@@ -5,7 +5,11 @@ import Service from '@ember/service';
 const ATTRIBUTE = 'data-offsec-theme';
 
 // A window with just what the theme service touches: storage, a system-theme query and a root element
-function buildWindowStub({ stored = null, systemIsDark = false } = {}) {
+function buildWindowStub({
+  stored = null,
+  systemIsDark = false,
+  storageThrows = false,
+} = {}) {
   const listeners = new Set();
   const storage = new Map(stored ? [['offsecTheme', stored]] : []);
 
@@ -19,8 +23,20 @@ function buildWindowStub({ stored = null, systemIsDark = false } = {}) {
     document = { documentElement: document.createElement('html') };
 
     localStorage = {
-      getItem: (key) => storage.get(key) ?? null,
-      setItem: (key, value) => storage.set(key, value),
+      getItem: (key) => {
+        if (storageThrows) {
+          throw new Error('storage blocked');
+        }
+
+        return storage.get(key) ?? null;
+      },
+      setItem: (key, value) => {
+        if (storageThrows) {
+          throw new Error('storage blocked');
+        }
+
+        storage.set(key, value);
+      },
     };
 
     matchMedia = () => mediaQuery;
@@ -132,5 +148,33 @@ module('Unit | Service | offsec-theme', function (hooks) {
       root.hasAttribute(ATTRIBUTE),
       'an inactive service never touches the page'
     );
+  });
+
+  test('an unrecognised stored value falls back to the system setting', function (assert) {
+    const { service } = setup(this, { stored: 'purple', systemIsDark: true });
+
+    service.activate();
+
+    assert.strictEqual(service.preference, 'system');
+    assert.true(service.isDark);
+  });
+
+  test('blocked storage falls back to the system setting and toggling still works', function (assert) {
+    const { service, root } = setup(this, {
+      storageThrows: true,
+      systemIsDark: true,
+    });
+
+    assert.strictEqual(service.preference, 'system');
+
+    service.activate();
+
+    assert.true(service.isDark);
+
+    service.toggle();
+
+    assert.strictEqual(service.preference, 'light');
+    assert.false(service.isDark);
+    assert.false(root.hasAttribute(ATTRIBUTE));
   });
 });

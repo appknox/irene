@@ -8,10 +8,6 @@ import type { AssessmentType } from 'irene/services/offsec-new-assessment';
 export default class OffensiveSecurityNewAssessmentAssessmentTypeComponent extends Component {
   @service declare offsecNewAssessment: OffsecNewAssessmentService;
 
-  get isComprehensive(): boolean {
-    return this.offsecNewAssessment.assessmentType === 'comprehensive';
-  }
-
   get isResilience(): boolean {
     return this.offsecNewAssessment.assessmentType === 'resilience';
   }

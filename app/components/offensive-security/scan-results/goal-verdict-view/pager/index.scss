@@ -1,7 +1,7 @@
 .pager {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.57143em;
 }
 
 .pager-btn {
@@ -11,15 +11,28 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 1px solid var(--border-color-1);
-  border-radius: var(--border-radius-6);
+  border: 1px solid
+    var(
+      --offensive-security-scan-results-goal-verdict-view-pager-border-color-1
+    );
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-pager-border-radius-6
+  );
   cursor: pointer;
-  color: var(--text-secondary);
-  background-color: var(--background-main);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-pager-text-secondary-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-pager-background-main
+  );
 
   &:hover:not(:disabled) {
-    color: var(--text-primary);
-    border-color: var(--border-color-2);
+    color: var(
+      --offensive-security-scan-results-goal-verdict-view-pager-text-primary-color
+    );
+    border-color: var(
+      --offensive-security-scan-results-goal-verdict-view-pager-border-color-2
+    );
   }
 
   &:disabled {
@@ -33,10 +46,14 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   text-align: center;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-pager-text-secondary-color
+  );
 }
 
 .pager-single {
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-pager-text-secondary-color
+  );
 }

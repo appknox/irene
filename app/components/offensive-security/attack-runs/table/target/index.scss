@@ -9,8 +9,11 @@
 
   width: 39px;
   height: 39px;
-  border: 1px solid var(--border-color-1);
-  border-radius: 6px;
+  border: 1px solid
+    var(--offensive-security-attack-runs-table-target-border-color-1);
+  border-radius: var(
+    --offensive-security-attack-runs-table-target-border-radius-6
+  );
 
   img {
     width: 100%;
@@ -26,10 +29,11 @@
 }
 
 // Name and package share one 13px scale, name semibold, package secondary
-.target-text > * {
+.target-name {
   font-size: 13px;
+  font-weight: 600;
 }
 
-.target-text > :first-child {
-  font-weight: 600;
+.target-package {
+  font-size: 13px;
 }

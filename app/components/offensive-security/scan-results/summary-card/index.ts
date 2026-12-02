@@ -10,6 +10,8 @@ import { CVSS_BANDS, type CvssBand } from 'irene/utils/offsec-cvss';
 import type OffsecScanModel from 'irene/models/offsec-scan';
 import type { OffsecScanArtifact } from 'irene/models/offsec-scan';
 
+const NO_VALUE = '—';
+
 export interface SeverityCount {
   band: CvssBand;
   count: number;
@@ -17,7 +19,7 @@ export interface SeverityCount {
 
 export interface SummaryStat {
   label: string;
-  value: number;
+  value: number | string;
   tone: 'neutral' | 'exploited';
   breakdown?: SeverityCount[];
   caption?: string;
@@ -56,22 +58,22 @@ export default class OffensiveSecurityScanResultsSummaryCardComponent extends Co
 
   get stats(): SummaryStat[] {
     const { scan } = this.args;
-    const exploited = scan.attacksExploited ?? scan.protectionsBypassed ?? 0;
+    const exploited = scan.attacksExploited ?? scan.protectionsBypassed;
 
     return [
       {
         label: this.intl.t('offensiveSecurity.summary.defensesDetected'),
-        value: scan.attacksLaunched ?? scan.protectionsDetected ?? 0,
+        value: scan.attacksLaunched ?? scan.protectionsDetected ?? NO_VALUE,
         tone: 'neutral',
       },
       {
         label: this.intl.t('offensiveSecurity.summary.defensesExploited'),
-        value: exploited,
-        tone: exploited > 0 ? 'exploited' : 'neutral',
+        value: exploited ?? NO_VALUE,
+        tone: (exploited ?? 0) > 0 ? 'exploited' : 'neutral',
       },
       {
         label: this.intl.t('offensiveSecurity.summary.defensesResisted'),
-        value: scan.attacksDefended ?? scan.protectionsResisted ?? 0,
+        value: scan.attacksDefended ?? scan.protectionsResisted ?? NO_VALUE,
         tone: 'neutral',
       },
       this.findingsStat,

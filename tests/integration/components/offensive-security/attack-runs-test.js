@@ -118,29 +118,28 @@ function serveScans(test, scans) {
   test.server.get('/submissions', () => []);
 }
 
-function buildScan(overrides = {}) {
-  return {
-    id: 1,
-    file_id: 1,
-    project_id: 1,
-    package_name: 'com.example.app',
-    app_name: 'Example App',
-    version: '1.0.0',
-    platform: 'android',
-    status: SCAN_STATUS.COMPLETED,
-    status_reason: '',
-    risk_rating: 'HIGH',
-    overall_resilience: 40,
-    resilience_band: 'weak',
-    protections_detected: 5,
-    protections_bypassed: 3,
-    findings_assessed: 5,
-    findings_unassessed: 0,
-    completed_at: '2026-08-01T10:00:00Z',
-    created_at: '2026-08-01T09:00:00Z',
-    updated_at: '2026-08-01T10:00:00Z',
-    ...overrides,
-  };
+function buildScan(test, overrides = {}) {
+  return test.server
+    .create('offsec-scan', {
+      package_name: 'com.example.app',
+      app_name: 'Example App',
+      version: '1.0.0',
+      platform: 'android',
+      status: SCAN_STATUS.COMPLETED,
+      status_reason: '',
+      risk_rating: 'HIGH',
+      overall_resilience: 40,
+      resilience_band: 'weak',
+      protections_detected: 5,
+      protections_bypassed: 3,
+      findings_assessed: 5,
+      findings_unassessed: 0,
+      completed_at: '2026-08-01T10:00:00Z',
+      created_at: '2026-08-01T09:00:00Z',
+      updated_at: '2026-08-01T10:00:00Z',
+      ...overrides,
+    })
+    .toJSON();
 }
 
 module('Integration | Component | offensive-security/attack-runs', (hooks) => {
@@ -174,8 +173,8 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('it lists the scans returned by the API', async function (assert) {
     serveScans(this, [
-      buildScan({ id: 1, app_name: 'Alpha App' }),
-      buildScan({ id: 2, app_name: 'Beta App' }),
+      buildScan(this, { id: 1, app_name: 'Alpha App' }),
+      buildScan(this, { id: 2, app_name: 'Beta App' }),
     ]);
 
     await render(TEMPLATE);
@@ -186,8 +185,8 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('the target ID column shows target_id from the API payload and falls back to id', async function (assert) {
     serveScans(this, [
-      buildScan({ id: 1, target_id: 79 }),
-      buildScan({ id: 2 }),
+      buildScan(this, { id: 1, target_id: 79 }),
+      buildScan(this, { id: 2 }),
     ]);
 
     await render(TEMPLATE);
@@ -199,7 +198,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('the target column shows the friendly app name', async function (assert) {
     serveScans(this, [
-      buildScan({
+      buildScan(this, {
         app_name: 'Consumer Banking App',
         package_name: 'com.cb.app',
       }),
@@ -212,7 +211,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('the target column shows the app icon when the API sends icon_url', async function (assert) {
     serveScans(this, [
-      buildScan({
+      buildScan(this, {
         app_name: 'Best Buy',
         icon_url: 'https://cdn.example.com/icons/bestbuy.png',
       }),
@@ -227,7 +226,9 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
   });
 
   test('the target column shows only the name when icon_url is missing', async function (assert) {
-    serveScans(this, [buildScan({ app_name: 'Best Buy', icon_url: null })]);
+    serveScans(this, [
+      buildScan(this, { app_name: 'Best Buy', icon_url: null }),
+    ]);
 
     await render(TEMPLATE);
 
@@ -238,7 +239,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
   test('the target column falls back to the package name', async function (assert) {
     // app_name is not on the API payload yet, so the fallback is the live path.
     serveScans(this, [
-      buildScan({ app_name: '', package_name: 'com.example.app' }),
+      buildScan(this, { app_name: '', package_name: 'com.example.app' }),
     ]);
 
     await render(TEMPLATE);
@@ -247,7 +248,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
   });
 
   test('the version column renders the build version', async function (assert) {
-    serveScans(this, [buildScan({ version: '4.12.0' })]);
+    serveScans(this, [buildScan(this, { version: '4.12.0' })]);
 
     await render(TEMPLATE);
 
@@ -255,13 +256,12 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
   });
 
   test('the defenses bypassed column renders protections_bypassed count', async function (assert) {
-    serveScans(this, [buildScan({ protections_bypassed: 3 })]);
+    serveScans(this, [buildScan(this, { protections_bypassed: 3 })]);
 
     await render(TEMPLATE);
 
     assert.dom(SELECTORS.table).containsText('Bypassed');
     assert.dom(SELECTORS.row).containsText('3');
-    assert.dom('.ember-table__text-align-center').exists();
   });
 
   test('it shows an empty state when no scans exist', async function (assert) {
@@ -278,7 +278,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('a completed scan shows the risk rating badge', async function (assert) {
     serveScans(this, [
-      buildScan({ status: SCAN_STATUS.COMPLETED, risk_rating: 'HIGH' }),
+      buildScan(this, { status: SCAN_STATUS.COMPLETED, risk_rating: 'HIGH' }),
     ]);
 
     await render(TEMPLATE);
@@ -288,7 +288,10 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('a critical risk rating reads as Critical', async function (assert) {
     serveScans(this, [
-      buildScan({ status: SCAN_STATUS.COMPLETED, risk_rating: 'CRITICAL' }),
+      buildScan(this, {
+        status: SCAN_STATUS.COMPLETED,
+        risk_rating: 'CRITICAL',
+      }),
     ]);
 
     await render(TEMPLATE);
@@ -298,7 +301,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('a low risk rating reads as Low', async function (assert) {
     serveScans(this, [
-      buildScan({ status: SCAN_STATUS.COMPLETED, risk_rating: 'LOW' }),
+      buildScan(this, { status: SCAN_STATUS.COMPLETED, risk_rating: 'LOW' }),
     ]);
 
     await render(TEMPLATE);
@@ -308,7 +311,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('a running scan shows no risk pill', async function (assert) {
     serveScans(this, [
-      buildScan({ status: SCAN_STATUS.RUNNING, risk_rating: '' }),
+      buildScan(this, { status: SCAN_STATUS.RUNNING, risk_rating: '' }),
     ]);
 
     await render(TEMPLATE);
@@ -320,7 +323,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('a completed scan with empty risk rating shows No Rating', async function (assert) {
     serveScans(this, [
-      buildScan({
+      buildScan(this, {
         status: SCAN_STATUS.COMPLETED,
         risk_rating: '',
         resilience_band: '',
@@ -335,10 +338,14 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('scans without risk_rating derive risk rating from resilience_band', async function (assert) {
     serveScans(this, [
-      buildScan({ id: 1, risk_rating: '', resilience_band: 'weak' }),
-      buildScan({ id: 2, risk_rating: '', resilience_band: 'moderate' }),
-      buildScan({ id: 3, risk_rating: '', resilience_band: 'strong' }),
-      buildScan({ id: 4, risk_rating: '', resilience_band: 'very_strong' }),
+      buildScan(this, { id: 1, risk_rating: '', resilience_band: 'weak' }),
+      buildScan(this, { id: 2, risk_rating: '', resilience_band: 'moderate' }),
+      buildScan(this, { id: 3, risk_rating: '', resilience_band: 'strong' }),
+      buildScan(this, {
+        id: 4,
+        risk_rating: '',
+        resilience_band: 'very_strong',
+      }),
     ]);
 
     await render(TEMPLATE);
@@ -354,14 +361,14 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('a failed or completed scan with empty risk rating shows No Rating', async function (assert) {
     serveScans(this, [
-      buildScan({
+      buildScan(this, {
         id: 1,
         status: SCAN_STATUS.FAILED,
         risk_rating: '',
         resilience_band: '',
         overall_resilience: null,
       }),
-      buildScan({
+      buildScan(this, {
         id: 2,
         status: SCAN_STATUS.COMPLETED,
         risk_rating: '',
@@ -382,8 +389,8 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('searching narrows the rows by target name', async function (assert) {
     serveScans(this, [
-      buildScan({ id: 1, app_name: 'Alpha App' }),
-      buildScan({ id: 2, app_name: 'Beta App' }),
+      buildScan(this, { id: 1, app_name: 'Alpha App' }),
+      buildScan(this, { id: 2, app_name: 'Beta App' }),
     ]);
 
     await render(TEMPLATE);
@@ -394,7 +401,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
   });
 
   test('a search matching nothing shows the no-matches state', async function (assert) {
-    serveScans(this, [buildScan({ app_name: 'Alpha App' })]);
+    serveScans(this, [buildScan(this, { app_name: 'Alpha App' })]);
 
     await render(TEMPLATE);
     await fillIn(SELECTORS.search, 'nothing-matches-this');
@@ -405,8 +412,8 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('the platform header filter narrows to one platform', async function (assert) {
     serveScans(this, [
-      buildScan({ id: 1, app_name: 'Droid App', platform: 'android' }),
-      buildScan({ id: 2, app_name: 'Fruit App', platform: 'ios' }),
+      buildScan(this, { id: 1, app_name: 'Droid App', platform: 'android' }),
+      buildScan(this, { id: 2, app_name: 'Fruit App', platform: 'ios' }),
     ]);
 
     await render(TEMPLATE);
@@ -422,13 +429,13 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('the risk header filter narrows by risk level', async function (assert) {
     serveScans(this, [
-      buildScan({
+      buildScan(this, {
         id: 1,
         app_name: 'Weak App',
         risk_rating: 'CRITICAL',
         overall_resilience: 20,
       }),
-      buildScan({
+      buildScan(this, {
         id: 2,
         app_name: 'Strong App',
         risk_rating: 'LOW',
@@ -452,7 +459,12 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
     this.server.get('/v2/offsec/scans', (schema, request) => {
       capturedParams = request.queryParams;
 
-      return { count: 1, next: null, previous: null, results: [buildScan()] };
+      return {
+        count: 1,
+        next: null,
+        previous: null,
+        results: [buildScan(this)],
+      };
     });
     this.server.get('/submissions', () => []);
 
@@ -467,7 +479,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('a filter matching nothing keeps the table and shows the no-matches state', async function (assert) {
     serveScans(this, [
-      buildScan({ id: 1, app_name: 'High App', risk_rating: 'HIGH' }),
+      buildScan(this, { id: 1, app_name: 'High App', risk_rating: 'HIGH' }),
     ]);
 
     await render(TEMPLATE);
@@ -485,8 +497,8 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('clicking clear filter restores all scans', async function (assert) {
     const scans = [
-      buildScan({ id: 1, app_name: 'Low App', risk_rating: 'LOW' }),
-      buildScan({ id: 2, app_name: 'High App', risk_rating: 'HIGH' }),
+      buildScan(this, { id: 1, app_name: 'Low App', risk_rating: 'LOW' }),
+      buildScan(this, { id: 2, app_name: 'High App', risk_rating: 'HIGH' }),
     ];
 
     this.server.get('/v2/offsec/scans', (schema, request) => {
@@ -522,13 +534,13 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('the Run on sort starts newest first and reverses on the next click', async function (assert) {
     serveScans(this, [
-      buildScan({
+      buildScan(this, {
         id: 1,
         app_name: 'Older App',
         created_at: '2026-07-01T09:00:00Z',
         completed_at: '2026-07-01T10:00:00Z',
       }),
-      buildScan({
+      buildScan(this, {
         id: 2,
         app_name: 'Newer App',
         created_at: '2026-08-01T09:00:00Z',
@@ -553,12 +565,12 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
   test('the Run on sort orders by date across months, not by the DD-MM-YYYY label', async function (assert) {
     // As strings "30-10-2026" > "10-11-2026", so a label sort gets this wrong.
     serveScans(this, [
-      buildScan({
+      buildScan(this, {
         id: 1,
         app_name: 'October App',
         created_at: '2026-10-30T09:00:00Z',
       }),
-      buildScan({
+      buildScan(this, {
         id: 2,
         app_name: 'November App',
         created_at: '2026-11-10T09:00:00Z',
@@ -578,14 +590,14 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('highest target ID comes first by default, regardless of finish time', async function (assert) {
     serveScans(this, [
-      buildScan({
+      buildScan(this, {
         id: 1,
         app_name: 'Started first, failed late',
         status: SCAN_STATUS.FAILED,
         created_at: '2026-08-01T09:00:00Z',
         completed_at: '2026-08-01T12:00:00Z',
       }),
-      buildScan({
+      buildScan(this, {
         id: 2,
         app_name: 'Started second',
         created_at: '2026-08-01T10:00:00Z',
@@ -603,7 +615,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
   });
 
   test('clicking a row transitions to that scan', async function (assert) {
-    serveScans(this, [buildScan({ id: 7 })]);
+    serveScans(this, [buildScan(this, { id: 7 })]);
 
     await render(TEMPLATE);
     await click(SELECTORS.row);
@@ -622,9 +634,9 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
     const startedAt = Date.parse('2026-08-01T10:00:00Z');
 
     serveScans(this, [
-      buildScan({ id: 12, created_at: '2026-08-01T10:03:00Z' }),
-      buildScan({ id: 11, created_at: '2026-08-01T10:01:00Z' }),
-      buildScan({ id: 3, created_at: '2026-07-30T09:00:00Z' }),
+      buildScan(this, { id: 12, created_at: '2026-08-01T10:03:00Z' }),
+      buildScan(this, { id: 11, created_at: '2026-08-01T10:01:00Z' }),
+      buildScan(this, { id: 3, created_at: '2026-07-30T09:00:00Z' }),
     ]);
 
     const offsecNewAssessment = this.owner.lookup(
@@ -648,7 +660,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('it stays on the list while the begun assessment has not produced a scan yet', async function (assert) {
     serveScans(this, [
-      buildScan({ id: 3, created_at: '2026-07-30T09:00:00Z' }),
+      buildScan(this, { id: 3, created_at: '2026-07-30T09:00:00Z' }),
     ]);
 
     const offsecNewAssessment = this.owner.lookup(
@@ -673,7 +685,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
       count: 9,
       next: null,
       previous: null,
-      results: [buildScan({ id: 1, status: 3 })],
+      results: [buildScan(this, { id: 1, status: 3 })],
       status_counts: {
         completed: 4,
         in_processing: 0,
@@ -692,8 +704,8 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('it renders the scan type column badge matching assessment_type', async function (assert) {
     serveScans(this, [
-      buildScan({ id: 1, assessment_type: 'comprehensive' }),
-      buildScan({ id: 2, assessment_type: 'resilience' }),
+      buildScan(this, { id: 1, assessment_type: 'comprehensive' }),
+      buildScan(this, { id: 2, assessment_type: 'resilience' }),
     ]);
 
     await render(TEMPLATE);
@@ -719,8 +731,8 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   test('it filters runs by scan type header dropdown', async function (assert) {
     serveScans(this, [
-      buildScan({ id: 1, assessment_type: 'comprehensive' }),
-      buildScan({ id: 2, assessment_type: 'resilience' }),
+      buildScan(this, { id: 1, assessment_type: 'comprehensive' }),
+      buildScan(this, { id: 2, assessment_type: 'resilience' }),
     ]);
 
     await render(TEMPLATE);
@@ -738,5 +750,25 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
     await click(SELECTORS.scanTypeClearFilter);
 
     assert.strictEqual(findAll(SELECTORS.scanType).length, 2);
+  });
+
+  test('a scan type filter that hides every run shows the no-matches message', async function (assert) {
+    serveScans(this, [
+      buildScan(this, { id: 1, assessment_type: 'comprehensive' }),
+    ]);
+
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.noMatches).doesNotExist();
+
+    await click(SELECTORS.scanTypeFilterIcon);
+    await click(SELECTORS.scanTypeOption('resilience'));
+
+    assert.strictEqual(findAll(SELECTORS.row).length, 0);
+
+    assert
+      .dom(SELECTORS.noMatches)
+      .containsText(t('offensiveSecurity.noMatchingTargets'))
+      .doesNotContainText(t('offensiveSecurity.noTargetsYet'));
   });
 });

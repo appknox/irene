@@ -43,7 +43,6 @@ const failedSubmissionStatus = [
 
 export interface UploadAppStatusSignature {
   Args: {
-    hideDivider?: boolean;
     inline?: boolean;
   };
   Blocks: {

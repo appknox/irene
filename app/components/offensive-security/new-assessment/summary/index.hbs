@@ -1,4 +1,7 @@
-<section local-class='summary-card' data-test-new-assessment-summary>
+<section
+  local-class='summary-card'
+  data-test-offensiveSecurity-newAssessment-summary
+>
   <div local-class='summary-header'>
     <AkTypography
       @variant='subtitle1'
@@ -15,7 +18,7 @@
       @label={{t 'offensiveSecurity.uploadBuild'}}
       @value={{this.buildValue}}
       @sub={{this.buildSub}}
-      data-test-new-assessment-summary-build
+      data-test-offensiveSecurity-newAssessment-summaryBuild
     />
 
     <OffensiveSecurity::NewAssessment::Summary::Item
@@ -23,7 +26,7 @@
       @label={{t 'offensiveSecurity.assessmentType'}}
       @value={{this.typeValue}}
       @sub={{this.typeSub}}
-      data-test-new-assessment-summary-type
+      data-test-offensiveSecurity-newAssessment-summaryType
     />
 
     <OffensiveSecurity::NewAssessment::Summary::Item
@@ -31,12 +34,12 @@
       @label={{t 'offensiveSecurity.testCredentials'}}
       @value={{this.credentialsValue}}
       @sub={{this.credentialsSub}}
-      data-test-new-assessment-summary-credentials
+      data-test-offensiveSecurity-newAssessment-summaryCredentials
     >
       <:chip>
         <span
           local-class='optional-tag'
-          data-test-new-assessment-summary-optional
+          data-test-offensiveSecurity-newAssessment-summaryOptional
         >
           {{t 'optional'}}
         </span>
@@ -53,7 +56,7 @@
         @loading={{@isStartingAssessment}}
         @disabled={{@isBeginDisabled}}
         local-class='begin-btn'
-        data-test-begin-assessment-btn
+        data-test-offensiveSecurity-newAssessment-beginAssessmentBtn
         {{on 'click' @onBegin}}
       >
         <:leftIcon>
@@ -72,7 +75,7 @@
           </svg>
         </:leftIcon>
 
-        <:default>{{@beginLabel}}</:default>
+        <:default>{{t 'offensiveSecurity.beginAssessment'}}</:default>
       </AkButton>
     </AkStack>
 
@@ -83,11 +86,11 @@
           @color='textSecondary'
           class='offsec-prose'
           local-class='begin-help'
-          data-test-begin-assessment-help
+          data-test-offensiveSecurity-newAssessment-beginAssessmentHelp
         >
-          {{#if this.hasIncompleteCredential}}
+          {{#if this.offsecNewAssessment.hasIncompleteCredential}}
             {{t 'offensiveSecurity.finishIncompleteCredential'}}
-          {{else if this.hasUploadedApp}}
+          {{else if this.offsecNewAssessment.hasUploadedApp}}
             {{t 'offensiveSecurity.beginAssessmentHelp'}}
           {{else}}
             {{t 'offensiveSecurity.uploadBuildToContinue'}}

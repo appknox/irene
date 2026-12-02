@@ -2,7 +2,10 @@
   <div local-class='goal-view' data-test-offensiveSecurity-otherTechniques>
     <div local-class='head'>
       <div local-class='head-main'>
-        <span local-class='kicker'>{{t this.otherKickerKey}}</span>
+        <span
+          local-class='kicker'
+          data-test-offensiveSecurity-goalView-kicker
+        >{{t this.otherKickerKey}}</span>
 
         <div local-class='title-row'>
           <h1 local-class='title'>{{@goal.goal_name}}</h1>
@@ -44,7 +47,7 @@
         data-test-offensiveSecurity-otherTechniques-panel
       >
         <div local-class='panel-h'>
-          <span local-class='panel-icon'>⛉</span>
+          <span local-class='panel-icon' aria-hidden='true'>⛉</span>
           <h2 local-class='panel-title'>
             {{t 'offensiveSecurity.otherTechniques.techniqueDetail'}}
           </h2>
@@ -63,7 +66,10 @@
         <div local-class='panel-b'>
           {{#let this.currentOther as |card|}}
             <div local-class='card-head'>
-              <span local-class='tech-name is-large'>
+              <span
+                local-class='tech-name is-large'
+                data-test-offensiveSecurity-goalView-techName
+              >
                 {{card.technique.category}}
                 ·
                 {{card.technique.name}}
@@ -81,7 +87,7 @@
 
                 {{#if (not-eq card.technique.status 'safe')}}
                   <span local-class='budget-chip'>
-                    ◷
+                    <span aria-hidden='true'>◷</span>
                     {{t 'offensiveSecurity.otherTechniques.budgetExhausted'}}
                   </span>
                 {{/if}}
@@ -91,14 +97,24 @@
             {{#if (eq card.technique.status 'confirmed')}}
               {{#if (this.weaknessText card.technique)}}
                 <div local-class='field'>
-                  <div local-class='field-label'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
                     {{t 'offensiveSecurity.goalView.theWeakness'}}
                   </div>
-                  <p class='offsec-prose' local-class='field-text'>
+                  <p
+                    class='offsec-prose'
+                    local-class='field-text'
+                    data-test-offensiveSecurity-goalView-fieldText
+                  >
                     {{this.weaknessText card.technique}}
                   </p>
                   {{#if card.technique.location}}
-                    <code local-class='location'>
+                    <code
+                      local-class='location'
+                      data-test-offensiveSecurity-goalView-location
+                    >
                       {{card.technique.location}}
                     </code>
                   {{/if}}
@@ -114,10 +130,17 @@
               {{/unless}}
 
               <div local-class='field'>
-                <div local-class='field-label'>
+                <div
+                  local-class='field-label'
+                  data-test-offensiveSecurity-goalView-fieldLabel
+                >
                   {{t 'offensiveSecurity.otherTechniques.whatAgentDid'}}
                 </div>
-                <p class='offsec-prose' local-class='field-text'>
+                <p
+                  class='offsec-prose'
+                  local-class='field-text'
+                  data-test-offensiveSecurity-goalView-fieldText
+                >
                   {{this.foundText card.technique}}
                 </p>
                 <OffensiveSecurity::ScanResults::GoalVerdictView::Findings
@@ -129,7 +152,10 @@
 
               {{#if card.technique.fix}}
                 <div local-class='field'>
-                  <div local-class='field-label'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
                     {{t 'offensiveSecurity.goalView.howToFix'}}
                   </div>
                   <div local-class='remediation'>
@@ -150,27 +176,44 @@
               {{#if card.technique.refs.length}}
                 <div local-class='refs'>
                   {{#each card.technique.refs as |ref|}}
-                    <span local-class='ref-chip'>{{ref}}</span>
+                    <span
+                      local-class='ref-chip'
+                      data-test-offensiveSecurity-goalView-refChip
+                    >{{ref}}</span>
                   {{/each}}
                 </div>
               {{/if}}
             {{else if (eq card.technique.status 'safe')}}
               {{#if (this.flawText card.technique)}}
                 <div local-class='field'>
-                  <div local-class='field-label'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
                     {{t 'offensiveSecurity.goalView.whatItChecks'}}
                   </div>
-                  <p class='offsec-prose' local-class='field-text'>
+                  <p
+                    class='offsec-prose'
+                    local-class='field-text'
+                    data-test-offensiveSecurity-goalView-fieldText
+                  >
                     {{this.flawText card.technique}}
                   </p>
                 </div>
               {{/if}}
 
               <div local-class='field'>
-                <div local-class='field-label'>
+                <div
+                  local-class='field-label'
+                  data-test-offensiveSecurity-goalView-fieldLabel
+                >
                   {{t 'offensiveSecurity.goalView.whyNotVulnerable'}}
                 </div>
-                <p class='offsec-prose' local-class='field-text'>
+                <p
+                  class='offsec-prose'
+                  local-class='field-text'
+                  data-test-offensiveSecurity-goalView-fieldText
+                >
                   {{this.otherReason card.technique}}
                 </p>
                 <OffensiveSecurity::ScanResults::GoalVerdictView::Findings
@@ -182,20 +225,34 @@
             {{else}}
               {{#if (this.flawText card.technique)}}
                 <div local-class='field'>
-                  <div local-class='field-label'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
                     {{t 'offensiveSecurity.goalView.theWeakness'}}
                   </div>
-                  <p class='offsec-prose' local-class='field-text'>
+                  <p
+                    class='offsec-prose'
+                    local-class='field-text'
+                    data-test-offensiveSecurity-goalView-fieldText
+                  >
                     {{this.flawText card.technique}}
                   </p>
                 </div>
               {{/if}}
 
               <div local-class='field'>
-                <div local-class='field-label'>
+                <div
+                  local-class='field-label'
+                  data-test-offensiveSecurity-goalView-fieldLabel
+                >
                   {{t 'offensiveSecurity.goalView.whatHappened'}}
                 </div>
-                <p class='offsec-prose' local-class='field-text'>
+                <p
+                  class='offsec-prose'
+                  local-class='field-text'
+                  data-test-offensiveSecurity-goalView-fieldText
+                >
                   {{this.otherReason card.technique}}
                 </p>
               </div>
@@ -205,7 +262,7 @@
       </section>
     {{else}}
       <div local-class='note' data-test-offensiveSecurity-otherTechniques-empty>
-        <span local-class='note-icon'>○</span>
+        <span local-class='note-icon' aria-hidden='true'>○</span>
         <p class='offsec-prose' local-class='note-text'>
           {{t 'offensiveSecurity.otherTechniques.empty'}}
         </p>
@@ -219,9 +276,10 @@
   >
     <header local-class='head'>
       <div local-class='head-main'>
-        <span local-class='kicker'>{{t
-            'offensiveSecurity.goalView.goalKicker'
-          }}</span>
+        <span
+          local-class='kicker'
+          data-test-offensiveSecurity-goalView-kicker
+        >{{t 'offensiveSecurity.goalView.goalKicker'}}</span>
 
         <div local-class='title-row'>
           <h1 local-class='title' data-test-offensiveSecurity-goalView-title>
@@ -246,7 +304,7 @@
           data-test-offensiveSecurity-goalView-otherTechniques
         >
           {{t this.otherTechniquesLabelKey}}
-          <span local-class='cta-arrow'>→</span>
+          <span local-class='cta-arrow' aria-hidden='true'>→</span>
         </button>
       {{/if}}
 
@@ -265,7 +323,7 @@
 
     {{#if this.isWeaknessLayout}}
       <div local-class='banner' data-test-offensiveSecurity-goalView-banner>
-        <span local-class='banner-icon'>▲</span>
+        <span local-class='banner-icon' aria-hidden='true'>▲</span>
         <p class='offsec-prose' local-class='banner-text'>
           <strong>{{t
               'offensiveSecurity.goalView.weaknessBannerTitle'
@@ -281,7 +339,7 @@
     {{#if this.showPathsPanel}}
       <section local-class='panel' data-test-offensiveSecurity-goalView-paths>
         <div local-class='panel-h'>
-          <span local-class='panel-icon'>◆</span>
+          <span local-class='panel-icon' aria-hidden='true'>◆</span>
           <h2 local-class='panel-title'>
             {{t 'offensiveSecurity.goalView.attackPaths'}}
           </h2>
@@ -341,7 +399,10 @@
                   <ol local-class='chain-steps'>
                     {{#each page.path.steps as |step index|}}
                       <li local-class='chain-step'>
-                        <span local-class='chain-node'>{{add index 1}}</span>
+                        <span local-class='chain-node' aria-hidden='true'>{{add
+                            index
+                            1
+                          }}</span>
                         <span
                           local-class='chain-text'
                           data-test-offensiveSecurity-goalView-chainStep
@@ -361,7 +422,10 @@
                     {{/each}}
 
                     <li local-class='chain-step is-outcome'>
-                      <span local-class='chain-node is-done'>✓</span>
+                      <span
+                        local-class='chain-node is-done'
+                        aria-hidden='true'
+                      >✓</span>
                       <span
                         local-class='chain-text'
                         data-test-offensiveSecurity-goalView-chainOutcome
@@ -374,7 +438,7 @@
                   local-class='note'
                   data-test-offensiveSecurity-goalView-note
                 >
-                  <span local-class='note-icon'>○</span>
+                  <span local-class='note-icon' aria-hidden='true'>○</span>
                   <p class='offsec-prose' local-class='note-text'>
                     {{t this.noFindKey}}
                   </p>
@@ -410,7 +474,10 @@
                               }}
                             </span>
                           {{/if}}
-                          <span local-class='tech-name'>
+                          <span
+                            local-class='tech-name'
+                            data-test-offensiveSecurity-goalView-techName
+                          >
                             {{card.technique.category}}
                             ·
                             {{card.technique.name}}
@@ -444,14 +511,24 @@
                       <div local-class='tech-card-b'>
                         {{#if (this.weaknessText card.technique)}}
                           <div local-class='field'>
-                            <div local-class='field-label'>
+                            <div
+                              local-class='field-label'
+                              data-test-offensiveSecurity-goalView-fieldLabel
+                            >
                               {{t 'offensiveSecurity.goalView.theWeakness'}}
                             </div>
-                            <p class='offsec-prose' local-class='field-text'>
+                            <p
+                              class='offsec-prose'
+                              local-class='field-text'
+                              data-test-offensiveSecurity-goalView-fieldText
+                            >
                               {{this.weaknessText card.technique}}
                             </p>
                             {{#if card.technique.location}}
-                              <code local-class='location'>
+                              <code
+                                local-class='location'
+                                data-test-offensiveSecurity-goalView-location
+                              >
                                 {{card.technique.location}}
                               </code>
                             {{/if}}
@@ -462,13 +539,15 @@
                           <OffensiveSecurity::ScanResults::GoalVerdictView::Cvss
                             @detail={{true}}
                             @cvss={{card.technique.cvss}}
-                            @pocReason={{card.technique.poc_reason}}
                           />
                         {{/unless}}
 
                         {{#if (this.hasEvidence card.technique)}}
                           <div local-class='field'>
-                            <div local-class='field-label'>
+                            <div
+                              local-class='field-label'
+                              data-test-offensiveSecurity-goalView-fieldLabel
+                            >
                               {{if
                                 (eq card.technique.status 'exploited')
                                 (t 'offensiveSecurity.goalView.howExploited')
@@ -487,6 +566,7 @@
                                 @findings={{card.technique.findings}}
                                 @credentials={{card.technique.credentials}}
                                 @evidence={{card.technique.evidence}}
+                                @hideProofOfConcept={{true}}
                               />
                             </div>
                           </div>
@@ -494,7 +574,10 @@
 
                         {{#if card.technique.fix}}
                           <div local-class='field'>
-                            <div local-class='field-label'>
+                            <div
+                              local-class='field-label'
+                              data-test-offensiveSecurity-goalView-fieldLabel
+                            >
                               {{t 'offensiveSecurity.goalView.howToFix'}}
                             </div>
                             <div local-class='remediation'>
@@ -518,7 +601,10 @@
                         {{#if card.technique.refs.length}}
                           <div local-class='refs'>
                             {{#each card.technique.refs as |ref|}}
-                              <span local-class='ref-chip'>{{ref}}</span>
+                              <span
+                                local-class='ref-chip'
+                                data-test-offensiveSecurity-goalView-refChip
+                              >{{ref}}</span>
                             {{/each}}
                           </div>
                         {{/if}}
@@ -537,7 +623,7 @@
         data-test-offensiveSecurity-goalView-weaknesses
       >
         <div local-class='panel-h'>
-          <span local-class='panel-icon'>▲</span>
+          <span local-class='panel-icon' aria-hidden='true'>▲</span>
           <h2 local-class='panel-title'>
             {{t 'offensiveSecurity.goalView.weaknessesDetected'}}
           </h2>
@@ -557,7 +643,10 @@
           {{#if this.currentWeakness}}
             {{#let this.currentWeakness as |card|}}
               <div local-class='card-head'>
-                <span local-class='tech-name is-large'>
+                <span
+                  local-class='tech-name is-large'
+                  data-test-offensiveSecurity-goalView-techName
+                >
                   {{card.technique.category}}
                   ·
                   {{card.technique.name}}
@@ -576,15 +665,23 @@
 
               {{#if (this.weaknessText card.technique)}}
                 <div local-class='field'>
-                  <div local-class='field-label'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
                     {{t 'offensiveSecurity.goalView.theWeakness'}}
                   </div>
-                  <p class='offsec-prose' local-class='field-text'>
+                  <p
+                    class='offsec-prose'
+                    local-class='field-text'
+                    data-test-offensiveSecurity-goalView-fieldText
+                  >
                     {{this.weaknessText card.technique}}
                   </p>
                   {{#if card.technique.location}}
                     <code
                       local-class='location'
+                      data-test-offensiveSecurity-goalView-location
                     >{{card.technique.location}}</code>
                   {{/if}}
                 </div>
@@ -599,10 +696,17 @@
               {{/unless}}
 
               <div local-class='field'>
-                <div local-class='field-label'>
+                <div
+                  local-class='field-label'
+                  data-test-offensiveSecurity-goalView-fieldLabel
+                >
                   {{t 'offensiveSecurity.goalView.whatAgentFound'}}
                 </div>
-                <p class='offsec-prose' local-class='field-text'>
+                <p
+                  class='offsec-prose'
+                  local-class='field-text'
+                  data-test-offensiveSecurity-goalView-fieldText
+                >
                   {{this.foundText card.technique}}
                 </p>
                 <OffensiveSecurity::ScanResults::GoalVerdictView::Findings
@@ -614,7 +718,10 @@
 
               {{#if card.technique.fix}}
                 <div local-class='field'>
-                  <div local-class='field-label'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
                     {{t 'offensiveSecurity.goalView.howToFix'}}
                   </div>
                   <div local-class='remediation'>
@@ -635,14 +742,17 @@
               {{#if card.technique.refs.length}}
                 <div local-class='refs'>
                   {{#each card.technique.refs as |ref|}}
-                    <span local-class='ref-chip'>{{ref}}</span>
+                    <span
+                      local-class='ref-chip'
+                      data-test-offensiveSecurity-goalView-refChip
+                    >{{ref}}</span>
                   {{/each}}
                 </div>
               {{/if}}
             {{/let}}
           {{else}}
             <div local-class='note' data-test-offensiveSecurity-goalView-note>
-              <span local-class='note-icon'>○</span>
+              <span local-class='note-icon' aria-hidden='true'>○</span>
               <p class='offsec-prose' local-class='note-text'>
                 {{t this.noFindKey}}
               </p>
@@ -653,7 +763,7 @@
     {{else}}
       <section local-class='panel' data-test-offensiveSecurity-goalView-proof>
         <div local-class='panel-h'>
-          <span local-class='panel-icon'>{{if
+          <span local-class='panel-icon' aria-hidden='true'>{{if
               this.isUntestedGoal
               '○'
               '✓'
@@ -686,7 +796,10 @@
           {{#if this.currentProof}}
             {{#let this.currentProof as |card|}}
               <div local-class='card-head'>
-                <span local-class='tech-name is-large'>
+                <span
+                  local-class='tech-name is-large'
+                  data-test-offensiveSecurity-goalView-techName
+                >
                   {{card.technique.category}}
                   ·
                   {{card.technique.name}}
@@ -705,24 +818,38 @@
 
               {{#if (this.flawText card.technique)}}
                 <div local-class='field'>
-                  <div local-class='field-label'>
+                  <div
+                    local-class='field-label'
+                    data-test-offensiveSecurity-goalView-fieldLabel
+                  >
                     {{t 'offensiveSecurity.goalView.whatItChecks'}}
                   </div>
-                  <p class='offsec-prose' local-class='field-text'>
+                  <p
+                    class='offsec-prose'
+                    local-class='field-text'
+                    data-test-offensiveSecurity-goalView-fieldText
+                  >
                     {{this.flawText card.technique}}
                   </p>
                 </div>
               {{/if}}
 
               <div local-class='field'>
-                <div local-class='field-label'>
+                <div
+                  local-class='field-label'
+                  data-test-offensiveSecurity-goalView-fieldLabel
+                >
                   {{if
                     (eq card.technique.status 'not_tested')
                     (t 'offensiveSecurity.goalView.whatHappened')
                     (t 'offensiveSecurity.goalView.whyNotVulnerable')
                   }}
                 </div>
-                <p class='offsec-prose' local-class='field-text'>
+                <p
+                  class='offsec-prose'
+                  local-class='field-text'
+                  data-test-offensiveSecurity-goalView-fieldText
+                >
                   {{this.proofReason card.technique}}
                 </p>
                 <OffensiveSecurity::ScanResults::GoalVerdictView::Findings
@@ -734,7 +861,7 @@
             {{/let}}
           {{else}}
             <div local-class='note' data-test-offensiveSecurity-goalView-note>
-              <span local-class='note-icon'>{{if
+              <span local-class='note-icon' aria-hidden='true'>{{if
                   this.isUntestedGoal
                   '○'
                   '✓'
@@ -754,7 +881,7 @@
         data-test-offensiveSecurity-goalView-otherFindings
       >
         <div local-class='panel-h'>
-          <span local-class='panel-icon'>◈</span>
+          <span local-class='panel-icon' aria-hidden='true'>◈</span>
           <h2 local-class='panel-title'>
             {{t 'offensiveSecurity.goalView.otherFindings'}}
           </h2>

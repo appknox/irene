@@ -1,11 +1,22 @@
 import { module, test } from 'qunit';
+import { setupTest } from 'ember-qunit';
+import { setupIntl } from 'ember-intl/test-support';
 
 import {
+  goalDescriptionText,
   goalPathName,
   goalTechniqueMetrics,
+  humanize,
+  isFalsePositive,
+  keptFindings,
+  normalizeGoalVerdict,
+  parseGoalDetail,
   readableAgentText,
   resolveGoalView,
+  secretText,
   techniqueTone,
+  techniqueVerdict,
+  verbName,
 } from 'irene/utils/offsec-goal-verdict';
 
 const PLAN = {
@@ -54,19 +65,30 @@ function goal(overrides = {}) {
   };
 }
 
-module('Unit | Utility | offsec-goal-verdict', function () {
+const resolve = (context, goalResult) =>
+  resolveGoalView(goalResult, context.intl);
+
+module('Unit | Utility | offsec-goal-verdict', function (hooks) {
+  setupTest(hooks);
+  setupIntl(hooks, 'en');
+
+  hooks.beforeEach(function () {
+    this.intl = this.owner.lookup('service:intl');
+  });
+
   test('the API verdict and the login goal are left alone', function (assert) {
     const withVerdict = goal({ verdict: 'held' });
 
-    assert.strictEqual(resolveGoalView(withVerdict), withVerdict);
+    assert.strictEqual(resolve(this, withVerdict), withVerdict);
 
     const login = goal({ goal_id: 'login' });
 
-    assert.strictEqual(resolveGoalView(login), login);
+    assert.strictEqual(resolve(this, login), login);
   });
 
   test('a succeeded plan becomes an exploited technique with a path to it', function (assert) {
-    const resolved = resolveGoalView(
+    const resolved = resolve(
+      this,
       goal({
         plans: [PLAN],
         observations: [{ id: 7, verb: 'frida_attach', note: 'attached' }],
@@ -89,7 +111,8 @@ module('Unit | Utility | offsec-goal-verdict', function () {
   });
 
   test('the same plan on an unfinished goal is only partly exploited', function (assert) {
-    const resolved = resolveGoalView(
+    const resolved = resolve(
+      this,
       goal({ status: 'budget_exhausted', plans: [PLAN] })
     );
 
@@ -97,7 +120,7 @@ module('Unit | Utility | offsec-goal-verdict', function () {
   });
 
   test('findings with no proven exploit read as a weakness', function (assert) {
-    const resolved = resolveGoalView(goal({ findings: [FINDING] }));
+    const resolved = resolve(this, goal({ findings: [FINDING] }));
 
     assert.strictEqual(resolved.verdict, 'weakness');
 
@@ -124,7 +147,8 @@ module('Unit | Utility | offsec-goal-verdict', function () {
       quote: '"key": "SuperSecretValue1234"',
     };
 
-    const resolved = resolveGoalView(
+    const resolved = resolve(
+      this,
       goal({
         status: 'budget_exhausted',
         findings: [
@@ -180,7 +204,8 @@ module('Unit | Utility | offsec-goal-verdict', function () {
       exploitability_because: 'it was sent over the network',
     };
 
-    const resolved = resolveGoalView(
+    const resolved = resolve(
+      this,
       goal({
         verdict: 'exploited',
         findings: [finding, { ...finding, redacted: '********' }],
@@ -207,7 +232,8 @@ module('Unit | Utility | offsec-goal-verdict', function () {
   });
 
   test('a technique the API sent is matched to the finding its id names, even when its redaction is all stars', function (assert) {
-    const resolved = resolveGoalView(
+    const resolved = resolve(
+      this,
       goal({
         verdict: 'exploited',
         findings: [
@@ -234,7 +260,8 @@ module('Unit | Utility | offsec-goal-verdict', function () {
   });
 
   test('a goal with a verdict but no techniques builds them, and its paths, from its findings', function (assert) {
-    const resolved = resolveGoalView(
+    const resolved = resolve(
+      this,
       goal({
         verdict: 'exploited',
         detail: 'Ruled out: the deep link needs a session.',
@@ -269,7 +296,8 @@ module('Unit | Utility | offsec-goal-verdict', function () {
       quote: 'X$versionY$archiverT$top authToken fheVjfxB …',
     };
 
-    const { techniques } = resolveGoalView(
+    const { techniques } = resolve(
+      this,
       goal({ findings: [inQuote, garbled] })
     );
 
@@ -285,18 +313,19 @@ module('Unit | Utility | offsec-goal-verdict', function () {
 
   test('with nothing found, a finished goal is held and an unfinished one untested', function (assert) {
     assert.strictEqual(
-      resolveGoalView(goal({ plans: [SPENT_PLAN] })).verdict,
+      resolve(this, goal({ plans: [SPENT_PLAN] })).verdict,
       'held'
     );
 
     assert.strictEqual(
-      resolveGoalView(goal({ status: 'budget_exhausted' })).verdict,
+      resolve(this, goal({ status: 'budget_exhausted' })).verdict,
       'untested'
     );
   });
 
   test('plans that did not succeed become safe or untested techniques', function (assert) {
-    const { techniques } = resolveGoalView(
+    const { techniques } = resolve(
+      this,
       goal({ plans: [SPENT_PLAN, ABANDONED_PLAN] })
     );
 
@@ -371,7 +400,7 @@ module('Unit | Utility | offsec-goal-verdict', function () {
     const finding = { id: 'F1', kind: 'credential', pattern: 'api_key' };
     const hypothesis = { id: 'H1', text: 'The key works.', status: 'refuted' };
 
-    const resolved = resolveGoalView({
+    const resolved = resolve(this, {
       goal_id: 'find-secrets',
       goal_name: 'Find secrets',
       verdict: 'weakness',
@@ -403,7 +432,7 @@ module('Unit | Utility | offsec-goal-verdict', function () {
   });
 
   test('a technique the agent left as "..." reads as having no text', function (assert) {
-    const resolved = resolveGoalView({
+    const resolved = resolve(this, {
       goal_id: 'exposed-data',
       goal_name: 'Exposed data',
       verdict: 'exploited',
@@ -434,7 +463,7 @@ module('Unit | Utility | offsec-goal-verdict', function () {
     const listed = { id: 'F1', kind: 'credential', pattern: 'api_key' };
     const loose = { id: 'F2', kind: 'pii', pattern: 'email_address' };
 
-    const resolved = resolveGoalView({
+    const resolved = resolve(this, {
       goal_id: 'find-secrets',
       goal_name: 'Find secrets',
       verdict: 'exploited',
@@ -461,7 +490,7 @@ module('Unit | Utility | offsec-goal-verdict', function () {
 
   test('a technique carries the highest score and proof of concept of the findings behind it', function (assert) {
     const cvss = { score: 9.3, rating: 'Critical', vector: 'CVSS:4.0/AV:N' };
-    const goal = resolveGoalView({
+    const goal = resolve(this, {
       goal_id: 'find-secrets',
       verdict: 'exploited',
       findings: [
@@ -481,4 +510,151 @@ module('Unit | Utility | offsec-goal-verdict', function () {
     assert.false(technique.reproduced);
     assert.strictEqual(technique.poc_reason, 'the script never read the value');
   });
+
+  // ─── Small helpers ─────────────────────────────────────────────────────────
+
+  test.each(
+    'normalizeGoalVerdict keeps known verdicts in any case and drops the rest',
+    [
+      ['exploited', 'exploited'],
+      ['PARTIAL', 'partial'],
+      ['Held', 'held'],
+      ['weakness', 'weakness'],
+      ['untested', 'untested'],
+      ['bypassed', null],
+      ['', null],
+      [null, null],
+      [undefined, null],
+    ],
+    function (assert, [raw, expected]) {
+      assert.strictEqual(normalizeGoalVerdict(raw), expected);
+    }
+  );
+
+  test('techniqueVerdict and techniqueTone map each status, differing only for a confirmed weakness', function (assert) {
+    const expected = [
+      ['exploited', 'exploited', 'exploited'],
+      ['confirmed', 'weakness', 'partial'],
+      ['safe', 'held', 'held'],
+      ['not_tested', 'untested', 'untested'],
+    ];
+
+    assert.expect(expected.length * 2);
+
+    expected.forEach(([status, verdict, tone]) => {
+      assert.strictEqual(
+        techniqueVerdict(status),
+        verdict,
+        `${status} verdict`
+      );
+      assert.strictEqual(techniqueTone(status), tone, `${status} tone`);
+    });
+  });
+
+  test.each(
+    'humanize turns an API token into capitalised words',
+    [
+      ['credential_assignment', 'Credential assignment'],
+      ['hook-native', 'Hook native'],
+      ['  frida__attach  ', 'Frida attach'],
+      ['', ''],
+      [undefined, ''],
+    ],
+    function (assert, [raw, expected]) {
+      assert.strictEqual(humanize(raw), expected);
+      assert.strictEqual(verbName(raw), expected, 'verbName is the same words');
+    }
+  );
+
+  test('secretText prefers the quote when it contains the value, and the value when it does not', function (assert) {
+    assert.strictEqual(
+      secretText({ quote: 'password: hunter2', value: 'hunter2' }),
+      'password: hunter2'
+    );
+    assert.strictEqual(
+      secretText({ quote: 'password: hun***', value: 'hunter2' }),
+      'hunter2'
+    );
+    assert.strictEqual(secretText({ quote: 'only a quote' }), 'only a quote');
+    assert.strictEqual(secretText({ value: 'lonely-value' }), 'lonely-value');
+    assert.strictEqual(secretText({ quote: '' }), undefined);
+    assert.strictEqual(secretText({}), undefined);
+  });
+
+  test('false positives are recognised and kept findings leave them out', function (assert) {
+    const real = { ...FINDING, audit: { status: 'confirmed' } };
+    const unaudited = { ...FINDING };
+    const falsePositive = { ...FINDING, audit: { status: 'fp' } };
+
+    assert.false(isFalsePositive(real));
+    assert.false(isFalsePositive(unaudited));
+    assert.true(isFalsePositive(falsePositive));
+
+    assert.deepEqual(keptFindings([real, falsePositive, unaudited]), [
+      real,
+      unaudited,
+    ]);
+    assert.deepEqual(keptFindings([]), []);
+    assert.deepEqual(keptFindings(undefined), []);
+  });
+
+  test('a goal drops its false-positive findings before it is resolved', function (assert) {
+    const view = resolve(
+      this,
+      goal({
+        findings: [
+          { ...FINDING, audit: { status: 'fp' } },
+          { ...FINDING, pattern: 'api_key' },
+        ],
+      })
+    );
+
+    assert.strictEqual(view.findings.length, 1);
+    assert.strictEqual(view.findings[0].pattern, 'api_key');
+  });
+
+  // ─── Goal detail text ──────────────────────────────────────────────────────
+
+  test('parseGoalDetail splits intro, route steps and the ruled-out list', function (assert) {
+    const detail = parseGoalDetail(
+      'Find data was reached. Route: read_file(1. read the cache) → list_files(target=x, 2. list Caches) → plain step Ruled out: hooking; patching;',
+      'Find data was reached.'
+    );
+
+    assert.strictEqual(detail.intro, '');
+    assert.deepEqual(detail.route, [
+      { verb: 'read_file', text: 'Read the cache.' },
+      { verb: 'list_files', text: 'List Caches.' },
+      { text: 'plain step' },
+    ]);
+    assert.deepEqual(detail.ruledOut, ['hooking', 'patching']);
+  });
+
+  test('parseGoalDetail keeps an intro, and handles missing parts and observation placeholders', function (assert) {
+    const withIntro = parseGoalDetail(
+      'Seen in {{obs:12:credential_assignment}} twice.'
+    );
+
+    assert.strictEqual(withIntro.intro, 'Seen in credential assignment twice.');
+    assert.deepEqual(withIntro.route, []);
+    assert.deepEqual(withIntro.ruledOut, []);
+
+    const empty = parseGoalDetail(undefined, undefined);
+
+    assert.deepEqual(empty, { intro: '', route: [], ruledOut: [] });
+  });
+
+  test.each(
+    'goalDescriptionText cuts the route a description repeats',
+    [
+      ['X was reached via: a → b', 'X was reached.'],
+      ['X was reached.', 'X was reached.'],
+      ['  padded  ', 'padded'],
+      ['', ''],
+      [undefined, ''],
+    ],
+    function (assert, [raw, expected]) {
+      assert.strictEqual(goalDescriptionText(raw), expected);
+    }
+  );
 });
