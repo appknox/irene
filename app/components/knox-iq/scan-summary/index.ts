@@ -6,6 +6,7 @@ import { waitForPromise } from '@ember/test-waiters';
 
 import parseError from 'irene/utils/parse-error';
 import type FileModel from 'irene/models/file';
+import type FileHealthScoreAuditModel from 'irene/models/file-health-score-audit';
 import type LoggerService from 'irene/services/logger';
 
 interface KnoxIqScanSummarySignature {
@@ -20,7 +21,7 @@ export default class KnoxIqScanSummaryComponent extends Component<KnoxIqScanSumm
   @service('notifications') declare notify: NotificationService;
   @service declare logger: LoggerService;
 
-  @tracked hasHealthScore = false;
+  @tracked healthScoreAudit: FileHealthScoreAuditModel | null = null;
   @tracked previousFile: FileModel | null = null;
 
   constructor(owner: unknown, args: KnoxIqScanSummarySignature['Args']) {
@@ -28,6 +29,10 @@ export default class KnoxIqScanSummaryComponent extends Component<KnoxIqScanSumm
 
     this.loadHealthScore.perform();
     this.fetchPreviousFile.perform();
+  }
+
+  get hasHealthScore() {
+    return this.healthScoreAudit?.currentScore?.score != null;
   }
 
   get scanSummaryAccentClass() {
@@ -50,7 +55,7 @@ export default class KnoxIqScanSummaryComponent extends Component<KnoxIqScanSumm
         this.args.file.fetchFileHealthScoreAudit()
       );
 
-      this.hasHealthScore = audit?.currentScore?.score != null;
+      this.healthScoreAudit = audit;
     } catch (error) {
       this.logger.error(parseError(error));
     }
