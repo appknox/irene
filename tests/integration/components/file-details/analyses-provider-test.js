@@ -149,8 +149,8 @@ module(
 
       await settled();
 
-      const ids = findAll(selectors.analysisRow).map((row) =>
-        row.getAttribute('data-test-analysesProvider-analysis')
+      const ids = findAll(selectors.analysisRow).map(
+        (row) => row.dataset.testAnalysesproviderAnalysis
       );
 
       assert.deepEqual(ids, [existing.id, ...incoming.map((aom) => aom.id)]);
@@ -186,8 +186,8 @@ module(
 
       await settled();
 
-      const ids = findAll(selectors.analysisRow).map((row) =>
-        row.getAttribute('data-test-analysesProvider-analysis')
+      const ids = findAll(selectors.analysisRow).map(
+        (row) => row.dataset.testAnalysesproviderAnalysis
       );
 
       assert.deepEqual(ids, [existing.id]);

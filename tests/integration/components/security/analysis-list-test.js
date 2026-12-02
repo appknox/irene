@@ -566,7 +566,10 @@ module('Integration | Component | security/analysis-list', function (hooks) {
 
     await render(hbs`<Security::AnalysisList @file={{this.secFileModel}} />`);
 
-    assert.deepEqual(requests.sort(), ['1', '2']);
+    assert.deepEqual(
+      requests.toSorted((a, b) => Number(a) - Number(b)),
+      ['1', '2']
+    );
   });
 
   test.each(
