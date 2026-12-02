@@ -1,4 +1,4 @@
-import { render, waitFor } from '@ember/test-helpers';
+import { find, render, waitFor, waitUntil } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
@@ -282,6 +282,41 @@ module('Integration | Component | file-details', function (hooks) {
 
     assert.dom('[data-test-knoxiq-vulnerability-analysis]').doesNotExist();
     assert.dom('[data-test-vulnerability-analysis-emptyTitle]').exists();
+  });
+
+  // ─── Scan summary loading ──────────────────────────────────────────────────
+  test('shows the scan summary loader until the KnoxIQ status loads, then the KnoxIQ summary', async function (assert) {
+    this.file.isStaticDone = true;
+    this.file.isKnoxiqAutomated = false;
+
+    this.server.get(
+      '/knoxiq/file/:fileId/knoxiq_scan/status',
+      (_, req) => ({
+        id: req.params.fileId,
+        sast_status: ENUMS.KNOXIQ_SCAN_STATUS.COMPLETED,
+        dast_status: ENUMS.KNOXIQ_SCAN_STATUS.NOT_TRIGGERED,
+        api_status: ENUMS.KNOXIQ_SCAN_STATUS.NOT_TRIGGERED,
+      }),
+      { timing: 300 }
+    );
+
+    render(hbs`
+      <FileDetails
+        @file={{this.file}}
+        @fileAnalysesListContext={{this.fileAnalysesListContext}}
+      />
+    `);
+
+    await waitUntil(() => find('[data-test-knoxiq-scanSummary-loading]'), {
+      timeout: 2000,
+    });
+
+    assert.dom('[data-test-knoxiq-scan-summary]').doesNotExist();
+    assert.dom('[data-test-fileDetails-insightsWrapper]').doesNotExist();
+
+    await waitFor('[data-test-knoxiq-scan-summary]', { timeout: 5000 });
+
+    assert.dom('[data-test-knoxiq-scanSummary-loading]').doesNotExist();
   });
 
   // ─── Table swap-over ───────────────────────────────────────────────────────
@@ -664,7 +699,7 @@ module('Integration | Component | file-details', function (hooks) {
     // FileDetailsComponent reads `me.org.is_superuser` only once, synchronously,
     // in its constructor. In the real app this is always already resolved by
     // then (the parent `authenticated` route awaits `me.fetchOrganizationMe()` in
-    // its model hook before any nested route renders), so mirror that here by
+    // its afterModel hook before any nested route renders), so mirror that here by
     // awaiting the me service's own fetch before rendering the component.
     async function makeSuperuser(context) {
       context.server.schema.organizationMes.first().update({

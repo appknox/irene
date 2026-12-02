@@ -4,6 +4,7 @@ import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
 import { setupRenderingTest } from 'ember-qunit';
 import { module, test } from 'qunit';
+import { faker } from '@faker-js/faker';
 import { setupFileModelEndpoints } from 'irene/tests/helpers/file-model-utils';
 
 module(
@@ -173,6 +174,39 @@ module(
       assert
         .dom('[data-test-fileDetailSeverityLevel-divider]')
         .doesNotExist('divider is absent when no health score');
+    });
+
+    test('requests the health score audit once to decide on and render the score', async function (assert) {
+      const score = faker.number.int({ min: 0, max: 100 });
+      let requestCount = 0;
+
+      this.server.get('/v3/projects/:id', (_, req) => ({
+        id: req.params.id,
+        active_profile_id: '100',
+        show_unknown_analysis: false,
+      }));
+
+      this.server.get('/v3/files/:id/health_score_audit', () => {
+        requestCount += 1;
+
+        return {
+          current_score: {
+            knoxiq_enabled: false,
+            score,
+            score_type: 'severity_based',
+            status: 'fair',
+          },
+          audit_trail: [],
+        };
+      });
+
+      await render(hbs`<FileDetails::SeverityLevel @file={{this.file}} />`);
+
+      assert
+        .dom('[data-test-fileDetailSeverityLevel-healthScore-score]')
+        .hasText(String(score));
+
+      assert.strictEqual(requestCount, 1);
     });
   }
 );
