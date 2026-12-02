@@ -27,7 +27,9 @@
       @knoxiqStatuses={{this.knoxiqScanStatuses}}
     />
 
-    {{#if this.showKnoxiqFileDetails}}
+    {{#if this.isKnoxiqScanStatusLoading}}
+      <KnoxIq::ScanSummary::Loading />
+    {{else if this.showKnoxiqFileDetails}}
       <KnoxIq::ScanSummary
         @file={{@file}}
         @hasAnyKnoxiqScanCompleted={{this.hasAnyKnoxiqScanCompleted}}
