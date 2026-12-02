@@ -7,6 +7,8 @@ import { service } from '@ember/service';
 import ENUMS from 'irene/enums';
 import styles from 'irene/components/security/analysis-list/index.scss';
 
+// eslint-disable-next-line ember/use-ember-data-rfc-395-imports
+import type DS from 'ember-data';
 import type Store from 'ember-data/store';
 import type IntlService from 'ember-intl/services/intl';
 import type SecurityFileModel from 'irene/models/security/file';
@@ -18,6 +20,11 @@ export interface SecurityAnalysisListComponentSignature {
     file: SecurityFileModel;
   };
 }
+
+type SecurityAnalysisQueryResponse =
+  DS.AdapterPopulatedRecordArray<SecurityAnalysisModel> & {
+    meta?: { count: number };
+  };
 
 const LIST_PAGE_SIZE = 300;
 
@@ -117,6 +124,44 @@ export default class SecurityAnalysisListComponent extends Component<SecurityAna
     return this.vulnerabilityType && Number(this.vulnerabilityType) !== -1;
   }
 
+  /**
+   * Requests the file's analyses with `?file=`, paging when there are more
+   * than one page. Stops after the first page when the count shows the backend
+   * did not filter by file.
+   */
+  async queryFileAnalyses(
+    fileId: string,
+    expectedCount: number,
+    onPage: (records: SecurityAnalysisModel[]) => void
+  ) {
+    const query = (offset: number) =>
+      this.store.query('security/analysis', {
+        file: fileId,
+        limit: LIST_PAGE_SIZE,
+        offset,
+      }) as Promise<SecurityAnalysisQueryResponse>;
+
+    const firstPage = await query(0);
+
+    onPage(firstPage.slice());
+
+    const total = firstPage.meta?.count ?? 0;
+
+    if (total <= LIST_PAGE_SIZE || total > expectedCount) {
+      return;
+    }
+
+    const offsets: number[] = [];
+
+    for (let o = LIST_PAGE_SIZE; o < total; o += LIST_PAGE_SIZE) {
+      offsets.push(o);
+    }
+
+    const pages = await Promise.all(offsets.map((o) => query(o)));
+
+    pages.forEach((page) => onPage(page.slice()));
+  }
+
   @action clearVulnSearchTerm() {
     this.vulnSearchTerm = '';
   }
@@ -137,8 +182,8 @@ export default class SecurityAnalysisListComponent extends Component<SecurityAna
   }
 
   /**
-   * Loads the file's analyses individually so one slow or failed request
-   * neither holds back nor discards the rest.
+   * Loads the file's analyses through the paged list call, then loads any it
+   * did not return one by one, so one failed request does not discard the rest.
    */
   refreshFileAnalyses = task(async () => {
     this.analyses = [];
@@ -171,34 +216,7 @@ export default class SecurityAnalysisListComponent extends Component<SecurityAna
     };
 
     try {
-      const query = (offset: number) =>
-        this.store.query('security/analysis', {
-          file: file.id,
-          limit: LIST_PAGE_SIZE,
-          offset,
-        });
-
-      const firstPage = await query(0);
-
-      addLoaded(firstPage.slice());
-
-      const total = Number(
-        (firstPage as unknown as { meta?: { count?: number } }).meta?.count ?? 0
-      );
-
-      // Page on only when the count matches this file's analyses; a larger
-      // count means the backend did not filter by file.
-      if (total > LIST_PAGE_SIZE && total <= analysisIds.length) {
-        const offsets = [];
-
-        for (let o = LIST_PAGE_SIZE; o < total; o += LIST_PAGE_SIZE) {
-          offsets.push(o);
-        }
-
-        const pages = await Promise.all(offsets.map((o) => query(o)));
-
-        pages.forEach((page) => addLoaded(page.slice()));
-      }
+      await this.queryFileAnalyses(file.id, analysisIds.length, addLoaded);
     } catch {
       // handled by the per-analysis fallback below
     }
