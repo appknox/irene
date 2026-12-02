@@ -169,6 +169,31 @@ module(
       }
     );
 
+    test.each(
+      'it shows the original to overridden severity only for a passed baseline',
+      [
+        [{ passed: true, pending: false }, true],
+        [{ passed: false, pending: true }, false],
+        [{ passed: false, pending: false }, false],
+      ],
+      async function (assert, [ignoreIfUnchanged, severityVisible]) {
+        this.dataModel = this.buildDataModel({
+          overrideCriteria: ENUMS.ANALYSIS_OVERRIDE_CRITERIA.REOPEN_IF_CHANGED,
+          ignoreIfUnchanged: { waiting_for: [], ...ignoreIfUnchanged },
+        });
+
+        await render(TEMPLATE);
+
+        assert
+          .dom(
+            selectors.auditDetails(
+              t('editOverrideVulnerability.overriddenSeverity')
+            )
+          )
+          [severityVisible ? 'exists' : 'doesNotExist']();
+      }
+    );
+
     // ─── Edit / reset affordances ────────────────────────────────────────────
     test.each(
       'edit and reset buttons render only for owners and admins',
