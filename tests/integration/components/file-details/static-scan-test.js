@@ -48,6 +48,14 @@ async function assertVulnerabilityTableType(assert, tableType) {
     assert.dom('[data-test-knoxiq-vulnerability-analysis-table]').exists();
     assert.dom('[data-test-vulnerability-analysis-table]').doesNotExist();
     assert.dom('[data-test-knoxiq-vulnerability-analysis-row]').exists();
+
+    assert
+      .dom("[data-test-knoxiq-vulnerability-analysis-tab='validated']")
+      .hasText(t('knoxIq.validatedVulnerabilities'));
+
+    assert
+      .dom("[data-test-knoxiq-vulnerability-analysis-tab='needs-review']")
+      .hasText(t('knoxIq.needsReview'));
   } else {
     await waitFor('[data-test-vulnerability-analysis-table]', {
       timeout: 5000,
@@ -58,6 +66,10 @@ async function assertVulnerabilityTableType(assert, tableType) {
       .dom('[data-test-knoxiq-vulnerability-analysis-table]')
       .doesNotExist();
     assert.dom('[data-test-vulnerability-analysis-row]').exists();
+
+    assert
+      .dom('[data-test-knoxiq-vulnerability-analysis-tabs]')
+      .doesNotExist('the legacy table keeps its untabbed layout');
   }
 }
 
