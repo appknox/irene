@@ -1,7 +1,7 @@
 import { render, waitFor } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
-import { setupIntl } from 'ember-intl/test-support';
+import { setupIntl, t } from 'ember-intl/test-support';
 import { setupRenderingTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 
@@ -16,6 +16,8 @@ import {
 const selectors = {
   knoxTable: '[data-test-knoxiq-vulnerability-analysis-table]',
   legacyTable: '[data-test-vulnerability-analysis-table]',
+  tabs: '[data-test-knoxiq-vulnerability-analysis-tabs]',
+  tab: (id) => `[data-test-knoxiq-vulnerability-analysis-tab='${id}']`,
 };
 
 // ─── Template ──────────────────────────────────────────────────────────────
@@ -51,11 +53,21 @@ async function assertVulnerabilityTableType(assert, tableType) {
 
     assert.dom(selectors.knoxTable).exists();
     assert.dom(selectors.legacyTable).doesNotExist();
+
+    assert
+      .dom(selectors.tab('validated'))
+      .hasText(t('knoxIq.validatedVulnerabilities'));
+
+    assert.dom(selectors.tab('needs-review')).hasText(t('knoxIq.needsReview'));
   } else {
     await waitFor(selectors.legacyTable, { timeout: 5000 });
 
     assert.dom(selectors.legacyTable).exists();
     assert.dom(selectors.knoxTable).doesNotExist();
+
+    assert
+      .dom(selectors.tabs)
+      .doesNotExist('the legacy table keeps its untabbed layout');
   }
 }
 
@@ -140,7 +152,7 @@ module(
 
     // ─── Loading state ──────────────────────────────────────────────────────
     test('shows the legacy table (with its own skeleton) while the KnoxIQ scan fetch is in flight, then swaps to the KnoxIQ table', async function (assert) {
-      assert.expect(4);
+      assert.expect(6);
       enableKnoxiqForTests(this);
       createApiAnalysis(this.server, this.file.id);
 
@@ -180,7 +192,7 @@ module(
 
     // ─── KnoxIQ disabled ────────────────────────────────────────────────────
     test('always shows the legacy table when KnoxIQ is disabled for the org, regardless of API scan status', async function (assert) {
-      assert.expect(2);
+      assert.expect(3);
       enableKnoxiqForTests(this, { knoxiq: false });
       createApiAnalysis(this.server, this.file.id);
 
