@@ -262,4 +262,26 @@ module('Integration | Component | knox-iq/autofix-history', function (hooks) {
         `https://github.com/${pr.repo}/commit/${pr.commits[0].commit_sha}`
       );
   });
+
+  test('renders a commit with no sha yet without crashing', async function (assert) {
+    this.server.create('autofix-pr', {
+      project: 1,
+      commits: [
+        {
+          id: 1,
+          file: 1,
+          commit_sha: null,
+          patched_files: [],
+          created_on: new Date().toISOString(),
+        },
+      ],
+    });
+
+    await render(TEMPLATE);
+    await waitFor(selectors.row);
+    await click(selectors.baseBranch);
+
+    assert.dom(selectors.drawer).exists();
+    assert.dom(selectors.drawerCommitLink).hasAttribute('href', '');
+  });
 });

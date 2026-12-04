@@ -145,15 +145,17 @@ export default class KnoxIqAutofixHistoryComponent extends Component<KnoxIqAutof
   }
 
   toCommit(pr: AutofixPRModel, commit: AutofixPRCommit): AutofixRunCommit {
-    const sha = commit.commit_sha;
+    const sha = commit.commit_sha ?? '';
 
     return {
       id: commit.id,
       sha,
       shortSha: sha.slice(0, COMMIT_SHA_PREVIEW_LENGTH),
-      url: pr.prUrl
-        ? `${pr.prUrl}/commits/${sha}`
-        : `https://github.com/${pr.repo}/commit/${sha}`,
+      url: sha
+        ? pr.prUrl
+          ? `${pr.prUrl}/commits/${sha}`
+          : `https://github.com/${pr.repo}/commit/${sha}`
+        : '',
       patchedFiles: commit.patched_files ?? [],
       createdOn: commit.created_on,
     };

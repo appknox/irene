@@ -3,7 +3,7 @@ import Model, { attr } from '@ember-data/model';
 export interface AutofixPRCommit {
   id: number;
   file: number;
-  commit_sha: string;
+  commit_sha: string | null;
   patched_files: string[];
   created_on: string;
 }
