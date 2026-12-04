@@ -20,6 +20,8 @@ const selectors = {
     '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesLabel]',
   patchedFile: '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFile]',
   noPatchedFiles: '[data-test-knoxIqAutofixHistoryRunDrawer-noPatchedFiles]',
+  patchedFilesInCommit:
+    '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesInCommit]',
 };
 
 // ─── Template ─────────────────────────────────────────────────────────────────
@@ -34,14 +36,18 @@ const toRun = (pr) => ({
   prUrl: pr.pr_url,
   prLabel: pr.pr_url,
   updatedOn: new Date(pr.updated_on),
-  commits: pr.commits.map((commit) => ({
-    id: commit.id,
-    sha: commit.commit_sha,
-    shortSha: commit.commit_sha.slice(0, 7),
-    url: `${pr.pr_url}/commits/${commit.commit_sha}`,
-    patchedFiles: commit.patched_files,
-    createdOn: commit.created_on,
-  })),
+  commits: pr.commits.map((commit) => {
+    const sha = commit.commit_sha ?? '';
+
+    return {
+      id: commit.id,
+      sha,
+      shortSha: sha.slice(0, 7),
+      url: sha ? `${pr.pr_url}/commits/${sha}` : '',
+      patchedFiles: commit.patched_files,
+      createdOn: commit.created_on,
+    };
+  }),
 });
 
 module(
@@ -134,14 +140,42 @@ module(
       });
     });
 
-    test('shows the empty patched files message for a commit without files', async function (assert) {
+    test('shows the changes-already-in-commit message for a commit with a sha but no patched files', async function (assert) {
       await render(TEMPLATE);
 
       const [withFiles, withoutFiles] = findAll(selectors.commit);
+      const commitWithoutFiles = this.run.commits[1];
 
-      assert.dom(selectors.noPatchedFiles, withFiles).doesNotExist();
+      assert.dom(selectors.patchedFilesInCommit, withFiles).doesNotExist();
       assert
-        .dom(selectors.noPatchedFiles, withoutFiles)
+        .dom(selectors.patchedFilesInCommit, withoutFiles)
+        .hasText(
+          t('autofix.patchedFilesInCommit', {
+            sha: commitWithoutFiles.shortSha,
+          })
+        );
+    });
+
+    test('shows the generic empty patched files message for a commit without a sha', async function (assert) {
+      this.set('run', {
+        ...this.run,
+        commits: [
+          {
+            id: 12,
+            sha: '',
+            shortSha: '',
+            url: '',
+            patchedFiles: [],
+            createdOn: new Date().toISOString(),
+          },
+        ],
+      });
+
+      await render(TEMPLATE);
+
+      assert.dom(selectors.patchedFilesInCommit).doesNotExist();
+      assert
+        .dom(selectors.noPatchedFiles)
         .hasText(t('autofix.noPatchedFiles'));
     });
 

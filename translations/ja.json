@@ -195,6 +195,7 @@
     "openCommit": "Open commit {sha}",
     "openPullRequest": "Open pull request",
     "patchedFiles": "Patched files:",
+    "patchedFilesInCommit": "These changes are already part of the pull request, in commit {sha}",
     "pullRequest": "Pull request",
     "pullRequests": "pull requests",
     "updated": "Updated"
