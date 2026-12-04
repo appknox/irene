@@ -16,18 +16,31 @@ export default class AuthenticatedDashboardFileAutofixController extends Control
   declare model: FileAutofixModel;
 
   get breadcrumbs(): AkBreadcrumbsItemProps {
-    return {
+    const scanDetailsCrumb: AkBreadcrumbsItemProps['parentCrumb'] = {
+      title: this.intl.t('scanDetails'),
+      route: 'authenticated.dashboard.file',
+      models: [this.model.file.id],
+      routeGroup: 'project/files',
+    };
+
+    const crumb: AkBreadcrumbsItemProps = {
       title: this.intl.t('autofix.detailsTitle'),
       route: 'authenticated.dashboard.file.autofix',
       models: [this.model.file.id],
       routeGroup: 'project/files',
+    };
 
-      parentCrumb: {
-        title: this.intl.t('scanDetails'),
-        route: 'authenticated.dashboard.file.index',
-        models: [this.model.file.id],
-        routeGroup: 'project/files',
-      },
+    return {
+      ...crumb,
+      parentCrumb: scanDetailsCrumb,
+      fallbackCrumbs: [
+        {
+          title: this.intl.t('allProjects'),
+          route: 'authenticated.dashboard.projects',
+        },
+        scanDetailsCrumb,
+        crumb,
+      ],
     };
   }
 }
