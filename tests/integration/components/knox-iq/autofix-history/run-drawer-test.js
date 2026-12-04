@@ -19,7 +19,6 @@ const selectors = {
   patchedFilesLabel:
     '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesLabel]',
   patchedFile: '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFile]',
-  noPatchedFiles: '[data-test-knoxIqAutofixHistoryRunDrawer-noPatchedFiles]',
   patchedFilesInCommit:
     '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesInCommit]',
 };
@@ -156,7 +155,7 @@ module(
         );
     });
 
-    test('shows the generic empty patched files message for a commit without a sha', async function (assert) {
+    test('shows the generic already-in-pull-request message for a commit without a sha', async function (assert) {
       this.set('run', {
         ...this.run,
         commits: [
@@ -173,10 +172,9 @@ module(
 
       await render(TEMPLATE);
 
-      assert.dom(selectors.patchedFilesInCommit).doesNotExist();
       assert
-        .dom(selectors.noPatchedFiles)
-        .hasText(t('autofix.noPatchedFiles'));
+        .dom(selectors.patchedFilesInCommit)
+        .hasText(t('autofix.patchedFilesInPullRequest'));
     });
 
     // ─── Closing ─────────────────────────────────────────────────────────────────

@@ -128,24 +128,16 @@
                       </span>
                     </li>
                   {{else}}
-                    {{#if commit.sha}}
-                      <li
-                        local-class='nested-list-item'
-                        data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesInCommit
-                      >
-                        {{t
-                          'autofix.patchedFilesInCommit'
-                          sha=commit.shortSha
-                        }}
-                      </li>
-                    {{else}}
-                      <li
-                        local-class='nested-list-item'
-                        data-test-knoxIqAutofixHistoryRunDrawer-noPatchedFiles
-                      >
-                        {{t 'autofix.noPatchedFiles'}}
-                      </li>
-                    {{/if}}
+                    <li
+                      local-class='nested-list-item'
+                      data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesInCommit
+                    >
+                      {{if
+                        commit.sha
+                        (t 'autofix.patchedFilesInCommit' sha=commit.shortSha)
+                        (t 'autofix.patchedFilesInPullRequest')
+                      }}
+                    </li>
                   {{/each}}
                 </ul>
               </div>
