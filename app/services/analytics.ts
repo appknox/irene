@@ -66,6 +66,9 @@ export default class AnalyticsService extends Service {
   private readonly providers: AnalyticsProvider[] = [];
   private isPosthogInitialized = false;
 
+  // Calls made before PostHog starts; replayed once it has.
+  private pendingCalls: Array<() => void> = [];
+
   get authenticatedUserId() {
     return this.session.data.authenticated.user_id;
   }
@@ -78,7 +81,11 @@ export default class AnalyticsService extends Service {
       return;
     }
 
-    ensurePosthogInit();
+    try {
+      ensurePosthogInit();
+    } finally {
+      this.isPosthogInitialized = true;
+    }
 
     if (isPosthogEnabled()) {
       this.registerProvider({
@@ -97,7 +104,23 @@ export default class AnalyticsService extends Service {
       });
     }
 
-    this.isPosthogInitialized = true;
+    const pendingCalls = this.pendingCalls;
+    this.pendingCalls = [];
+
+    pendingCalls.forEach((call) => call());
+  }
+
+  /**
+   * Holds the call until PostHog has started. Returns true when it was held.
+   */
+  private deferUntilInitialized(call: () => void) {
+    if (this.isPosthogInitialized) {
+      return false;
+    }
+
+    this.pendingCalls.push(call);
+
+    return true;
   }
 
   /**
@@ -114,6 +137,14 @@ export default class AnalyticsService extends Service {
     user: UserModel,
     organization: OrganizationModel | null
   ) {
+    if (
+      this.deferUntilInitialized(() =>
+        this.registerPostHogOrganization(user, organization)
+      )
+    ) {
+      return;
+    }
+
     if (!isPosthogEnabled() || posthog._isIdentified?.()) {
       return;
     }
@@ -134,6 +165,10 @@ export default class AnalyticsService extends Service {
    * Clear user and session data .
    */
   unregister() {
+    if (this.deferUntilInitialized(() => this.unregister())) {
+      return;
+    }
+
     for (const provider of this.providers) {
       try {
         provider.unregister?.();
@@ -147,6 +182,10 @@ export default class AnalyticsService extends Service {
    * Identify a user across all analytics systems.
    */
   identify(userId: string, traits?: Record<string, unknown>) {
+    if (this.deferUntilInitialized(() => this.identify(userId, traits))) {
+      return;
+    }
+
     for (const provider of this.providers) {
       try {
         provider.identify?.(userId, traits);
@@ -160,6 +199,13 @@ export default class AnalyticsService extends Service {
    * Track a custom event.
    */
   track(event: AnalyticsEvent) {
+    // Keep the time the event happened, not the time it is replayed.
+    const timestamp = event.timestamp ?? new Date();
+
+    if (this.deferUntilInitialized(() => this.track({ ...event, timestamp }))) {
+      return;
+    }
+
     const { name, properties = {}, userId = this.authenticatedUserId } = event;
 
     for (const provider of this.providers) {
@@ -167,7 +213,7 @@ export default class AnalyticsService extends Service {
         provider.track?.(name, {
           ...properties,
           userId,
-          timestamp: event.timestamp ?? new Date().toISOString(),
+          timestamp: timestamp.toISOString(),
           context: event.context,
         });
       } catch (e) {
@@ -180,6 +226,10 @@ export default class AnalyticsService extends Service {
    * Track a page view or route transition.
    */
   page(name: string, properties?: Record<string, unknown>) {
+    if (this.deferUntilInitialized(() => this.page(name, properties))) {
+      return;
+    }
+
     for (const provider of this.providers) {
       try {
         provider.page?.(name, properties);
@@ -193,6 +243,10 @@ export default class AnalyticsService extends Service {
    * Track an error event with normalized data.
    */
   trackError(error: unknown, context?: Record<string, unknown>) {
+    if (this.deferUntilInitialized(() => this.trackError(error, context))) {
+      return;
+    }
+
     const properties = {
       userId: this.authenticatedUserId,
       context,

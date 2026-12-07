@@ -181,7 +181,7 @@
       @offset={{this.offset}}
       as |pgc|
     >
-      {{#if this.getFiles.isRunning}}
+      {{#if this.showLoader}}
         <FileCompare::Loader
           @loadingText='{{t "loading"}}...'
           data-test-fileList-loadingContainer

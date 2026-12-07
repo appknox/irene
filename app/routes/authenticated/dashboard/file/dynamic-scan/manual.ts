@@ -4,6 +4,7 @@ import type Store from 'ember-data/store';
 import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
 import { ScrollToTop } from 'irene/utils/scroll-to-top';
 import { resolveFileProject } from 'irene/utils/resolve-file-project';
+import type { FileDastRouteModel } from 'irene/routes/authenticated/dashboard/file/dynamic-scan';
 
 export default class AuthenticatedFileDastManualDastRoute extends ScrollToTop(
   AkBreadcrumbsRoute
@@ -11,6 +12,16 @@ export default class AuthenticatedFileDastManualDastRoute extends ScrollToTop(
   @service declare store: Store;
 
   async model() {
+    // The parent dynamic-scan route already loaded the file and its project
+    // (same shape); reuse it instead of requesting both again.
+    const parentModel = this.modelFor(
+      'authenticated.dashboard.file.dynamic-scan'
+    ) as FileDastRouteModel | undefined;
+
+    if (parentModel?.file) {
+      return parentModel;
+    }
+
     const { fileid } = this.paramsFor('authenticated.dashboard.file') as {
       fileid: string;
     };

@@ -3,6 +3,7 @@ import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { task } from 'ember-concurrency';
 import { action } from '@ember/object';
+import { debounceTask } from 'ember-lifeline';
 import type Store from 'ember-data/store';
 
 import type FileModel from 'irene/models/file';
@@ -30,6 +31,9 @@ export default class FileDetailsAnalysesProviderComponent extends Component<File
 
   @tracked analyses: AnalysisOverviewModel[] = [];
 
+  // New analyses arriving over the websocket are added in one go.
+  pendingAnalyses: AnalysisOverviewModel[] = [];
+
   constructor(
     owner: unknown,
     args: FileDetailsAnalysesProviderComponentSignature['Args']
@@ -56,6 +60,17 @@ export default class FileDetailsAnalysesProviderComponent extends Component<File
     );
   }
 
+  flushPendingAnalyses() {
+    const known = new Set(this.analyses.map((a) => a.id));
+    const added = this.pendingAnalyses.filter((a) => !known.has(a.id));
+
+    this.pendingAnalyses = [];
+
+    if (added.length) {
+      this.analyses = [...this.analyses, ...added];
+    }
+  }
+
   @action
   handleAnalysisUpdate(aom: AnalysisOverviewModel) {
     // Return if newly created analysis is not for this file
@@ -63,11 +78,15 @@ export default class FileDetailsAnalysesProviderComponent extends Component<File
       return;
     }
 
-    const analysisExistsInFile = this.analyses.find((a) => a.id === aom.id);
+    const analysisExistsInFile =
+      this.analyses.some((a) => a.id === aom.id) ||
+      this.pendingAnalyses.some((a) => a.id === aom.id);
 
     // Update analyses list any time a new analysis is created or updated
     if (!analysisExistsInFile) {
-      this.analyses = [...this.analyses, aom];
+      this.pendingAnalyses.push(aom);
+
+      debounceTask(this, 'flushPendingAnalyses', 200);
     }
   }
 

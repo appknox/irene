@@ -5,6 +5,7 @@ import type DS from 'ember-data';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { task } from 'ember-concurrency';
+import { debounceTask } from 'ember-lifeline';
 import { service } from '@ember/service';
 import { action } from '@ember/object';
 import { addObserver, removeObserver } from '@ember/object/observers';
@@ -54,6 +55,9 @@ export default class FileListComponent extends Component<FileListSignature> {
 
   @tracked scanTypeValue = -1;
 
+  // False while a file-counter reload runs, so the current list stays on screen.
+  @tracked showLoaderWhileFetching = true;
+
   constructor(owner: unknown, args: FileListSignature['Args']) {
     super(owner, args);
 
@@ -101,6 +105,10 @@ export default class FileListComponent extends Component<FileListSignature> {
     return styles['clear-filter-icon'];
   }
 
+  get showLoader() {
+    return this.getFiles.isRunning && this.showLoaderWhileFetching;
+  }
+
   get showClearFilter() {
     return this.selectedScanType.value !== -1 && !this.getFiles.isRunning;
   }
@@ -114,8 +122,19 @@ export default class FileListComponent extends Component<FileListSignature> {
   }
 
   // Reloads the files list whenever the file counter changes
+  // Debounced: several counter updates in a row (uploads, scans) cause one reload.
   observeFileCounter() {
-    this.getFiles.perform(this.limit, this.offset, this.scanTypeValue);
+    debounceTask(this, 'reloadFiles', 1000);
+  }
+
+  reloadFiles() {
+    this.getFiles.perform(
+      this.limit,
+      this.offset,
+      this.scanTypeValue,
+      true,
+      false
+    );
   }
 
   removeFileCounterObserver() {
@@ -209,12 +228,16 @@ export default class FileListComponent extends Component<FileListSignature> {
   }
 
   getFiles = task(
+    { restartable: true },
     async (
       limit: string | number,
       offset: string | number,
       scanType: number,
-      setQueryParams = true
+      setQueryParams = true,
+      showLoader = true
     ) => {
+      this.showLoaderWhileFetching = showLoader;
+
       if (setQueryParams) {
         this.setRouteQueryParams(limit, offset);
       }
