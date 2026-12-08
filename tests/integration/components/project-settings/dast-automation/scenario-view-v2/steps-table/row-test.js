@@ -1018,6 +1018,28 @@ module(
       assert.true(this.step.isSecure);
     });
 
+    test('FETCH_OTP replacing a saved key sends it like any secure value', async function (assert) {
+      setupOtpStep(this, {
+        value: '************',
+        is_secure: true,
+        metadata: { source: 'authenticator_key' },
+      });
+
+      await render(TEMPLATE);
+
+      await triggerEvent(selectors.value, 'focus');
+
+      // Like a secure Enter Text value: editing unsecures the step; the
+      // server masks an authenticator key again when it is saved.
+      assert.false(this.step.isSecure);
+
+      await fillIn(selectors.value, 'JBSWY3DPEHPK3PXP');
+      await triggerEvent(selectors.value, 'blur');
+
+      assert.strictEqual(this.step.value, 'JBSWY3DPEHPK3PXP');
+      assert.false(this.step.isSecure);
+    });
+
     test('FETCH_OTP switching between app and key clears value and note, toggles is_secure and keeps other metadata', async function (assert) {
       setupOtpStep(this, {
         value: 'com.apple.MobileSMS',
@@ -1045,8 +1067,10 @@ module(
 
       await fillIn(selectors.value, 'GEZDGNBVGY3TQOJQ');
 
+      // Typing into a secure field unsecures it, as for Enter Text; the server
+      // masks an authenticator key again when it is saved.
       assert.strictEqual(this.step.value, 'GEZDGNBVGY3TQOJQ');
-      assert.true(this.step.isSecure);
+      assert.false(this.step.isSecure);
 
       await chooseAkSelectOption({
         selectTriggerClass: selectors.otpCodeFrom,

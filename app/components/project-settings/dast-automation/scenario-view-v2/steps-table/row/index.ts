@@ -109,7 +109,6 @@ export default class ProjectSettingsDastAutomationScenarioViewV2StepsTableRowCom
   @tracked _otpAppIsCustom = false;
 
   _secureValueBeforeFocus: string | null = null;
-  _otpKeyBeforeFocus: string | null = null;
 
   get step() {
     return this.args.step;
@@ -442,37 +441,6 @@ export default class ProjectSettingsDastAutomationScenarioViewV2StepsTableRowCom
   handleOtpNoteInput(event: Event) {
     this.otpNote = (event.target as HTMLInputElement).value;
     this.args.clearStepError?.(this.step, 'value');
-  }
-
-  // A saved key is masked: clear it on focus, restore the mask on blur if empty.
-  @action
-  handleOtpKeyFocus(event: FocusEvent) {
-    const isSavedKey =
-      Boolean(this.step.id) &&
-      this.step.isSecure &&
-      !('value' in this.step.changedAttributes());
-
-    if (isSavedKey) {
-      this._otpKeyBeforeFocus = this.step.value;
-
-      (event.target as HTMLInputElement).value = '';
-      this.step.value = '';
-
-      this.args.clearStepError?.(this.step, 'value');
-    }
-  }
-
-  @action
-  handleOtpKeyBlur(event: FocusEvent) {
-    if (this._otpKeyBeforeFocus === null) {
-      return;
-    }
-
-    if ((event.target as HTMLInputElement).value === '') {
-      this.step.value = this._otpKeyBeforeFocus;
-    }
-
-    this._otpKeyBeforeFocus = null;
   }
 
   maskStepTask = task(async (step: ScenarioStepModel) => {
