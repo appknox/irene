@@ -1,0 +1,168 @@
+.signature-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid
+    var(
+      --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-border-color
+    );
+  border-radius: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-border-radius
+  );
+}
+
+.signature-toggle .signature-toggle-btn {
+  padding: 0.4em 0.9em;
+}
+
+.narrative {
+  padding-left: 1em;
+  border-left: 3px solid
+    var(
+      --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-narrative-border-color
+    );
+}
+
+.narrative-clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.analysis-detail {
+  padding: 0.75em 1em;
+  border-radius: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-border-radius
+  );
+  background: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-library-background
+  );
+  overflow-wrap: break-word;
+}
+
+.path-box {
+  width: 100%;
+  min-width: 0;
+  padding: 1em 1.25em;
+  box-sizing: border-box;
+  border: 1px solid
+    var(
+      --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-border-color
+    );
+  border-radius: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-border-radius
+  );
+}
+
+.group-header {
+  margin-bottom: 0.75em;
+}
+
+.group-header-boundary {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  margin-top: 1em;
+
+  &::after {
+    flex: 1;
+    height: 1px;
+    background: var(
+      --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-border-color
+    );
+    content: '';
+  }
+}
+
+.group-header-text {
+  flex-shrink: 0;
+}
+
+.group-steps-library {
+  padding: 0.75em 1em;
+  background: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-library-background
+  );
+}
+
+.step {
+  display: flex;
+  gap: 0.75em;
+  min-width: 0;
+  padding-bottom: 0.9em;
+
+  &:not(:last-child) .step-marker::after {
+    position: absolute;
+    top: 0.75em;
+    left: 50%;
+    width: 1px;
+    height: calc(100% + 0.9em);
+    background: var(
+      --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-connector-color
+    );
+    transform: translateX(-50%);
+    content: '';
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.step-marker {
+  position: relative;
+  flex-shrink: 0;
+  width: 0.7em;
+  height: 0.7em;
+  margin-top: 0.4em;
+  box-sizing: border-box;
+  border: 2px solid
+    var(
+      --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-marker-color
+    );
+  border-radius: 50%;
+  background: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-marker-hollow-background
+  );
+}
+
+.step-marker-milestone {
+  background: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-marker-color
+  );
+}
+
+.step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  min-width: 0;
+}
+
+.signature {
+  font-family: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-font-family-mono
+  );
+  font-variant-ligatures: none;
+  font-feature-settings:
+    'liga' 0,
+    'calt' 0;
+}
+
+.package-name {
+  opacity: 0.9;
+}
+
+.step-marker-vulnerable {
+  border-color: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-vulnerable-color
+  );
+  background: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-vulnerable-color
+  );
+  box-shadow: 0 0 0 0.25em
+    var(
+      --sbom-component-details-vulnerabilities-detail-wrapper-reachability-call-path-vulnerable-halo-color
+    );
+}

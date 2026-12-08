@@ -1,0 +1,10 @@
+.coordinate {
+  font-family: var(--sbom-component-insights-coordinate-font-family) !important;
+  overflow-wrap: anywhere;
+}
+
+.card {
+  padding: 1em;
+  border: 1px solid var(--sbom-component-insights-border-color);
+  border-radius: var(--sbom-component-insights-border-radius);
+}

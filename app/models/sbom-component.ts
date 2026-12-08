@@ -5,6 +5,10 @@ import type IntlService from 'ember-intl/services/intl';
 
 import { ENUMS_DISPLAY } from 'irene/enums';
 import type SbomFileModel from './sbom-file';
+import {
+  isQuietReachabilityVerdict,
+  type SbomComponentReachability,
+} from 'irene/utils/sbom-reachability';
 
 export interface SbomComponentProperty {
   [key: string]: string;
@@ -35,6 +39,11 @@ export default class SbomComponentModel extends Model {
 
   @belongsTo('sbom-file', { async: true, inverse: null })
   declare sbFile: AsyncBelongsTo<SbomFileModel>;
+
+  /** The file when already loaded; never triggers a fetch. */
+  get loadedSbFile() {
+    return this.belongsTo('sbFile').value() as SbomFileModel | null;
+  }
 
   @attr('string')
   declare name: string;
@@ -111,6 +120,12 @@ export default class SbomComponentModel extends Model {
   @attr('string')
   declare aiAssociatedModelPath: string;
 
+  @attr('string')
+  declare via: string | null;
+
+  @attr('string')
+  declare viaVersion: string | null;
+
   @attr()
   declare evidence: SbomComponentEvidence;
 
@@ -125,12 +140,19 @@ export default class SbomComponentModel extends Model {
   @attr('boolean')
   declare isStaleVersionData: boolean;
 
+  @attr()
+  declare reachability: SbomComponentReachability | null;
+
   get isVulnerable() {
     return this.vulnerabilitiesCount > 0;
   }
 
   get isStale() {
     return this.isStaleVulnData || this.isStaleVersionData;
+  }
+
+  get hasReachabilitySummary() {
+    return !isQuietReachabilityVerdict(this.reachability?.verdict);
   }
 
   get cleanVersion() {

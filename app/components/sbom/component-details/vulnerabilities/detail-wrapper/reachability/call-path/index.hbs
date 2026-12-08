@@ -1,0 +1,242 @@
+{{#if this.hasPath}}
+  <AkStack
+    @direction='column'
+    @spacing='1'
+    @width='full'
+    data-test-sbomComponentVulnerabilities-reachabilityCallPath
+  >
+    <AkStack
+      @alignItems='center'
+      @justifyContent='space-between'
+      @width='full'
+      @spacing='1'
+    >
+      <AkTypography
+        data-test-sbomComponentVulnerabilities-reachabilityCallPathTitle
+        @variant='subtitle1'
+      >
+        {{t 'sbomModule.reachability.howYourAppReachesIt'}}
+      </AkTypography>
+
+      <AkStack
+        local-class='signature-toggle'
+        @alignItems='center'
+        data-test-sbomComponentVulnerabilities-reachabilityCallPathToggle
+      >
+        <AkButton
+          @variant='text'
+          @color={{if this.showFullSignatures 'textSecondary' 'primary'}}
+          aria-pressed='{{unless this.showFullSignatures "true" "false"}}'
+          local-class='signature-toggle-btn'
+          data-test-sbomComponentVulnerabilities-reachabilityCallPathShortNames
+          {{on 'click' this.selectShortNames}}
+        >
+          {{t 'sbomModule.reachability.shortNames'}}
+        </AkButton>
+
+        <AkButton
+          @variant='text'
+          @color={{if this.showFullSignatures 'primary' 'textSecondary'}}
+          aria-pressed='{{if this.showFullSignatures "true" "false"}}'
+          local-class='signature-toggle-btn'
+          data-test-sbomComponentVulnerabilities-reachabilityCallPathFullSignatures
+          {{on 'click' this.selectFullSignatures}}
+        >
+          {{t 'sbomModule.reachability.fullSignatures'}}
+        </AkButton>
+      </AkStack>
+    </AkStack>
+
+    {{#if this.narrative}}
+      <AkStack @direction='column' @spacing='0.5' @width='full'>
+        <div
+          local-class='narrative'
+          data-test-sbomComponentVulnerabilities-reachabilityCallPathNarrative
+        >
+          <AkTypography
+            local-class='{{unless this.narrativeExpanded "narrative-clamped"}}'
+            {{did-insert this.measureNarrative}}
+            @variant='body2'
+            @breakWord={{true}}
+          >
+            {{this.narrative.behavior}}
+          </AkTypography>
+        </div>
+
+        {{#if this.narrativeOverflows}}
+          <AkButton
+            @variant='text'
+            @color='primary'
+            aria-expanded='{{if this.narrativeExpanded "true" "false"}}'
+            data-test-sbomComponentVulnerabilities-reachabilityCallPathNarrativeToggle
+            {{on 'click' this.toggleNarrative}}
+          >
+            {{if this.narrativeExpanded (t 'showLess') (t 'showMore')}}
+          </AkButton>
+        {{/if}}
+
+        {{#if this.narrative.detail}}
+          <AkButton
+            @variant='text'
+            @color='textSecondary'
+            aria-expanded='{{if this.analysisDetailExpanded "true" "false"}}'
+            data-test-sbomComponentVulnerabilities-reachabilityCallPathAnalysisToggle
+            {{on 'click' this.toggleAnalysisDetail}}
+          >
+            <:leftIcon>
+              <AkIcon
+                @iconName={{if
+                  this.analysisDetailExpanded
+                  'arrow-drop-down'
+                  'chevron-right'
+                }}
+                @size='small'
+              />
+            </:leftIcon>
+
+            <:default>{{t 'sbomModule.reachability.analysisDetail'}}</:default>
+          </AkButton>
+
+          {{#if this.analysisDetailExpanded}}
+            <div
+              local-class='analysis-detail'
+              data-test-sbomComponentVulnerabilities-reachabilityCallPathAnalysisDetail
+            >
+              <AkTypography
+                @variant='body2'
+                @color='textSecondary'
+                @breakWord={{true}}
+              >
+                {{this.narrative.detail}}
+              </AkTypography>
+            </div>
+          {{/if}}
+        {{/if}}
+      </AkStack>
+    {{/if}}
+
+    <div
+      local-class='path-box'
+      data-test-sbomComponentVulnerabilities-reachabilityCallPathSteps
+    >
+      {{#each this.groups as |group|}}
+        {{#if group.headerLabel}}
+          <div
+            local-class='group-header
+              {{if group.isBoundary "group-header-boundary"}}'
+            data-test-sbomComponentVulnerabilities-reachabilityCallPathGroupHeader='{{group.testKey}}'
+          >
+            <AkTypography
+              local-class='group-header-text'
+              @variant='body2'
+              @color='textSecondary'
+              @fontWeight='bold'
+            >
+              {{group.headerLabel}}
+            </AkTypography>
+          </div>
+        {{/if}}
+
+        <div local-class='{{if group.isComponent "group-steps-library"}}'>
+          {{#each group.items as |step|}}
+            <div
+              local-class='step'
+              data-test-sbomComponentVulnerabilities-reachabilityCallPathStep='{{step.testIndex}}'
+            >
+              <span
+                local-class='step-marker
+                  {{if step.isMilestone "step-marker-milestone"}}
+                  {{if step.isTarget "step-marker-vulnerable"}}'
+                data-test-sbomComponentVulnerabilities-reachabilityCallPathStepMarker='{{step.testIndex}}'
+              ></span>
+
+              <div local-class='step-body'>
+                <AkStack @alignItems='center' @spacing='0.5' @flexWrap='wrap'>
+                  <AkTypography
+                    local-class='signature'
+                    data-test-sbomComponentVulnerabilities-reachabilityCallPathStepSignature='{{step.testIndex}}'
+                    @variant='body2'
+                    @color={{if step.isTarget 'error' 'textPrimary'}}
+                    @fontWeight='bold'
+                    @breakWord={{true}}
+                  >
+                    {{if
+                      this.showFullSignatures
+                      step.display
+                      step.shortDisplay
+                    }}
+                  </AkTypography>
+
+                  {{#if step.isEntryPoint}}
+                    <AkChip
+                      data-test-sbomComponentVulnerabilities-reachabilityCallPathEntry
+                      @variant='semi-filled'
+                      @size='small'
+                      @color='default'
+                      @label={{t 'sbomModule.reachability.entryPoint'}}
+                    />
+                  {{/if}}
+
+                  {{#if step.isFixHere}}
+                    <AkChip
+                      data-test-sbomComponentVulnerabilities-reachabilityCallPathFixHere
+                      @variant='semi-filled'
+                      @size='small'
+                      @color={{this.fixHereColor}}
+                      @label={{this.fixHereLabel}}
+                    />
+                  {{/if}}
+
+                  {{#if step.isTarget}}
+                    <AkChip
+                      data-test-sbomComponentVulnerabilities-reachabilityCallPathTarget
+                      @variant='filled'
+                      @size='small'
+                      @color='error'
+                      @label={{t 'sbomModule.reachability.vulnerableFunction'}}
+                    />
+                  {{/if}}
+
+                  {{#if step.edgeLabel}}
+                    <AkChip
+                      data-test-sbomComponentVulnerabilities-reachabilityCallPathEdge
+                      @variant='semi-filled'
+                      @size='small'
+                      @color='default'
+                      @label={{step.edgeLabel}}
+                    />
+                  {{/if}}
+                </AkStack>
+
+                {{#unless this.showFullSignatures}}
+                  {{#if step.packageName}}
+                    <AkTypography
+                      local-class='signature package-name'
+                      data-test-sbomComponentVulnerabilities-reachabilityCallPathStepPackage='{{step.testIndex}}'
+                      @variant='body2'
+                      @color='textSecondary'
+                      @breakWord={{true}}
+                    >
+                      {{step.packageName}}
+                    </AkTypography>
+                  {{/if}}
+                {{/unless}}
+
+                {{#if step.note}}
+                  <AkTypography
+                    data-test-sbomComponentVulnerabilities-reachabilityCallPathStepNote='{{step.testIndex}}'
+                    @variant='body2'
+                    @color='textSecondary'
+                    @breakWord={{true}}
+                  >
+                    {{step.note}}
+                  </AkTypography>
+                {{/if}}
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      {{/each}}
+    </div>
+  </AkStack>
+{{/if}}

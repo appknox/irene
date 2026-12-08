@@ -73,4 +73,50 @@ module('Unit | Model | sbom component', function (hooks) {
       null
     );
   });
+
+  test('hasReachabilitySummary keeps showing results after the org feature is turned off', function (assert) {
+    this.owner.lookup('service:organization').selected = {
+      features: { reachability: false },
+    };
+    const store = this.owner.lookup('service:store');
+    const model = store.createRecord('sbom-component', {});
+
+    model.reachability = {
+      verdict: 'CONFIRMED_REACHABLE',
+      path_found_count: 1,
+      advisory_count: 2,
+      unknown_count: 0,
+    };
+
+    assert.true(model.hasReachabilitySummary);
+  });
+
+  test('hasReachabilitySummary is true only for scannable verdicts', function (assert) {
+    this.owner.lookup('service:organization').selected = {
+      features: { reachability: true },
+    };
+    const store = this.owner.lookup('service:store');
+    const model = store.createRecord('sbom-component', {});
+
+    model.reachability = {
+      verdict: 'CONFIRMED_REACHABLE',
+      path_found_count: 1,
+      advisory_count: 2,
+      unknown_count: 0,
+    };
+
+    assert.true(model.hasReachabilitySummary);
+
+    model.reachability = {
+      verdict: 'UNKNOWN',
+      path_found_count: 0,
+      advisory_count: 2,
+      unknown_count: 2,
+    };
+
+    assert.false(model.hasReachabilitySummary);
+
+    model.reachability = null;
+    assert.false(model.hasReachabilitySummary);
+  });
 });

@@ -1,0 +1,35 @@
+{{#if this.showChip}}
+  <AkTooltip
+    @arrow={{true}}
+    @placement='top'
+    @maxWidth='360px'
+    data-test-sbomReachability-tooltip
+  >
+    <:default>
+      {{#if @pill}}
+        <Sbom::ReachabilityPill
+          data-test-sbomReachability-status
+          @label={{this.label}}
+          @tone={{this.tone}}
+        />
+      {{else}}
+        <AkChip
+          local-class='reachability-chip'
+          data-test-sbomReachability-status
+          @variant={{this.variant}}
+          @size='small'
+          @color={{this.color}}
+          @label={{this.label}}
+        />
+      {{/if}}
+    </:default>
+
+    <:tooltipContent>
+      <div class='text-pre-line-wrap'>{{this.explanation}}</div>
+    </:tooltipContent>
+  </AkTooltip>
+{{else}}
+  <AkTypography data-test-sbomReachability-empty @fontWeight='bold'>
+    -
+  </AkTypography>
+{{/if}}

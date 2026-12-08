@@ -5,6 +5,7 @@ import {
   click,
   settled,
   waitFor,
+  waitUntil,
 } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
@@ -284,13 +285,12 @@ module('Integration | Component | sbom/scan-report-drawer', function (hooks) {
       .dom('[data-test-sbomReportList-reportDownloadBtn]', reportList[0])
       .isNotDisabled();
 
-    await click(
-      reportList[0].querySelector(
-        '[data-test-sbomReportList-reportDownloadBtn]'
-      )
-    );
+    await click('[data-test-sbomReportList-reportDownloadBtn]');
 
     const window = this.owner.lookup('service:browser/window');
+
+    // the download task resolves the URL asynchronously after the click
+    await waitUntil(() => window.url, { timeout: 2000 });
 
     assert.strictEqual(window.url, 'some_pdf_download_url.com');
     assert.strictEqual(window.target, '_blank');
@@ -342,6 +342,9 @@ module('Integration | Component | sbom/scan-report-drawer', function (hooks) {
         '[data-test-sbomReportList-reportGenerateBtn]'
       )
     );
+
+    // the list re-renders once the new status arrives
+    await waitFor('[data-test-sbomReportList-reportGeneratingText]');
 
     // refresh dom reference
     reportList = findAll('[data-test-sbomReportList-reportlistItem]');
