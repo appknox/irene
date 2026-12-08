@@ -41,3 +41,13 @@
     line-height: 1.5 !important;
   }
 }
+
+.code-block-with-header {
+  flex-wrap: wrap;
+}
+
+.code-header {
+  flex-basis: 100%;
+  color: var(--knoxiq-code-block-content-color);
+  opacity: 0.7;
+}

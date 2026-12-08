@@ -35,6 +35,7 @@ export default class AuthenticatedDashboardSbomComponentDetailsController extend
       title: `${this.intl.t('sbomModule.allComponentsAndVulnerabilities')} (${this.model.projectLastFile?.get('name')})`,
       route: 'authenticated.dashboard.sbom.scan-details',
       models: [this.model.sbomProject.id, this.model.sbomFile.id],
+      query: { tab: 'complete' },
       routeGroup: 'sbom',
     };
 

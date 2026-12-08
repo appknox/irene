@@ -1,0 +1,61 @@
+{{#if this.shouldShow}}
+  <AkStack
+    @direction='column'
+    @spacing='1'
+    @width='full'
+    data-test-sbomComponentVulnerabilities-reachabilityTargets
+  >
+    {{#each this.sections as |section|}}
+      <AkStack @direction='column' @spacing='0.5' @width='full'>
+        <AkButton
+          @variant='text'
+          @color='textSecondary'
+          aria-expanded='{{if section.expanded "true" "false"}}'
+          data-test-sbomComponentVulnerabilities-reachabilityTargetsToggle='{{section.key}}'
+          {{on 'click' section.toggle}}
+        >
+          <:leftIcon>
+            <AkIcon
+              @iconName={{if
+                section.expanded
+                'arrow-drop-down'
+                'chevron-right'
+              }}
+              @size='small'
+            />
+          </:leftIcon>
+
+          <:default>
+            {{t section.labelKey count=section.rows.length}}
+          </:default>
+        </AkButton>
+
+        {{#if section.expanded}}
+          {{#each section.rows as |target|}}
+            <AkTooltip @arrow={{true}} @placement='top' @maxWidth='360px'>
+              <:default>
+                <div
+                  local-class='target-row target-row-uncalled'
+                  data-test-sbomComponentVulnerabilities-reachabilityTargetsRow='{{section.key}}-{{target.testIndex}}'
+                >
+                  <AkTypography
+                    local-class='signature'
+                    @variant='body2'
+                    @color='inherit'
+                    @breakWord={{true}}
+                  >
+                    {{target.display}}
+                  </AkTypography>
+                </div>
+              </:default>
+
+              <:tooltipContent>
+                <div class='text-pre-line-wrap'>{{target.signature}}</div>
+              </:tooltipContent>
+            </AkTooltip>
+          {{/each}}
+        {{/if}}
+      </AkStack>
+    {{/each}}
+  </AkStack>
+{{/if}}

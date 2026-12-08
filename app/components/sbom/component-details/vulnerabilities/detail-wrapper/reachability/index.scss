@@ -1,0 +1,9 @@
+.inline-chip {
+  display: inline-flex;
+  vertical-align: middle;
+  margin: 0 0.15em;
+
+  &:first-child {
+    margin-left: 0;
+  }
+}

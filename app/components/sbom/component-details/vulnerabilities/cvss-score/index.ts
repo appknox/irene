@@ -18,6 +18,17 @@ export default class SbomComponentDetailsVulnerabilitiesCvssScoreComponent exten
       this.args.sbomVulnerability.severity === VulnerabilitySeverity.UNKNOWN
     );
   }
+
+  /** The backend stores -1 when an advisory has no usable CVSS score. */
+  get hasScore() {
+    const score = Number(this.score);
+
+    return Number.isFinite(score) && score >= 0;
+  }
+
+  get showDash() {
+    return this.isUnknownSeverity || !this.hasScore;
+  }
 }
 
 declare module '@glint/environment-ember-loose/registry' {

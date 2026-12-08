@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import {
   visit,
   currentURL,
+  find,
   findAll,
   click,
   waitFor,
@@ -18,7 +19,7 @@ import { faker } from '@faker-js/faker';
 import { selectChoose } from 'ember-power-select/test-support';
 import { clickTrigger } from 'ember-power-select/test-support/helpers';
 
-import { SbomScanStatus } from 'irene/models/sbom-file';
+import { ReachabilityScanStatus, SbomScanStatus } from 'irene/models/sbom-file';
 
 class IntegrationStub extends Service {
   async configure(user) {
@@ -60,6 +61,13 @@ class NotificationsStub extends Service {
   setDefaultAutoClear() {}
 }
 
+// ─── Selectors ───
+const selectors = {
+  scanDetailsCrumb:
+    '[data-test-ak-breadcrumbs-auto-trail-item-key="authenticated.dashboard.sbom.scan-details"]',
+  completeTab: '[data-test-sbomScanDetails-completeTab]',
+};
+
 module('Acceptance | sbom', function (hooks) {
   setupApplicationTest(hooks);
   setupMirage(hooks);
@@ -70,6 +78,7 @@ module('Acceptance | sbom', function (hooks) {
     organization.update({
       features: {
         sbom: true,
+        reachability: true,
       },
     });
 
@@ -796,7 +805,7 @@ module('Acceptance | sbom', function (hooks) {
   });
 
   test('it triggers sbom scan component details route on row click', async function (assert) {
-    this.server.createList('sbom-vulnerability-audit', 3);
+    this.server.createList('sbom-vulnerability-audit', 3, 'confirmedReachable');
 
     this.server.get('/v2/sb_file_component/:id', (schema, req) =>
       schema.sbomComponents.find(`${req.params.id}`)?.toJSON()
@@ -833,6 +842,170 @@ module('Acceptance | sbom', function (hooks) {
       .exists();
 
     assert.dom('[data-test-sbomComponentDetails-tab="overview"]').exists();
+  });
+
+  module('reachability insights', function (nestedHooks) {
+    nestedHooks.beforeEach(function () {
+      this.sbomFiles[1].update({
+        reachability_status: ReachabilityScanStatus.COMPLETED,
+      });
+
+      this.audits = this.server.createList(
+        'sbom-vulnerability-audit',
+        3,
+        'confirmedReachable'
+      );
+
+      this.vulnIds = this.audits.map(
+        (a) => a.sb_vulnerability.vulnerability_id
+      );
+
+      this.server.get('/v2/sb_file_component/:id', (schema, req) =>
+        schema.sbomComponents.find(`${req.params.id}`)?.toJSON()
+      );
+
+      this.server.get(
+        '/v2/sb_file_component/:comp_id/sb_vulnerability_audits',
+        (schema) => {
+          const results = schema.sbomVulnerabilityAudits.all().models;
+
+          return { count: results.length, next: null, previous: null, results };
+        }
+      );
+
+      this.scanUrl = `/dashboard/sbom/apps/${this.sbomProjects[1].id}/scans/${this.sbomFiles[1].id}`;
+      this.componentPath = `${this.scanUrl}/components/${this.sbomComponents[1].id}/0`;
+    });
+
+    test('an insights tab row opens the component insights page with a pager', async function (assert) {
+      await visit(`${this.scanUrl}?tab=insights`);
+
+      const rows = findAll('[data-test-sbomComponent-row]');
+
+      await click(rows[1]);
+
+      assert.strictEqual(currentURL(), `${this.componentPath}/insights`);
+
+      assert.dom('[data-test-sbomComponentInsights-container]').exists();
+      assert.dom('[data-test-knoxiq-validatedFindings-nav]').exists();
+
+      assert
+        .dom('[data-test-sbomComponentInsights-vulnerabilities-id]')
+        .hasText(this.vulnIds[0]);
+
+      await click('[data-test-knoxiq-validatedFindings-nav-next]');
+
+      assert
+        .dom('[data-test-sbomComponentInsights-vulnerabilities-id]')
+        .hasText(this.vulnIds[1]);
+
+      assert.strictEqual(
+        currentURL(),
+        `${this.componentPath}/insights?vuln=${encodeURIComponent(this.vulnIds[1])}`
+      );
+    });
+
+    test('the parent crumb of a paged insights page returns to the insights tab', async function (assert) {
+      await visit(`${this.scanUrl}`);
+
+      await click(findAll('[data-test-sbomComponent-row]')[1]);
+      await click('[data-test-knoxiq-validatedFindings-nav-next]');
+
+      await click(find(selectors.scanDetailsCrumb).firstElementChild);
+
+      assert.strictEqual(currentURL(), this.scanUrl);
+      assert.dom('[data-test-sbomScanDetails-insightsTab]').exists();
+
+      // Complete shows the tree/list toggle; insights never does.
+      assert
+        .dom('[data-test-sbomScanDetails-switch-treeViewButton]')
+        .doesNotExist();
+    });
+
+    test('the parent crumb of component details returns to the complete tab', async function (assert) {
+      await visit(this.scanUrl);
+
+      await click(find(selectors.completeTab).firstElementChild);
+      await click('[data-test-sbomScanDetails-switch-listViewButton]');
+      await click(findAll('[data-test-sbomComponent-row]')[1]);
+
+      await click(find(selectors.scanDetailsCrumb).firstElementChild);
+
+      assert.strictEqual(
+        currentURL(),
+        `${this.scanUrl}?tab=complete&view_type=list`
+      );
+
+      assert.dom('[data-test-sbomScanDetails-switch-treeViewButton]').exists();
+    });
+
+    test('reopening an insights row starts on the first vulnerability', async function (assert) {
+      await visit(`${this.scanUrl}?tab=insights`);
+
+      await click(findAll('[data-test-sbomComponent-row]')[1]);
+      await click('[data-test-knoxiq-validatedFindings-nav-next]');
+
+      await visit(`${this.scanUrl}?tab=insights`);
+      await click(findAll('[data-test-sbomComponent-row]')[1]);
+
+      assert
+        .dom('[data-test-sbomComponentInsights-vulnerabilities-id]')
+        .hasText(this.vulnIds[0]);
+    });
+
+    test('a complete analysis row still opens the existing component details', async function (assert) {
+      await visit(`${this.scanUrl}?tab=complete&view_type=list`);
+
+      await click('[data-test-sbomScanDetails-switch-listViewButton]');
+
+      const rows = findAll('[data-test-sbomComponent-row]');
+
+      await click(rows[1]);
+
+      assert.strictEqual(currentURL(), `${this.componentPath}/overview`);
+
+      assert
+        .dom('[data-test-sbomComponentDetails-tab="vulnerabilities"]')
+        .exists();
+
+      assert.dom('[data-test-sbomComponentInsights-container]').doesNotExist();
+    });
+
+    test('the insight link on the vulnerabilities tab lands on that vulnerability', async function (assert) {
+      await visit(`${this.componentPath}/vulnerabilities`);
+
+      const items = findAll(
+        '[data-test-sbomComponentVulnerabilities-listItem]'
+      );
+
+      await click(
+        items[1].querySelector(
+          '[data-test-sbomComponentVulnerabilities-toggleDetailsBtn]'
+        )
+      );
+
+      await click(
+        items[1].querySelector(
+          '[data-test-sbomComponentVulnerabilities-insightLink]'
+        )
+      );
+
+      assert.strictEqual(
+        currentURL().split('?')[0],
+        `${this.componentPath}/insights`
+      );
+
+      const shown = find(
+        '[data-test-sbomComponentInsights-vulnerabilities-id]'
+      ).textContent.trim();
+
+      assert.strictEqual(
+        new URL(currentURL(), 'https://x').searchParams.get('vuln'),
+        shown
+      );
+
+      assert.strictEqual(shown, this.vulnIds[1]);
+    });
   });
 
   test('test search in sbom app list', async function (assert) {
@@ -1127,24 +1300,26 @@ module('Acceptance | sbom', function (hooks) {
 
     assert.dom('[data-test-sbomScanDetails-componentSearchInput]').hasNoValue();
 
-    await click('[data-test-sbom-scanDetails-dependencyTypeHeader-icon]');
+    await click(
+      '[data-test-sbom-scanDetails-filterHeader-icon="dependencyType"]'
+    );
 
     assert
-      .dom('[data-test-sbom-scanDetails-dependencyTypeHeader-popover]')
+      .dom('[data-test-sbom-scanDetails-filterHeader-popover="dependencyType"]')
       .exists();
 
     assert
       .dom(
-        '[data-test-sbom-scanDetails-dependencyTypeHeader-popover-headerText]'
+        '[data-test-sbom-scanDetails-filterHeader-popover-headerText="dependencyType"]'
       )
       .hasText(t('dependencyType'));
 
     assert
-      .dom('[data-test-sbom-scanDetails-dependencyTypeHeader-option]')
+      .dom('[data-test-sbom-scanDetails-filterHeader-option="dependencyType"]')
       .exists({ count: 3 });
 
     await click(
-      `[data-test-sbom-scanDetails-dependencyTypeHeader-radio="${t('dependencyTypes.direct')}"]`
+      `[data-test-sbom-scanDetails-filterHeader-radio="${t('dependencyTypes.direct')}"]`
     );
 
     assert.strictEqual(this.is_dependency, 'false');
@@ -1162,11 +1337,13 @@ module('Acceptance | sbom', function (hooks) {
       `Component list shows ${expectedDirectCount} direct dependencies`
     );
 
-    await click('[data-test-sbom-scanDetails-dependencyTypeHeader-icon]');
+    await click(
+      '[data-test-sbom-scanDetails-filterHeader-icon="dependencyType"]'
+    );
 
     // Clear filter of dependency type
     await click(
-      '[data-test-sbom-scanDetails-dependencyTypeHeader-clearFilter-text]'
+      '[data-test-sbom-scanDetails-filterHeader-clearFilter-text="dependencyType"]'
     );
 
     assert.strictEqual(this.is_dependency, undefined);
@@ -1306,9 +1483,11 @@ module('Acceptance | sbom', function (hooks) {
       `[data-test-sbom-scanDetails-componentTypeHeader-radio="${t('library')}"]`
     );
 
-    await click('[data-test-sbom-scanDetails-dependencyTypeHeader-icon]');
     await click(
-      `[data-test-sbom-scanDetails-dependencyTypeHeader-radio="${t('dependencyTypes.direct')}"]`
+      '[data-test-sbom-scanDetails-filterHeader-icon="dependencyType"]'
+    );
+    await click(
+      `[data-test-sbom-scanDetails-filterHeader-radio="${t('dependencyTypes.direct')}"]`
     );
 
     // Sanity check: Verify combined filters work

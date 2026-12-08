@@ -185,3 +185,9 @@ Examples:
 .w-full {
   width: 100%;
 }
+
+// Preserve line breaks in tooltip text and wrap long tokens
+.text-pre-line-wrap {
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
