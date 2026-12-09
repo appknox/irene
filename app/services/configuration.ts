@@ -24,10 +24,11 @@ type ImageData = {
 };
 
 type IntegrationData = {
-  hubspot_portal_id: string;
-  knowledge_base_url: string;
-  knowledge_base_mode: 'panel' | 'widget' | '';
+  freshchat_key: string;
   pendo_key: string;
+  freshdesk_configuration: {
+    widget_id: string;
+  };
 };
 
 type ThemeData = {
@@ -100,9 +101,10 @@ export default class ConfigurationService extends Service {
   };
 
   integrationData: IntegrationData = {
-    hubspot_portal_id: '',
-    knowledge_base_url: '',
-    knowledge_base_mode: '',
+    freshchat_key: '',
+    freshdesk_configuration: {
+      widget_id: '',
+    },
     pendo_key: '',
   };
 
@@ -135,12 +137,10 @@ export default class ConfigurationService extends Service {
       this.imageData.logo_on_lightbg ||= data.images.logo_on_lightbg;
 
       this.integrationData.pendo_key ||= data.integrations.pendo_key;
-      this.integrationData.hubspot_portal_id ||=
-        data.integrations.hubspot_portal_id;
-      this.integrationData.knowledge_base_url ||=
-        data.integrations.knowledge_base_url;
-      this.integrationData.knowledge_base_mode ||=
-        data.integrations.knowledge_base_mode;
+      this.integrationData.freshchat_key ||= data.integrations.freshchat_key;
+
+      this.integrationData.freshdesk_configuration.widget_id ||=
+        data.integrations.freshdesk_configuration.widget_id;
 
       this.themeData.scheme ||= data.theme.scheme;
       this.themeData.primary_color ||= data.theme.primary_color;

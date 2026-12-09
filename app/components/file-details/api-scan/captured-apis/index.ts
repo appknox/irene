@@ -90,17 +90,21 @@ export default class FileDetailsApiScanCapturedApisComponent extends Component<F
     return `${this.fileEndpoint}/toggle_captured_apis`;
   }
 
+  get hasActiveFilters() {
+    return this.selectedAPIUrlDomain.length > 0;
+  }
+
   get hideCapturedApiHeader() {
     return (
       this.hasNoCapturedApi &&
-      this.selectedAPIUrlDomain.length === 0 &&
+      !this.hasActiveFilters &&
       !this.fetchCapturedApis.isRunning &&
       !this.selectAllCapturedApis.isRunning
     );
   }
 
   get noDomainFilterResults() {
-    return this.hasNoCapturedApi && this.selectedAPIUrlDomain.length > 0;
+    return this.hasNoCapturedApi && this.hasActiveFilters;
   }
 
   get isLoadingCapturedApiData() {
