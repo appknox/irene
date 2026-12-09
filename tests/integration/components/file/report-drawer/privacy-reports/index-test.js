@@ -11,6 +11,7 @@ import {
   settled,
 } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
+import { compareInnerHTMLWithIntlTranslation } from 'irene/tests/test-utils';
 import Service from '@ember/service';
 import { setupBrowserFakes } from 'ember-browser-services/test-support';
 
@@ -165,6 +166,8 @@ module(
     });
 
     test('it shows generate button if org has access and privacy report is not generated', async function (assert) {
+      assert.expect(7);
+
       render(
         hbs`<File::ReportDrawer::PrivacyReports @file={{this.file}} @closeDrawer={{this.onClose}}  />`
       );
@@ -189,9 +192,10 @@ module(
         .dom('[data-test-privacyReport-reportGenerateSvg]', reportList[0])
         .exists();
 
-      assert
-        .dom('[data-test-privacyReport-reportGenerateDescription]')
-        .doesNotExist();
+      compareInnerHTMLWithIntlTranslation(assert, {
+        selector: '[data-test-privacyReport-reportGenerateDescription]',
+        message: t('privacyModule.generateReportDescription'),
+      });
 
       assert
         .dom('[data-test-privacyReport-reportGenerateBtn]', reportList[0])

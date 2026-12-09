@@ -1857,6 +1857,7 @@
       "geoLoc": "<strong>Server Locations</strong> - Identify if your app is accessing servers located in countries/regions perceived to be dangerous (Upcoming feature)"
     },
     "followingDomainsFound": "Following domains were found to be connecting to the region below.",
+    "generateReportDescription": "Kindly click on the button below to generate the the <strong>Privacy Shield report.</strong>",
     "geoUpdatedNote": "Server Locations may have been updated based on the completion of DAST Scan.",
     "geoDrawerHeader": "Regions perceived as high-risk from a privacy or regulatory standpoint",
     "reportDisabledInProgress": "Privacy analysis is still in progress.",
@@ -2477,6 +2478,7 @@
     "newFeature": "New Feature (Beta) - Now SBOM detects ML Models in the Apps",
     "neverInitiated": "Never Initiated",
     "noScanAlertDescription": "Upload the app to initiate SCA analysis.",
+    "generateReportDescription": "Report is not available yet. Please click on the Generate button to access the SCA report.",
     "scanReportEmptyText": {
       "title": "No SCA Report Found",
       "description": "We could not locate any report associated with this SCA analysis."
@@ -3036,6 +3038,7 @@
       "2": "Validate compliance with Apple App Store and Google Play Store requirements",
       "3": "Improve release confidence and reduce back-and-forth with store reviews"
     },
+    "generateReportDescription": "Kindly click on the button below to generate the <strong>Store Release Readiness report.</strong>",
     "introducing": "Introducing Store Release Readiness",
     "listEmptyDescription": "Upload your app to view Store Release Readiness results.",
     "listEmptyHeader": "Upload your app",

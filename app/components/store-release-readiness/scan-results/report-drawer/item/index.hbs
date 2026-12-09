@@ -19,6 +19,15 @@
         >
           <AkSvg::GenerateReport />
 
+          <AkTypography
+            data-test-store-release-readiness-report-generate-description
+          >
+            {{t
+              'storeReleaseReadiness.generateReportDescription'
+              htmlSafe=true
+            }}
+          </AkTypography>
+
           <AkButton
             {{on 'click' (perform this.handleGenerateReport)}}
             @loading={{this.isReportGenerating}}
