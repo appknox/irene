@@ -15,10 +15,10 @@ import {
 import type { StepValidationError } from './step-validation';
 
 import { ScenarioStepAction } from 'irene/models/scenario-step';
-
 import type ScenarioUserRoleModel from 'irene/models/scenario-user-role';
 import type ScenarioStepModel from 'irene/models/scenario-step';
 import type ScenarioDetailModel from 'irene/models/scenario-detail';
+import type ProjectModel from 'irene/models/project';
 
 export const MAX_STEPS = 10;
 
@@ -28,6 +28,7 @@ export interface ProjectSettingsDastAutomationScenarioViewV2StepsTableSignature 
     userRole?: ScenarioUserRoleModel;
     steps: ScenarioStepModel[];
     scenarioDetail: ScenarioDetailModel;
+    project?: ProjectModel | null;
     isReadOnly?: boolean;
     isLastRole?: boolean;
     activeSampleIndex?: number;

@@ -12,6 +12,7 @@ import {
   DIRECTION_OPTIONS,
   configForAction,
   otpAppsForPlatform,
+  type OtpAppOption,
   type StepActionConfig,
 } from '../step-actions';
 
@@ -24,12 +25,14 @@ import type { AkDndProviderApi } from 'irene/components/ak-dnd-provider';
 import type ScenarioStepModel from 'irene/models/scenario-step';
 import type { ScenarioStepMetadata } from 'irene/models/scenario-step';
 import type ScenarioDetailModel from 'irene/models/scenario-detail';
+import type ProjectModel from 'irene/models/project';
 
-/** One "Code from" choice: a known app, "Other app…", or "Authenticator key". */
-interface OtpCodeFromOption {
-  kind: 'app' | 'other' | 'key';
-  label: string;
-  value: string;
+/**
+ * One "Code from" choice: a known app (no `kind`, label shown as-is),
+ * "Other app…", or "Authenticator key" (label is a translation key).
+ */
+interface OtpCodeFromOption extends OtpAppOption {
+  kind?: 'other' | 'key';
 }
 
 // "Other app…" shows a text field for a bundle / package id.
@@ -46,27 +49,6 @@ const OTP_AUTHENTICATOR_KEY_OPTION: OtpCodeFromOption = {
   value: '',
 };
 
-// Option objects are reused so the select can match the chosen one.
-const knownOtpAppOptions = new Map<
-  number | null | undefined,
-  OtpCodeFromOption[]
->();
-
-function knownOtpAppsFor(platform?: number | null) {
-  let options = knownOtpAppOptions.get(platform);
-
-  if (!options) {
-    options = otpAppsForPlatform(platform).map((app) => ({
-      kind: 'app',
-      ...app,
-    }));
-
-    knownOtpAppOptions.set(platform, options);
-  }
-
-  return options;
-}
-
 /** Copy of the step metadata without `note`; other keys are kept as-is. */
 function metadataWithoutNote(metadata?: ScenarioStepMetadata) {
   const rest = { ...metadata };
@@ -80,6 +62,7 @@ export interface ProjectSettingsDastAutomationScenarioViewV2StepsTableRowSignatu
   Element: HTMLElement;
   Args: {
     scenarioDetail: ScenarioDetailModel;
+    project?: ProjectModel | null;
     step: ScenarioStepModel;
     index: number;
     dnd: AkDndProviderApi<ScenarioStepModel>;
@@ -106,7 +89,7 @@ export default class ProjectSettingsDastAutomationScenarioViewV2StepsTableRowCom
 
   @tracked rowElement: HTMLElement | null = null;
   @tracked _selectedUnit?: string;
-  @tracked _otpAppIsCustom = false;
+  @tracked otpAppIsCustom = false;
 
   _secureValueBeforeFocus: string | null = null;
 
@@ -181,9 +164,7 @@ export default class ProjectSettingsDastAutomationScenarioViewV2StepsTableRowCom
   }
 
   get knownOtpApps(): OtpCodeFromOption[] {
-    const project = this.args.scenarioDetail?.get('project');
-
-    return knownOtpAppsFor(project?.get('platform'));
+    return otpAppsForPlatform(this.args.project?.platform);
   }
 
   get otpCodeFromOptions() {
@@ -206,18 +187,18 @@ export default class ProjectSettingsDastAutomationScenarioViewV2StepsTableRowCom
     const value = this.step.value ?? '';
 
     return (
-      (this._otpAppIsCustom && 'value' in this.step.changedAttributes()) ||
+      (this.otpAppIsCustom && 'value' in this.step.changedAttributes()) ||
       (value !== '' && !this.knownOtpApps.some((app) => app.value === value))
     );
   }
 
-  // Replaces (never mutates) metadata; empty instructions drop `note`.
   get otpNote() {
     const note = this.step.metadata?.note;
 
     return typeof note === 'string' ? note : '';
   }
 
+  // Replaces (never mutates) metadata; empty instructions drop `note`.
   set otpNote(note: string) {
     const rest = metadataWithoutNote(this.step.metadata);
 
@@ -234,6 +215,11 @@ export default class ProjectSettingsDastAutomationScenarioViewV2StepsTableRowCom
     }
 
     return this.knownOtpApps.find((app) => app.value === this.step.value);
+  }
+
+  @action
+  otpCodeFromLabel(option: OtpCodeFromOption) {
+    return option.kind ? this.intl.t(option.label) : option.label;
   }
 
   get stepError() {
@@ -330,7 +316,7 @@ export default class ProjectSettingsDastAutomationScenarioViewV2StepsTableRowCom
 
   @action
   handleActionSelect(config: StepActionConfig) {
-    this._otpAppIsCustom = false;
+    this.otpAppIsCustom = false;
     this.args.onActionChange(this.step, config);
   }
 
@@ -415,13 +401,17 @@ export default class ProjectSettingsDastAutomationScenarioViewV2StepsTableRowCom
   handleOtpCodeFromSelect(option: OtpCodeFromOption) {
     const current = this.selectedOtpCodeFrom;
 
-    if (current?.kind === option.kind && current.value === option.value) {
+    if (
+      current &&
+      current.kind === option.kind &&
+      current.value === option.value
+    ) {
       return;
     }
 
     const isKey = option.kind === 'key';
 
-    this._otpAppIsCustom = option.kind === 'other';
+    this.otpAppIsCustom = option.kind === 'other';
 
     // Drop the instructions (`note`) but keep keys this row does not own.
     const rest = metadataWithoutNote(this.step.metadata);

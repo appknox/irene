@@ -130,10 +130,12 @@ function setupOtpStep(context, stepAttrs = {}, platform = null) {
 
     scenarioJSON.project = projectRecord.id;
 
-    context.set(
-      'scenarioDetail',
-      store.push(store.normalize('scenario-detail', scenarioJSON))
-    );
+    context.setProperties({
+      scenarioDetail: store.push(
+        store.normalize('scenario-detail', scenarioJSON)
+      ),
+      project: store.peekRecord('project', projectRecord.id),
+    });
   }
 
   return step;
@@ -150,6 +152,7 @@ const TEMPLATE = hbs`
     @isActiveSample={{this.isActiveSample}}
     @stepErrors={{this.stepErrors}}
     @scenarioDetail={{this.scenarioDetail}}
+    @project={{this.project}}
     @onActionChange={{this.onActionChange}}
     @onDelete={{this.onDelete}}
     @clearStepError={{this.clearStepError}}
@@ -767,7 +770,7 @@ module(
 
       assert
         .dom(findAkSelectTrigger(assert, selectors.otpCodeFrom))
-        .containsText(t('dastAutomation.otpCodeFrom'));
+        .containsText(t('dastAutomation.stepPlaceholders.codeFrom'));
 
       assert.dom(selectors.otpAppCustom).doesNotExist();
       assert.dom(selectors.otpNote).doesNotExist();
