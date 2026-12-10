@@ -183,7 +183,7 @@ module('Integration | Component | sbom/scan-report-drawer', function (hooks) {
         '[data-test-sbomReportList-reportGenerateDescription]',
         reportList[0]
       )
-      .doesNotExist();
+      .hasText(t('sbomModule.generateReportDescription'));
 
     assert
       .dom('[data-test-sbomReportList-reportGenerateBtn]', reportList[0])
