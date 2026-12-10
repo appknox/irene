@@ -439,7 +439,6 @@
     "inputType": "Input Type",
     "enterInputTypeInfo": "入力タイプはテキスト、OTP、パスワードが使用できます",
     "fetchOtpInfo": "アプリから取得: ログイン中にエージェントがそのアプリを開き、最新のコードを読み取って確認コード欄に入力します。コードを見つけやすくするための指示を任意で追加できます（例: AuthLab の項目を開く）。認証キー: コードは入力する時点でキーから生成されます。キーは常にマスクされます。",
-    "otpCodeFrom": "コードの取得元を選択",
     "enterType": "Enter Type",
     "noScenariosFound": "No scenarios found.",
     "statusColumnToggleInfo": "Use this toggle to Activate/Deactivate a scenario. Only Active scenarios will be used for executing DAST automation.",
@@ -497,7 +496,8 @@
       "enterValue": "値を入力",
       "otpAppId": "バンドルIDまたはパッケージID",
       "otpNote": "エージェントへの指示（任意）",
-      "authenticatorKey": "シークレットキーまたは otpauth:// リンク"
+      "authenticatorKey": "シークレットキーまたは otpauth:// リンク",
+      "codeFrom": "コードの取得元を選択"
     },
     "otpSources": {
       "authenticatorKey": "認証キー"

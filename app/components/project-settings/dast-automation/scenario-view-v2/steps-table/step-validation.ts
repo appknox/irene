@@ -52,6 +52,8 @@ const ERR = {
 const OTP_APP_ID = /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$/;
 const OTP_APP_ID_MAX_LENGTH = 255;
 const OTP_NOTE_MAX_LENGTH = 1024;
+const BASE32_KEY = /^[A-Z2-7]+=*$/;
+const TOTP_MIN_KEY_CHARS = 16;
 
 // Apps the agent must never open. Mirrors phoenix and mycroft; keep in sync.
 const OTP_APP_DENIED_IDS = new Set([
@@ -126,9 +128,6 @@ const oneOf =
   (allowed: string[], errKey: string): ValueValidator =>
   ({ trimmed }) =>
     allowed.includes(trimmed.toLowerCase()) ? null : errKey;
-
-const BASE32_KEY = /^[A-Z2-7]+=*$/;
-const TOTP_MIN_KEY_CHARS = 16;
 
 /** Authenticator setup key (base32, spaces allowed) or an otpauth://totp link; the secure mask passes. */
 const authenticatorKey: ValueValidator = ({ raw, trimmed, step }) => {

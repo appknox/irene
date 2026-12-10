@@ -1,5 +1,5 @@
 import type { AkIconVariantType } from 'ak-icons';
-import ENUMS from 'irene/enums';
+import ENUMS, { ENUMS_DISPLAY } from 'irene/enums';
 
 import {
   ScenarioStepAction,
@@ -35,7 +35,7 @@ export type StepPlaceholderKey =
   | 'dastAutomation.stepPlaceholders.otpAppId'
   | 'dastAutomation.stepPlaceholders.otpNote'
   | 'dastAutomation.stepPlaceholders.authenticatorKey'
-  | 'dastAutomation.otpCodeFrom';
+  | 'dastAutomation.stepPlaceholders.codeFrom';
 
 export type DirectionLabelKey =
   | 'dastAutomation.directions.up'
@@ -137,7 +137,7 @@ export const STEP_ACTION_CONFIGS: StepActionConfig[] = [
     label: 'dastAutomation.stepActions.fetchOtp',
     icon: 'key',
     valueKind: 'otp',
-    valuePlaceholder: 'dastAutomation.otpCodeFrom',
+    valuePlaceholder: 'dastAutomation.stepPlaceholders.codeFrom',
     defaultMetadata: { source: 'app' },
   },
   // Temporarily disabled until the drag step value format is finalized.
@@ -198,6 +198,17 @@ export const ANDROID_OTP_APPS: OtpAppOption[] = [
   { label: 'Bitwarden Authenticator', value: 'com.bitwarden.authenticator' },
 ];
 
+const withPlatformSuffix = (apps: OtpAppOption[], platform: number) =>
+  apps.map((app) => ({
+    ...app,
+    label: `${app.label} (${ENUMS_DISPLAY.PLATFORM[platform]})`,
+  }));
+
+const ALL_PLATFORM_OTP_APPS: OtpAppOption[] = [
+  ...withPlatformSuffix(IOS_OTP_APPS, ENUMS.PLATFORM.IOS),
+  ...withPlatformSuffix(ANDROID_OTP_APPS, ENUMS.PLATFORM.ANDROID),
+];
+
 // ─── Utility Functions ────────────────────────────────────────────────────────
 
 export function configForAction(
@@ -216,13 +227,7 @@ export function otpAppsForPlatform(platform?: number | null): OtpAppOption[] {
     return ANDROID_OTP_APPS;
   }
 
-  const withSuffix = (apps: OtpAppOption[], suffix: string) =>
-    apps.map((app) => ({ ...app, label: `${app.label} (${suffix})` }));
-
-  return [
-    ...withSuffix(IOS_OTP_APPS, 'iOS'),
-    ...withSuffix(ANDROID_OTP_APPS, 'Android'),
-  ];
+  return ALL_PLATFORM_OTP_APPS;
 }
 
 /** True when the identifier is one `otpIdentifierFor` would generate. */
