@@ -1,0 +1,55 @@
+.card {
+  border: 1px solid var(--offensive-security-finding-detail-card-border-color-1);
+  border-radius: var(--offensive-security-finding-detail-card-border-radius-8);
+  background-color: var(
+    --offensive-security-finding-detail-card-background-main
+  );
+  box-shadow: var(--offensive-security-finding-detail-card-box-shadow-3);
+  overflow: hidden;
+}
+
+// The meta and download button wrap under the heading on a narrow screen instead of crushing it
+.card-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.875em 1.25em;
+  border-bottom: 1px solid
+    var(--offensive-security-finding-detail-card-border-color-1);
+
+  h2 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0;
+    flex: 1 1 12em;
+    min-width: 0;
+    color: var(--offensive-security-finding-detail-card-text-primary-color);
+  }
+
+  .meta {
+    font-size: 13px;
+    color: var(--offensive-security-finding-detail-card-text-secondary-color);
+  }
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--offensive-security-finding-detail-card-neutral-grey-500-color);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.card-b {
+  padding: 1.25em;
+
+  // a trailing list, paragraph or attempt keeps its bottom margin out of the card's padding
+  > :last-child {
+    margin-bottom: 0;
+  }
+}

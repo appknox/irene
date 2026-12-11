@@ -1,0 +1,85 @@
+<section
+  local-class='summary-card'
+  data-test-offensiveSecurity-newAssessment-summary
+>
+  <div local-class='summary-header'>
+    <AkTypography
+      @variant='subtitle1'
+      @fontWeight='bold'
+      local-class='summary-title'
+      data-test-offensiveSecurity-newAssessment-summaryTitle
+    >
+      {{t 'offensiveSecurity.readyToBegin'}}
+    </AkTypography>
+  </div>
+
+  <ul local-class='summary-list'>
+    <OffensiveSecurity::NewAssessment::Summary::Item
+      @state={{this.buildState}}
+      @label={{t 'offensiveSecurity.uploadBuild'}}
+      @value={{this.buildValue}}
+      @sub={{this.buildSub}}
+      data-test-offensiveSecurity-newAssessment-summaryBuild
+    />
+
+    <OffensiveSecurity::NewAssessment::Summary::Item
+      @state={{this.typeState}}
+      @label={{t 'offensiveSecurity.assessmentType'}}
+      @value={{this.typeValue}}
+      @sub={{this.typeSub}}
+      data-test-offensiveSecurity-newAssessment-summaryType
+    />
+
+    <OffensiveSecurity::NewAssessment::Summary::Item
+      @state={{this.credentialsState}}
+      @label={{t 'offensiveSecurity.testCredentials'}}
+      @value={{this.credentialsValue}}
+      @sub={{this.credentialsSub}}
+      data-test-offensiveSecurity-newAssessment-summaryCredentials
+    >
+      <:chip>
+        <span
+          local-class='optional-tag'
+          data-test-offensiveSecurity-newAssessment-summaryOptional
+        >
+          {{t 'optional'}}
+        </span>
+      </:chip>
+    </OffensiveSecurity::NewAssessment::Summary::Item>
+  </ul>
+
+  <div local-class='summary-footer'>
+    <AkStack @width='full' @alignItems='center'>
+      <AkButton
+        @variant='filled'
+        @color='primary'
+        @type='button'
+        @loading={{@isStartingAssessment}}
+        @disabled={{@isBeginDisabled}}
+        local-class='begin-btn'
+        data-test-offensiveSecurity-newAssessment-beginAssessmentBtn
+        {{on 'click' @onBegin}}
+      >
+        <:leftIcon>
+          <AkSvg::PlayOutline />
+        </:leftIcon>
+
+        <:default>{{t 'offensiveSecurity.beginAssessment'}}</:default>
+      </AkButton>
+    </AkStack>
+
+    <UploadApp::Status @inline={{true}} @isOffsec={{true}} as |status|>
+      {{#unless status.isActive}}
+        <AkTypography
+          @variant='body3'
+          @color='textSecondary'
+          class='offsec-prose'
+          local-class='begin-help'
+          data-test-offensiveSecurity-newAssessment-beginAssessmentHelp
+        >
+          {{this.beginHelpText}}
+        </AkTypography>
+      {{/unless}}
+    </UploadApp::Status>
+  </div>
+</section>

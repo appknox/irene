@@ -1,8 +1,9 @@
-import { render } from '@ember/test-helpers';
+import { find, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupRenderingTest } from 'ember-qunit';
 import styles from 'irene/components/ak-stack/index.scss';
 import { module, test } from 'qunit';
+import { computedFlexAlignment } from 'irene/tests/helpers/computed-style';
 
 module('Integration | Component | ak-stack', function (hooks) {
   setupRenderingTest(hooks);
@@ -95,10 +96,12 @@ module('Integration | Component | ak-stack', function (hooks) {
       assert
         .dom('[data-test-ak-stack]')
         .exists()
-        .hasClass(styles[`ak-stack-alignitems-${this.alignItems}`])
-        .hasStyle({
-          'align-items': this.alignItems,
-        });
+        .hasClass(styles[`ak-stack-alignitems-${this.alignItems}`]);
+
+      assert.strictEqual(
+        computedFlexAlignment(find('[data-test-ak-stack]'), 'alignItems'),
+        this.alignItems
+      );
     }
   );
 
@@ -142,10 +145,12 @@ module('Integration | Component | ak-stack', function (hooks) {
       assert
         .dom('[data-test-ak-stack]')
         .exists()
-        .hasClass(styles[`ak-stack-justifycontent-${this.justifyContent}`])
-        .hasStyle({
-          'justify-content': this.justifyContent,
-        });
+        .hasClass(styles[`ak-stack-justifycontent-${this.justifyContent}`]);
+
+      assert.strictEqual(
+        computedFlexAlignment(find('[data-test-ak-stack]'), 'justifyContent'),
+        this.justifyContent
+      );
     }
   );
 

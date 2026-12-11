@@ -19,14 +19,33 @@
     padding: 0.75em 0;
 
     .show-more-icon {
-      font-size: 1.5rem !important;
+      font-size: 24px !important;
     }
   }
 }
 
-.file-summary-more-menu-btn {
-  padding: 0.5em;
-  min-width: 34px;
+.target-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--offensive-security-scan-results-text-primary-color);
+}
+
+.target-package {
+  font-size: 13px;
+  line-height: normal;
+}
+
+.target-id,
+.target-id strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--offensive-security-scan-results-text-primary-color);
+}
+
+.target-platform {
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .failure-banner {
@@ -35,25 +54,564 @@
   color: var(--offensive-security-finding-detail-exploited-color);
 }
 
-.section-label {
-  color: var(--offensive-security-scan-results-label-color);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 0.786em;
+.run-card {
+  background-color: var(--offensive-security-scan-results-card-bg-color);
+  border: var(--offensive-security-scan-results-card-border);
+  border-radius: 0.71429em;
+  padding: 1.71429em;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  @media (max-width: 600px) {
+    padding: 1.14286em;
+  }
 }
 
-.run-split-side {
-  flex: 0 0 320px;
+// Wraps rather than squeezing: the actions drop below the title once it can't keep its basis
+.run-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85714em 1.71429em;
+  width: 100%;
+}
+
+.run-title-group {
+  flex: 1 1 16em;
   min-width: 0;
 }
 
-// The log is the wide half; below tablet the two halves stack.
-@media (max-width: 1024px) {
-  .run-split {
-    flex-direction: column;
+.run-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--offensive-security-scan-results-text-primary-color);
+}
+
+.run-subtitle {
+  margin: 0.14286em 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--offensive-security-scan-results-text-secondary-color);
+}
+
+.run-card-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.85714em;
+}
+
+.run-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  width: 100%;
+  margin-top: 1.42857em;
+  gap: 1.42857em;
+  align-items: stretch;
+
+  &.is-done {
+    margin-top: 1.71429em;
+  }
+}
+
+.run-logs-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.run-device-col {
+  position: sticky;
+  top: 1rem;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+
+.device-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(
+    --offensive-security-scan-results-color-rgba-0-0-0-0-5-bg-color
+  );
+  z-index: 1299;
+  border: none;
+  cursor: default;
+}
+
+.device-panel {
+  background-color: var(--offensive-security-scan-results-background-main);
+  border: 1px solid var(--offensive-security-scan-results-border-color-1);
+  border-radius: 0.71429em;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+
+  &.is-expanded {
+    position: fixed;
+    // centred in the space under the 56px app bar
+    top: calc(50% + 28px);
+    left: 50%;
+    transform: translate(-50%, -50%);
+    // hugs the device: wide for a landscape stream, tall for a portrait one
+    width: max-content;
+    min-width: min(92vw, 360px);
+    max-width: 92vw;
+    height: auto;
+
+    // a sideways device sits in a wide, steady card
+    &.is-landscape {
+      width: min(92vw, 1100px);
+    }
+    max-height: calc(100vh - 56px - 32px);
+    // a zoomed-in window can be shorter than the device; the card scrolls instead of shrinking it
+    overflow: auto;
+    z-index: 1300;
+    border: 0;
+    box-shadow: var(--offensive-security-scan-results-box-shadow-6);
+
+    .phone-frame {
+      width: 283px;
+      height: 576px;
+      border-radius: 3.42857em;
+
+      .phone-screen {
+        border-radius: 3em;
+      }
+
+      &.is-android {
+        width: 280px;
+        height: 570px;
+        border-width: 7px;
+        border-radius: 1.85714em;
+
+        .phone-screen {
+          border-radius: 0;
+        }
+      }
+    }
+  }
+}
+
+.device-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.57143em;
+  width: 100%;
+  padding: 1em 1.14286em;
+  box-sizing: border-box;
+}
+
+.device-title-group {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.57143em;
+  min-width: 0;
+}
+
+.device-title {
+  flex-shrink: 0;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--offensive-security-scan-results-text-primary-color);
+}
+
+.title-divider {
+  width: 1px;
+  height: 16px;
+  flex-shrink: 0;
+  background-color: var(
+    --offensive-security-scan-results-border-color-2-bg-color
+  );
+}
+
+.collapse-panel-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: var(
+    --offensive-security-scan-results-border-radius-6
+  ) !important;
+  background-color: transparent !important;
+  color: var(
+    --offensive-security-scan-results-neutral-grey-600-color
+  ) !important;
+
+  &:hover {
+    color: var(--offensive-security-scan-results-text-primary-color) !important;
+    background-color: var(
+      --offensive-security-scan-results-neutral-grey-100-bg-color
+    ) !important;
   }
 
-  .run-split-side {
-    flex: 1 1 auto;
+  .expand-icon-svg {
+    display: block;
+    flex-shrink: 0;
   }
+}
+
+.device-status-pill {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.42857em;
+  padding: 0.35714em 0.71429em;
+  border-radius: var(--offensive-security-scan-results-border-radius-capsule);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--offensive-security-scan-results-neutral-grey-700-color);
+  background-color: var(
+    --offensive-security-scan-results-neutral-grey-100-bg-color
+  );
+
+  &.is-live {
+    color: var(--offensive-security-scan-results-color-1f7a17);
+    background-color: var(
+      --offensive-security-scan-results-color-e6f6e4-bg-color
+    );
+  }
+}
+
+.device-status-label {
+  white-space: nowrap;
+}
+
+.device-status-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(
+    --offensive-security-scan-results-neutral-grey-500-bg-color
+  );
+
+  .is-live & {
+    background-color: var(
+      --offensive-security-scan-results-color-3ddc4a-bg-color
+    );
+    animation: live-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes live-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.phone-frame-wrapper {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 1.71429em 1.42857em;
+  box-sizing: border-box;
+  background-color: var(
+    --offensive-security-scan-results-neutral-grey-50-bg-color
+  );
+}
+
+.phone-device {
+  position: relative;
+  display: flex;
+  align-self: stretch;
+  max-height: 640px;
+
+  // The upright device is turned a quarter turn when the stream is landscape
+  &.is-landscape {
+    position: relative;
+    align-self: center;
+
+    .phone-rotor {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-90deg);
+    }
+
+    .phone-frame {
+      min-height: 0;
+    }
+  }
+}
+
+.phone-rotor {
+  display: flex;
+}
+
+.phone-frame {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: 236px;
+  height: 100%;
+  min-height: 480px;
+  padding: 0.35714em;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 2.85714em;
+  background: linear-gradient(
+    145deg,
+    var(--offensive-security-scan-results-color-6b6f78-bg-color) 0%,
+    var(--offensive-security-scan-results-color-2a2c31-bg-color) 45%,
+    var(--offensive-security-scan-results-color-141518-bg-color) 100%
+  );
+  box-shadow: var(--offensive-security-scan-results-box-shadow-4);
+  transition:
+    width 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.side-button {
+  position: absolute;
+  width: 3px;
+  background-color: var(
+    --offensive-security-scan-results-neutral-grey-700-bg-color
+  );
+
+  &.volume-up,
+  &.volume-down {
+    left: -3px;
+    border-radius: 2px 0 0 2px;
+  }
+
+  &.volume-up {
+    top: 96px;
+    height: 28px;
+  }
+
+  &.volume-down {
+    top: 136px;
+    height: 52px;
+  }
+
+  &.power {
+    right: -3px;
+    top: 130px;
+    height: 64px;
+    border-radius: 0 2px 2px 0;
+  }
+}
+
+.dynamic-island {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  z-index: 20;
+  width: 74px;
+  height: 22px;
+  border-radius: 9999px;
+  transform: translateX(-50%);
+  background-color: var(
+    --offensive-security-scan-results-common-black-bg-color
+  );
+}
+
+.phone-frame.is-android {
+  width: 232px;
+  height: 475px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 6px solid
+    var(--offensive-security-scan-results-color-1f242d-border-color);
+  border-radius: 1.71429em;
+  background: var(--offensive-security-scan-results-common-black-bg-color);
+  box-shadow: var(--offensive-security-scan-results-box-shadow-5);
+
+  .phone-screen {
+    height: calc(100% - 13px);
+    padding-bottom: 0.14286em;
+    border-radius: 0;
+  }
+}
+
+.phone-speaker-slit {
+  z-index: 2;
+  flex-shrink: 0;
+  width: 36px;
+  height: 4px;
+  margin: 0.35714em auto 0.28571em;
+  border-radius: 2px;
+  background-color: var(
+    --offensive-security-scan-results-color-374151-bg-color
+  );
+}
+
+.home-indicator {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  z-index: 20;
+  width: 84px;
+  height: 4px;
+  border-radius: 9999px;
+  transform: translateX(-50%);
+  background-color: var(
+    --offensive-security-scan-results-neutral-grey-600-bg-color
+  );
+
+  &.is-on-screen {
+    background-color: var(
+      --offensive-security-scan-results-neutral-grey-900-bg-color
+    );
+  }
+}
+
+.screen-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: linear-gradient(
+    120deg,
+    var(--offensive-security-scan-results-color-rgba-255-255-255-0-1-bg-color)
+      0%,
+    var(--offensive-security-scan-results-color-rgba-255-255-255-0-bg-color) 38%
+  );
+}
+
+.phone-screen {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: 2.5em;
+  background-color: var(
+    --offensive-security-scan-results-common-black-bg-color
+  );
+}
+
+.device-screen-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  pointer-events: none;
+  user-select: none;
+
+  // noVNC's own screen div always spans the whole screen area, and never scrolls
+  > div > div {
+    position: absolute !important;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    background: var(
+      --offensive-security-scan-results-common-black-bg-color
+    ) !important;
+  }
+
+  // The frame already has the stream's aspect ratio, so the canvas fills it exactly
+  &.is-fitted {
+    canvas {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: auto;
+      // stream margins are pushed out of the frame by a wider canvas
+      left: calc(var(--crop-left, 0) * -100%);
+      display: block;
+      margin: 0 !important;
+      width: calc(100% * var(--crop-scale, 1)) !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      object-fit: fill !important;
+    }
+  }
+
+  // The screen is upright inside the turned device, so a landscape stream is turned back
+  &.is-fitted.is-landscape canvas {
+    position: absolute !important;
+    top: 50%;
+    left: 50%;
+    width: 100cqh !important;
+    height: 100cqw !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: fill !important;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+
+.device-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  height: 100%;
+  gap: 0.85714em;
+  font-size: 13px;
+  color: var(--offensive-security-scan-results-neutral-grey-400-color);
+}
+
+.device-placeholder-icon {
+  font-size: 26px !important;
+  color: inherit;
+}
+
+.device-placeholder-text {
+  font-size: 13px;
+  color: inherit;
+}
+
+@media (max-width: 1024px) {
+  .run-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .run-device-col {
+    width: 100%;
+    position: static;
+  }
+}
+
+.device-ended-text {
+  margin: 0;
+  padding: 0 1.71429em;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--offensive-security-scan-results-common-white-color);
 }

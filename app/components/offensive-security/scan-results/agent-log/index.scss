@@ -18,7 +18,7 @@
     max-width: none;
     max-height: none;
     z-index: 1200;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    box-shadow: var(--offensive-security-scan-results-agent-log-box-shadow-3);
     display: flex;
     flex-direction: column;
 
@@ -44,6 +44,146 @@
       height: 100%;
     }
   }
+
+  &.is-embedded {
+    padding: 0 !important;
+    gap: 0 !important;
+    background-color: var(
+      --offensive-security-scan-results-agent-log-color-16181d-bg-color
+    );
+    border: 0;
+    border-radius: 0.71429em;
+    min-height: 520px;
+
+    .log-header {
+      margin: 0;
+      padding: 1.14286em 1.71429em;
+    }
+
+    .log-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(
+        --offensive-security-scan-results-agent-log-common-white-color
+      );
+    }
+
+    .scroll-nav-btn,
+    .expand-btn {
+      width: 30px !important;
+      min-width: 30px !important;
+      height: 30px !important;
+      padding: 0 !important;
+      border-radius: var(
+        --offensive-security-scan-results-agent-log-border-radius-6
+      ) !important;
+      // The log panel has a dark background, so these use light text colours
+      color: var(
+        --offensive-security-scan-results-agent-log-color-b7bdc8
+      ) !important;
+      opacity: 1;
+
+      &:hover {
+        color: var(
+          --offensive-security-scan-results-agent-log-common-white-color
+        ) !important;
+        background-color: var(
+          --offensive-security-scan-results-agent-log-color-rgba-255-255-255-0-1-bg-color
+        ) !important;
+      }
+    }
+
+    .log-body-container {
+      // Its only child is absolutely positioned, so it must stretch to the card
+      // width itself or it collapses to nothing and hides the whole log
+      align-self: stretch;
+      box-sizing: border-box;
+      width: calc(100% - 48px);
+      margin: 0 1.71429em 1.71429em;
+      border-top: 1px solid
+        var(
+          --offensive-security-scan-results-agent-log-color-rgba-255-255-255-0-1-border-color
+        );
+    }
+
+    .log-pane {
+      background-color: transparent;
+      padding: 1.14286em 0 0;
+      font-size: 13px;
+      line-height: 22px;
+      border-radius: 0;
+    }
+
+    // Fill the card (it stretches to the device panel) so the scrollbar sits at its bottom edge
+    &:not(.is-expanded) {
+      .log-body-container {
+        min-height: 380px;
+      }
+
+      .log-pane {
+        position: absolute;
+        inset: 0;
+        min-height: 0;
+        max-height: none;
+      }
+    }
+  }
+}
+
+@keyframes streaming-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.streaming-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.57143em;
+  font-size: 13px;
+  padding: 0.28571em 0.85714em;
+  border-radius: var(
+    --offensive-security-scan-results-agent-log-border-radius-capsule
+  );
+  color: var(--offensive-security-scan-results-agent-log-color-e5e7eb);
+  background-color: var(
+    --offensive-security-scan-results-agent-log-color-rgba-255-255-255-0-1-bg-color
+  );
+  user-select: none;
+}
+
+.streaming-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(
+    --offensive-security-scan-results-agent-log-color-3ddc4a-bg-color
+  );
+  animation: streaming-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  &.dot-waiting,
+  &.dot-finished,
+  &.dot-failed {
+    animation: none;
+  }
+
+  &.dot-waiting {
+    background-color: var(
+      --offensive-security-scan-results-agent-log-neutral-grey-500-bg-color
+    );
+  }
+
+  &.dot-finished {
+    background-color: var(
+      --offensive-security-scan-results-agent-log-color-3ddc4a-bg-color
+    );
+  }
+
+  &.dot-failed {
+    background-color: var(
+      --offensive-security-scan-results-agent-log-color-f56565-bg-color
+    );
+  }
 }
 
 .log-backdrop {
@@ -66,7 +206,7 @@
 }
 
 .line-count-badge {
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
   background-color: var(--neutral-grey-200);
@@ -91,6 +231,11 @@
   }
 }
 
+.expand-icon-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
 .log-body-container {
   position: relative;
   width: 100%;
@@ -102,15 +247,10 @@
 
 // The card is as tall as the summary column beside it, so the log body claims
 // the leftover height instead of leaving a void under a short log.
-.log-placeholder,
 .log-pane {
   flex: 1 1 auto;
   width: 100%;
   min-height: 320px;
-}
-
-.log-placeholder {
-  text-align: center;
 }
 
 .log-pane {
@@ -118,10 +258,9 @@
   overflow-x: auto;
   overflow-y: auto;
   padding: 1em;
-  border-radius: var(--offensive-security-agent-log-border-radius);
-  background-color: var(--offensive-security-agent-log-bg-color);
-  color: var(--offensive-security-agent-log-color);
-  font-family: monospace;
+  border-radius: var(--offensive-security-scan-results-agent-log-border-radius);
+  background-color: var(--offensive-security-scan-results-agent-log-bg-color);
+  color: var(--offensive-security-scan-results-agent-log-color);
   font-size: 0.786em;
   line-height: 1.6;
   scroll-behavior: smooth;
@@ -133,19 +272,19 @@
   word-break: normal;
 
   &.accent {
-    color: var(--offensive-security-agent-log-accent-color);
+    color: var(--offensive-security-scan-results-agent-log-accent-color);
   }
 
   &.error {
-    color: var(--offensive-security-agent-log-error-color);
+    color: var(--offensive-security-scan-results-agent-log-error-color);
   }
 
   &.success {
-    color: var(--offensive-security-agent-log-success-color);
+    color: var(--offensive-security-scan-results-agent-log-success-color);
   }
 
   &.dim {
-    color: var(--offensive-security-agent-log-dim-color);
+    color: var(--offensive-security-scan-results-agent-log-dim-color);
   }
 }
 
@@ -158,16 +297,14 @@
   }
 }
 
-
 .log-link-row {
   margin-top: 0.75rem;
 }
 
 .log-direct-link {
-  color: var(--primary-color, #f44336);
+  color: var(--offensive-security-scan-results-agent-log-link-color);
   text-decoration: underline;
-  font-family: var(--font-family);
-  font-size: 0.8125rem;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 

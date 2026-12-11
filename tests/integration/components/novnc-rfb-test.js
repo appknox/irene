@@ -3,6 +3,13 @@ import { hbs } from 'ember-cli-htmlbars';
 import { setupRenderingTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 
+import {
+  RfbStubWebSocket,
+  RfbStubResizeObserver,
+  rfbReplaceGlobal,
+  rfbCaptureInstances,
+} from 'irene/tests/helpers/rfb-stubs';
+
 const SEL = {
   container: '[data-test-NovncRfb-canvasContainer]',
   canvas: '[data-test-NovncRfb-canvasContainer] canvas',
@@ -13,6 +20,7 @@ const TEMPLATE = hbs`
     @deviceFarmURL={{this.deviceFarmURL}}
     @allowInteraction={{this.allowInteraction}}
     @containCanvas={{this.containCanvas}}
+    @highQuality={{this.highQuality}}
   />
 `;
 
@@ -24,6 +32,7 @@ module('Integration | Component | novnc-rfb', function (hooks) {
       deviceFarmURL: null,
       allowInteraction: false,
       containCanvas: false,
+      highQuality: false,
     });
   });
 
@@ -70,4 +79,34 @@ module('Integration | Component | novnc-rfb', function (hooks) {
 
     assert.dom(SEL.canvas).doesNotExist();
   });
+
+  test.each(
+    'passes @highQuality to the connection as the noVNC quality level',
+    [
+      { highQuality: true, qualityLevel: 9 },
+      { highQuality: false, qualityLevel: 6 },
+    ],
+    async function (assert, { highQuality, qualityLevel }) {
+      const rfbInstances = [];
+      RfbStubWebSocket.sockets = [];
+
+      const restores = [
+        rfbReplaceGlobal('WebSocket', RfbStubWebSocket),
+        rfbReplaceGlobal('ResizeObserver', RfbStubResizeObserver),
+        rfbCaptureInstances(rfbInstances),
+      ];
+
+      this.setProperties({
+        deviceFarmURL: 'ws://device-farm.test/socket',
+        highQuality,
+      });
+
+      await render(TEMPLATE);
+
+      restores.forEach((restore) => restore());
+
+      assert.strictEqual(rfbInstances.length, 1);
+      assert.strictEqual(rfbInstances[0].qualityLevel, qualityLevel);
+    }
+  );
 });

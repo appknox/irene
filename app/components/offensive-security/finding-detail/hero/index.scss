@@ -1,0 +1,161 @@
+.hero {
+  border: 1px solid var(--offensive-security-finding-detail-hero-border-color-1);
+  border-radius: var(--offensive-security-finding-detail-hero-border-radius-8);
+  background-color: var(
+    --offensive-security-finding-detail-hero-background-main
+  );
+  box-shadow: var(--offensive-security-finding-detail-hero-box-shadow-3);
+  overflow: hidden;
+  margin-bottom: 1.5em;
+}
+
+.hero-grid {
+  display: block;
+}
+
+.hero-main {
+  padding: 1.25em;
+}
+
+.kicker {
+  font-size: 13px;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--offensive-security-finding-detail-hero-warn-dark-color);
+  margin: 0 0 0.375em;
+}
+
+.kicker-sep {
+  margin: 0 0.25em;
+  opacity: 0.4;
+}
+
+// Signature ids are one long token; let it break rather than push the hero past a phone's edge
+.kicker-value {
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--offensive-security-finding-detail-hero-text-primary-color);
+  margin: 0 0 0.75em;
+  overflow-wrap: anywhere;
+}
+
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-bottom: 0.75em;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375em;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  padding: 0.28571em 0.57143em;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  &.breach {
+    color: var(--offensive-security-finding-detail-hero-pill-breach-color);
+    border-color: var(
+      --offensive-security-finding-detail-hero-pill-breach-border
+    );
+    background-color: var(
+      --offensive-security-finding-detail-hero-pill-breach-bg
+    );
+
+    .dot {
+      background-color: var(
+        --offensive-security-finding-detail-hero-pill-breach-dot
+      );
+      box-shadow: var(
+        --offensive-security-finding-detail-hero-pill-breach-dot-shadow
+      );
+    }
+  }
+
+  &.defended {
+    color: var(--offensive-security-finding-detail-hero-pill-defended-color);
+    border-color: var(
+      --offensive-security-finding-detail-hero-pill-defended-border
+    );
+    background-color: var(
+      --offensive-security-finding-detail-hero-pill-defended-bg
+    );
+
+    .dot {
+      background-color: var(
+        --offensive-security-finding-detail-hero-pill-defended-dot
+      );
+    }
+  }
+
+  &.ok {
+    color: var(--offensive-security-finding-detail-hero-pill-ok-color);
+    border-color: var(--offensive-security-finding-detail-hero-pill-ok-border);
+    background-color: var(--offensive-security-finding-detail-hero-pill-ok-bg);
+
+    .dot {
+      background-color: var(
+        --offensive-security-finding-detail-hero-pill-ok-dot
+      );
+    }
+  }
+
+  &.neutral {
+    color: var(--offensive-security-finding-detail-hero-text-secondary-color);
+    border-color: var(--offensive-security-finding-detail-hero-border-color-1);
+    background-color: var(
+      --offensive-security-finding-detail-hero-background-light
+    );
+
+    .dot {
+      background-color: var(
+        --offensive-security-finding-detail-hero-text-secondary-color
+      );
+    }
+  }
+
+  &.detected {
+    color: var(--offensive-security-finding-detail-hero-pill-detected-color);
+    border-color: var(
+      --offensive-security-finding-detail-hero-pill-detected-border
+    );
+    background-color: var(
+      --offensive-security-finding-detail-hero-pill-detected-bg
+    );
+
+    .dot {
+      background-color: var(
+        --offensive-security-finding-detail-hero-pill-detected-dot
+      );
+    }
+  }
+}
+
+.lede {
+  color: var(--offensive-security-finding-detail-hero-text-secondary-color);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+}

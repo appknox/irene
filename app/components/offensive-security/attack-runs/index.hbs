@@ -1,104 +1,124 @@
 <AkStack @direction='column' @spacing='3' class='p-3'>
-  {{! Page Header }}
   <div local-class='header-card'>
-    <AkStack
-      @width='full'
-      @justifyContent='space-between'
-      @alignItems='center'
-    >
-      <AkStack @direction='column' @spacing='0.5'>
-        <AkStack @alignItems='center' @spacing='1.5'>
-          <AkTypography
-            @variant='h4'
-            @fontWeight='bold'
-          >
-            {{t 'offensiveSecurity.allTargets'}}
-          </AkTypography>
-        </AkStack>
+    <div local-class='header-text'>
+      <h1
+        local-class='header-title'
+        data-test-offensiveSecurity-attackRuns-title
+      >
+        {{t 'offensiveSecurity.allTargets'}}
+      </h1>
 
-        <AkTypography @variant='body2' @color='textSecondary' class='mt-1'>
-          {{t 'offensiveSecurity.allTargetsSubtitle'}}
-        </AkTypography>
-      </AkStack>
+      <p
+        local-class='header-subtitle'
+        class='offsec-prose'
+        data-test-offensiveSecurity-attackRuns-subtitle
+      >
+        {{t 'offensiveSecurity.allTargetsSubtitle'}}
+      </p>
+    </div>
 
-      {{! Search Box }}
-      <div local-class='search-input'>
-        <AkTextField
-          @placeholder={{t 'offensiveSecurity.searchByTarget'}}
-          @value={{this.searchQuery}}
-          {{on 'input' this.handleSearchChange}}
-          data-test-offensiveSecurity-attackRuns-search
-        >
-          <:leftAdornment>
-            <AkIcon @iconName='search' @color='textSecondary' />
-          </:leftAdornment>
-        </AkTextField>
-      </div>
-    </AkStack>
+    <div local-class='search-input'>
+      <AkTextField
+        @placeholder={{t 'offensiveSecurity.searchByTarget'}}
+        @value={{this.searchQuery}}
+        {{on 'input' this.handleSearchChange}}
+        data-test-offensiveSecurity-attackRuns-search
+      >
+        <:leftAdornment>
+          <AkIcon @iconName='search' @color='textSecondary' />
+        </:leftAdornment>
+      </AkTextField>
+    </div>
   </div>
 
-  {{! 4 Metric Summary Stat Cards }}
   <div local-class='metric-cards-grid'>
-    {{! Card 1: Total Runs }}
-    <div local-class='metric-card'>
+    <div
+      local-class='metric-card'
+      data-test-offensiveSecurity-attackRuns-metricCard='total'
+    >
       <div local-class='stat-icon-box stat-icon-pink'>
         <AkIcon @iconName='trending-up' @size='small' />
       </div>
-      <div local-class='stat-details'>
-        <span local-class='stat-label'>{{t 'offensiveSecurity.totalRuns'}}</span>
-        <span
-          local-class='stat-number'
-          data-test-offensiveSecurity-attackRuns-totalRuns
-        >{{this.totalRunsDisplay}}</span>
-        <span local-class='stat-subtext'>{{t 'offensiveSecurity.allTime'}}</span>
-      </div>
+      <span
+        local-class='stat-label'
+        data-test-offensiveSecurity-attackRuns-metricLabel
+      >{{t 'offensiveSecurity.totalRuns'}}</span>
+      <span
+        local-class='stat-number'
+        data-test-offensiveSecurity-attackRuns-totalRuns
+      >{{this.totalRunsDisplay}}</span>
+      <span
+        local-class='stat-subtext'
+        data-test-offensiveSecurity-attackRuns-metricSubtext
+      >{{t 'offensiveSecurity.allTime'}}</span>
     </div>
 
-    {{! Card 2: Running }}
-    <div local-class='metric-card'>
+    <div
+      local-class='metric-card'
+      data-test-offensiveSecurity-attackRuns-metricCard='running'
+    >
       <div
-        local-class='stat-icon-box stat-icon-blue {{unless this.hasRunningScans "paused"}}'
+        local-class='stat-icon-box stat-icon-blue {{unless
+          this.hasRunningScans
+          "paused"
+        }}'
       >
         <AkLoader @size={{14}} />
       </div>
-      <div local-class='stat-details'>
-        <span local-class='stat-label'>{{t 'offensiveSecurity.status.running'}}</span>
-        <span
-          local-class='stat-number'
-          data-test-offensiveSecurity-attackRuns-runningCount
-        >{{this.runningCount}}</span>
-        <span local-class='stat-subtext'>{{t 'offensiveSecurity.inProgress'}}</span>
-      </div>
+      <span
+        local-class='stat-label'
+        data-test-offensiveSecurity-attackRuns-metricLabel
+      >{{t 'offensiveSecurity.status.running'}}</span>
+      <span
+        local-class='stat-number'
+        data-test-offensiveSecurity-attackRuns-runningCount
+      >{{this.runningCount}}</span>
+      <span
+        local-class='stat-subtext'
+        data-test-offensiveSecurity-attackRuns-metricSubtext
+      >{{t 'offensiveSecurity.currentlyRunning'}}</span>
     </div>
 
-    {{! Card 3: Completed }}
-    <div local-class='metric-card'>
+    <div
+      local-class='metric-card'
+      data-test-offensiveSecurity-attackRuns-metricCard='completed'
+    >
       <div local-class='stat-icon-box stat-icon-green'>
         <AkIcon @iconName='check-circle-outline' @size='small' />
       </div>
-      <div local-class='stat-details'>
-        <span local-class='stat-label'>{{t 'offensiveSecurity.status.completed'}}</span>
-        <span
-          local-class='stat-number'
-          data-test-offensiveSecurity-attackRuns-completedCount
-        >{{this.completedCount}}</span>
-        <span local-class='stat-subtext'>{{t 'offensiveSecurity.successfullyFinished'}}</span>
-      </div>
+      <span
+        local-class='stat-label'
+        data-test-offensiveSecurity-attackRuns-metricLabel
+      >{{t 'offensiveSecurity.status.completed'}}</span>
+      <span
+        local-class='stat-number'
+        data-test-offensiveSecurity-attackRuns-completedCount
+      >{{this.completedCount}}</span>
+      <span
+        local-class='stat-subtext'
+        data-test-offensiveSecurity-attackRuns-metricSubtext
+      >{{t 'offensiveSecurity.successfullyFinished'}}</span>
     </div>
 
-    {{! Card 4: Failed }}
-    <div local-class='metric-card'>
+    <div
+      local-class='metric-card'
+      data-test-offensiveSecurity-attackRuns-metricCard='failed'
+    >
       <div local-class='stat-icon-box stat-icon-red'>
         <AkIcon @iconName='cancel' @size='small' />
       </div>
-      <div local-class='stat-details'>
-        <span local-class='stat-label'>{{t 'offensiveSecurity.status.failed'}}</span>
-        <span
-          local-class='stat-number'
-          data-test-offensiveSecurity-attackRuns-failedCount
-        >{{this.failedCount}}</span>
-        <span local-class='stat-subtext'>{{t 'offensiveSecurity.withErrors'}}</span>
-      </div>
+      <span
+        local-class='stat-label'
+        data-test-offensiveSecurity-attackRuns-metricLabel
+      >{{t 'offensiveSecurity.status.failed'}}</span>
+      <span
+        local-class='stat-number'
+        data-test-offensiveSecurity-attackRuns-failedCount
+      >{{this.failedCount}}</span>
+      <span
+        local-class='stat-subtext'
+        data-test-offensiveSecurity-attackRuns-metricSubtext
+      >{{t 'offensiveSecurity.withErrors'}}</span>
     </div>
   </div>
 
@@ -108,7 +128,7 @@
     @totalItems={{this.totalCount}}
     @nextAction={{this.handlePrevNextAction}}
     @prevAction={{this.handlePrevNextAction}}
-    @itemPerPageOptions={{array 25 50 100}}
+    @itemPerPageOptions={{array 10 25 50}}
     @defaultLimit={{this.limit}}
     @offset={{this.offset}}
     as |pgc|
@@ -127,11 +147,20 @@
       >
         <AkSvg::NoResult />
 
-        <AkTypography @variant='body1' @fontWeight='medium'>
+        <AkTypography
+          @variant='body1'
+          @fontWeight='medium'
+          data-test-offensiveSecurity-attackRuns-emptyStateTitle
+        >
           {{t 'offensiveSecurity.noTargetsYet'}}
         </AkTypography>
 
-        <AkTypography @variant='body2' @color='textSecondary'>
+        <AkTypography
+          @variant='body2'
+          @color='textSecondary'
+          class='offsec-prose'
+          data-test-offensiveSecurity-attackRuns-emptyStateSubtitle
+        >
           {{t 'offensiveSecurity.noTargetsYetSubtitle'}}
         </AkTypography>
       </AkStack>
@@ -144,8 +173,10 @@
         >
           <t.head
             @sorts={{this.sorts}}
+            @sortFunction={{this.keepRowOrder}}
             @onUpdateSorts={{this.updateSorts}}
             @columns={{this.columns}}
+            @scrollIndicators='horizontal'
             as |h|
           >
             <h.row as |r|>
@@ -157,26 +188,35 @@
                       @onPlatformChange={{this.handlePlatformFilterChange}}
                       @selectedResilience={{this.resilienceFilter}}
                       @onResilienceChange={{this.handleResilienceFilterChange}}
-                      @selectedStatus={{this.selectedStatusFilter}}
+                      @selectedStatus={{this.statusFilter}}
                       @onStatusChange={{this.handleStatusFilterChange}}
+                      @selectedScanType={{this.scanTypeFilter}}
+                      @onScanTypeChange={{this.handleScanTypeFilterChange}}
                     />
                   {{/let}}
                 {{else}}
-                  {{column.name}}
+                  <AkTypography
+                    @variant='subtitle2'
+                    @align={{or column.textAlign 'inherit'}}
+                    @noWrap={{true}}
+                    data-test-offensiveSecurity-attackRuns-columnHeader
+                  >
+                    {{column.name}}
 
-                  {{#if (this.isSortableColumn column.valuePath)}}
-                    <AkIcon
-                      {{style verticalAlign='middle'}}
-                      @iconName='arrow-upward'
-                      @size='small'
-                      local-class='sort-icon {{unless
-                        (this.isColumnSortedAsc column.valuePath)
-                        "sort-icon-desc"
-                      }}'
-                      data-test-offensiveSecurity-attackRuns-dateHeader-sortToggle
-                      data-test-offensiveSecurity-attackRuns-dateHeader-sortIcon
-                    />
-                  {{/if}}
+                    {{#if (this.isSortableColumn column.valuePath)}}
+                      <AkIcon
+                        {{style verticalAlign='middle'}}
+                        @iconName='arrow-upward'
+                        @size='small'
+                        local-class='sort-icon {{unless
+                          (this.isColumnSortedAsc column.valuePath)
+                          "sort-icon-desc"
+                        }}'
+                        data-test-offensiveSecurity-attackRuns-dateHeader-sortToggle
+                        data-test-offensiveSecurity-attackRuns-dateHeader-sortIcon
+                      />
+                    {{/if}}
+                  </AkTypography>
                 {{/if}}
               </r.cell>
             </h.row>
@@ -201,6 +241,7 @@
                       @noWrap={{true}}
                       @align={{or r.columnValue.textAlign 'inherit'}}
                       title={{value}}
+                      data-test-offensiveSecurity-attackRuns-cellValue
                     >
                       {{if (or value (eq value 0)) value '—'}}
                     </AkTypography>
@@ -223,19 +264,14 @@
           >
             <AkSvg::NoResult />
 
-            {{#if this.hasFiltersApplied}}
-              <AkTypography @variant='body2' @color='textSecondary'>
-                {{t 'offensiveSecurity.noMatchingTargets'}}
-              </AkTypography>
-            {{else}}
-              <AkTypography @variant='body1' @fontWeight='medium'>
-                {{t 'offensiveSecurity.noTargetsYet'}}
-              </AkTypography>
-
-              <AkTypography @variant='body2' @color='textSecondary'>
-                {{t 'offensiveSecurity.noTargetsYetSubtitle'}}
-              </AkTypography>
-            {{/if}}
+            <AkTypography
+              @variant='body2'
+              @color='textSecondary'
+              class='offsec-prose'
+              data-test-offensiveSecurity-attackRuns-noMatchesText
+            >
+              {{t 'offensiveSecurity.noMatchingTargets'}}
+            </AkTypography>
           </AkStack>
         {{/if}}
       </div>

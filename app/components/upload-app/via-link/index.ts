@@ -106,7 +106,7 @@ export default class UploadAppViaLinkComponent extends Component<UploadAppViaLin
         uploadAppUrl.save()
       )) as UploadAppUrlModel;
 
-      this.uploadApp.submissionSet.add(uploadedApp.id);
+      this.uploadApp.trackSubmission(uploadedApp.id);
       this.realtime.incrementProperty('SubmissionCounter');
 
       this.analytics.track({

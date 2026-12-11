@@ -1,6 +1,8 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
+import { service } from '@ember/service';
+import type IntlService from 'ember-intl/services/intl';
 import type OffsecScanModel from 'irene/models/offsec-scan';
 
 export interface AgentLogLine {
@@ -8,16 +10,23 @@ export interface AgentLogLine {
   tone: 'accent' | 'error' | 'success' | 'dim' | '';
 }
 
+export type AgentLogStatus = 'waiting' | 'streaming' | 'finished' | 'failed';
+
 export interface OffensiveSecurityScanResultsAgentLogSignature {
   Args: {
     scan: OffsecScanModel;
     lines: string[];
     loadFailed?: boolean;
     isLoading?: boolean;
+    isEmbedded?: boolean;
   };
 }
 
 export default class OffensiveSecurityScanResultsAgentLogComponent extends Component<OffensiveSecurityScanResultsAgentLogSignature> {
+  @service declare intl: IntlService;
+  @service('browser/window') declare window: Window;
+  @service('browser/document') declare document: Document;
+
   @tracked dotCount = 1;
   @tracked isExpanded = false;
   @tracked isScrolledUp = false;
@@ -36,7 +45,7 @@ export default class OffensiveSecurityScanResultsAgentLogComponent extends Compo
       this.dotCount = (this.dotCount % 3) + 1;
     }, 500);
 
-    window.addEventListener('keydown', this.handleDocumentKeyDown);
+    this.window.addEventListener('keydown', this.handleDocumentKeyDown);
   }
 
   willDestroy(): void {
@@ -44,8 +53,8 @@ export default class OffensiveSecurityScanResultsAgentLogComponent extends Compo
     if (this.dotsTimer) {
       clearInterval(this.dotsTimer);
     }
-    window.removeEventListener('keydown', this.handleDocumentKeyDown);
-    document.body.style.overflow = '';
+    this.window.removeEventListener('keydown', this.handleDocumentKeyDown);
+    this.document.body.style.overflow = '';
   }
 
   @action
@@ -60,9 +69,9 @@ export default class OffensiveSecurityScanResultsAgentLogComponent extends Compo
   toggleExpand(): void {
     this.isExpanded = !this.isExpanded;
     if (this.isExpanded) {
-      document.body.style.overflow = 'hidden';
+      this.document.body.style.overflow = 'hidden';
     } else {
-      document.body.style.overflow = '';
+      this.document.body.style.overflow = '';
     }
 
     requestAnimationFrame(() => {
@@ -134,6 +143,29 @@ export default class OffensiveSecurityScanResultsAgentLogComponent extends Compo
     return lines.map((text) => ({ text, tone: toneFor(text) }));
   }
 
+  get logStatus(): AgentLogStatus {
+    const scan = this.args.scan;
+
+    if (scan?.isFailed) {
+      return 'failed';
+    }
+
+    if (scan?.isCompleted) {
+      return 'finished';
+    }
+
+    return scan?.isRunning ? 'streaming' : 'waiting';
+  }
+
+  get logStatusLabel(): string {
+    return {
+      waiting: this.intl.t('offensiveSecurity.logStatusWaiting'),
+      streaming: this.intl.t('offensiveSecurity.logStatusStreaming'),
+      finished: this.intl.t('offensiveSecurity.logStatusFinished'),
+      failed: this.intl.t('failed'),
+    }[this.logStatus];
+  }
+
   get statusMessage() {
     const scan = this.args.scan;
     if (scan?.isNotStarted) {
@@ -167,6 +199,26 @@ export default class OffensiveSecurityScanResultsAgentLogComponent extends Compo
 function toneFor(line: string): AgentLogLine['tone'] {
   if (/^\$\s/.test(line)) {
     return 'accent';
+  }
+
+  // Phase banners from the worker: the rule lines and the "Starting pentest goal" line
+  if (
+    /^={10,}$/.test(line) ||
+    /^\[worker\] (?:Resilience done\. )?Starting pentest goal/.test(line)
+  ) {
+    return 'success';
+  }
+
+  if (line.startsWith('[worker] Goal:')) {
+    return 'accent';
+  }
+
+  if (/^\[worker\] frida bypass script .* prepared/.test(line)) {
+    return 'success';
+  }
+
+  if (line.startsWith('[worker] warning:')) {
+    return 'error';
   }
 
   if (/^✗\s/.test(line)) {

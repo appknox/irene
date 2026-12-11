@@ -10,6 +10,14 @@ export enum ResilienceBandEnum {
   VERY_STRONG = 'very_strong',
 }
 
+/** The run verdict the API states in `summary.verdict`. */
+export enum OffsecRunVerdictEnum {
+  BYPASSED = 'bypassed',
+  RESISTED = 'resisted',
+  NOT_ATTEMPTED = 'not_attempted',
+  ERROR = 'error',
+}
+
 export const BAND_TO_RISK_RATING: Record<
   string,
   'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW'
@@ -43,12 +51,255 @@ export interface OffsecScanEmbeddedFinding {
   // True when the check fired at runtime (it has a detection backtrace), as opposed to being
   // detected only by static analysis. Distinguishes a triggered check from an untriggered one.
   triggered?: boolean;
+  /** An `OffsecFindingPostureEnum` value; empty on scans synced before the API sent it. */
+  posture?: string;
   outcome: string;
   score: number | null;
   band: string;
   rationale: string;
   order: number;
   evidence_ids: string[];
+}
+
+/** How the session's CVSS score was reached; empty when nothing was scored. */
+export interface OffsecCvssScoring {
+  distinct_scored_findings?: number;
+  /** Distinct findings per band, keyed Critical, High, Medium and Low. */
+  count_by_cvss_severity?: Record<string, number>;
+  /** False when an audit did not run, so the score is a lower bound. */
+  all_findings_audited?: boolean;
+}
+
+/** The audit's CVSS v4 rating of one finding. */
+export interface PentestFindingCvss {
+  version?: string;
+  vector?: string;
+  score?: number;
+  /** Critical, High, Medium or Low. */
+  rating?: string;
+  because?: string;
+}
+
+/** The reviewer's call on a finding: `valid` for a real issue, `fp` for a false positive. */
+export interface PentestFindingAudit {
+  status?: string;
+  reason?: string;
+  cvss?: PentestFindingCvss | null;
+}
+
+/** Something the agent set out to prove for a goal, and how the run settled it. */
+export interface PentestHypothesis {
+  id: string;
+  text: string;
+  /** `app` when it is about the app, `method` when it is about how the agent can test it. */
+  scope?: string;
+  /** confirmed or refuted; anything else is still open. */
+  status?: string;
+  /** True when it came over from an earlier run. */
+  carried?: boolean;
+  /** Ids of the observations that settled it. */
+  evidence?: number[];
+  notebook_id?: string;
+  refuted_because?: string;
+}
+
+export interface PentestFinding {
+  /** F1, F2…; techniques name the findings behind them by this id. */
+  id?: string;
+  pattern?: string;
+  kind?: string;
+  value?: string;
+  redacted?: string;
+  verb?: string;
+  where?: string;
+  quote?: string;
+  observation_id?: number;
+  places?: string[];
+  severity?: number;
+  severity_because?: string[];
+  exploitability?: string;
+  exploitability_because?: string;
+  facts?: string[];
+  reached?: string[];
+  audit?: PentestFindingAudit;
+  /** What the finding means for an attacker, in prose. */
+  review?: string;
+  /** Read from the package before the run started. */
+  pre_run?: boolean;
+  /** Seen when the app launched. */
+  at_launch?: boolean;
+  /** Ids of the techniques that turned it up. */
+  techniques?: string[];
+  /** False when a proof of concept tried and failed to reproduce it. */
+  reproduced?: boolean;
+  poc_reason?: string;
+}
+
+export interface PentestPlan {
+  number: number;
+  status: string;
+  hypothesis: string;
+  steps: string[];
+  reasoning: string;
+  expected: string;
+  rollback?: string;
+  attempt?: number;
+  max_attempts?: number;
+  reason?: string;
+  observations?: number[];
+}
+
+export interface PentestObservation {
+  at?: string;
+  id: number;
+  note: string;
+  step: number;
+  verb: string;
+  state?: number;
+  epoch?: number;
+  params?: Record<string, unknown>;
+  outcome: string;
+  elapsed_ms: number;
+  /** The tool's raw output; can run to megabytes, so it is only ever shown cut short. */
+  output?: string;
+}
+
+/**
+ * How far the agent got on a business risk. When a goal carries one, its detail page uses the
+ * layout for that verdict: exploited and partial share one, the others each have their own.
+ */
+export type GoalVerdict =
+  'exploited' | 'partial' | 'weakness' | 'untested' | 'held';
+
+export interface GoalPathStep {
+  /** The id of the technique this step uses, when it has one. */
+  label?: string | null;
+  text: string;
+  /** The tool the agent called for this step, when the step was read out of a route string. */
+  verb?: string;
+}
+
+/** One way the agent tried for the goal: a single technique, or several chained together. */
+export interface GoalPath {
+  /** The number techniques use to name the paths they were tried on. */
+  number?: number;
+  /** succeeded, spent, abandoned or active; succeeded means the plan saw the evidence it predicted, not that the goal was exploited. */
+  status?: string;
+  type: 'individual' | 'chain';
+  steps: GoalPathStep[];
+  expected?: string;
+  outcome: string;
+  summary?: string;
+  /** Ids of the goal's observations this path recorded. */
+  observations?: number[];
+}
+
+export type GoalTechniqueStatus =
+  'exploited' | 'confirmed' | 'safe' | 'not_tested';
+
+/** One secret the agent recovered: the line it was read from and why it matters. */
+export interface GoalCredential {
+  quote?: string;
+  exploitability_because?: string;
+  severity_because: string[];
+}
+
+/** A technique the agent assessed for a goal, with its result and how to fix it. */
+export interface GoalTechnique {
+  id: string;
+  category: string;
+  name: string;
+  flaw: string;
+  status: GoalTechniqueStatus;
+  description?: string;
+  impact?: string;
+  location?: string;
+  evidence?: string;
+  repro?: string[];
+  fix?: string;
+  fix_steps?: string[];
+  refs?: string[];
+  tried?: string;
+  outcome?: string;
+  safe_result?: string;
+  safe_conclusion?: string;
+  /** The secrets behind a finding; a grouped card lists each one. */
+  credentials?: GoalCredential[];
+  /** Numbers of the paths the technique was tried on. */
+  paths?: number[];
+  /** The findings it turned up; listed in place of the credentials when present. */
+  findings?: PentestFinding[];
+  hypotheses?: PentestHypothesis[];
+  /** The highest-scoring CVSS rating among the findings behind it. */
+  cvss?: PentestFindingCvss;
+  reproduced?: boolean;
+  poc_reason?: string;
+}
+
+/** A value the agent recovered, and the observation it was read in. */
+export interface PentestTechniqueEvidence {
+  pattern?: string;
+  value?: string;
+  observation_id?: number;
+  /** Id of the finding the value belongs to. */
+  finding?: string;
+}
+
+/** A technique as the agent reports it, before resolveGoalView turns it into a GoalTechnique. */
+export interface PentestTechnique {
+  id: string;
+  name: string;
+  category: string;
+  status: 'worked' | 'failed' | 'unproven';
+  how?: string;
+  why_failed?: string;
+  paths?: number[];
+  /** Full hypotheses on current payloads; older ones send only their ids. */
+  hypotheses?: (PentestHypothesis | string)[];
+  evidence?: PentestTechniqueEvidence[];
+  impact?: string;
+  fix?: string;
+  findings?: PentestFinding[];
+}
+
+export interface PentestGoalResult {
+  goal_id: string;
+  goal_name: string;
+  package?: string;
+  status?: string;
+  reason?: string;
+  steps?: number;
+  calls?: number;
+  elapsed_seconds?: number;
+  planning?: {
+    asked?: number;
+    opened?: number;
+    single?: number;
+    refused?: number;
+  };
+  // A GoalVerdict, or a newer value this page doesn't know yet
+  verdict?: string;
+  description?: string;
+  detail?: string;
+  paths?: GoalPath[];
+  techniques?: (GoalTechnique | PentestTechnique)[];
+  findings_count?: number;
+  findings?: PentestFinding[];
+  plans?: PentestPlan[];
+  hypotheses?: PentestHypothesis[];
+  observations?: PentestObservation[];
+  created_at?: string;
+  updated_at?: string;
+}
+
+/** A goal with its techniques in the shape the goal page reads. */
+export interface ResolvedGoalResult extends Omit<
+  PentestGoalResult,
+  'techniques'
+> {
+  techniques?: GoalTechnique[];
+  /** Findings no technique lists or was matched to; shown on the goal page on their own. */
+  unclaimed_findings?: PentestFinding[];
 }
 
 export default class OffsecScanModel extends Model {
@@ -93,6 +344,27 @@ export default class OffsecScanModel extends Model {
   declare deviceSerial: string;
 
   @attr('string')
+  declare vncUrl: string;
+
+  @attr('string')
+  declare vncToken: string;
+
+  @attr('string')
+  declare screenUrl: string;
+
+  @attr('string')
+  declare screenToken: string;
+
+  @attr()
+  declare screen:
+    | {
+        url?: string;
+        ws_url?: string;
+        token?: string;
+      }
+    | undefined;
+
+  @attr('string')
   declare riskRating: string;
 
   @attr('number')
@@ -100,6 +372,16 @@ export default class OffsecScanModel extends Model {
 
   @attr('string')
   declare resilienceBand: string;
+
+  /** The highest CVSS v4 score among the session's reproduced findings; null when unscored. */
+  @attr('number')
+  declare maxCvss: number | null;
+
+  @attr('string')
+  declare cvssSeverity: string;
+
+  @attr()
+  declare cvssScoring: OffsecCvssScoring;
 
   /**
    * Headline counters, protection-centric because the agent runs the investigate lane:
@@ -140,6 +422,36 @@ export default class OffsecScanModel extends Model {
       >
     | undefined;
 
+  @attr()
+  declare pentestResult:
+    | PentestGoalResult
+    | PentestGoalResult[]
+    | Record<string, unknown>
+    | Record<string, unknown>[]
+    | string
+    | undefined;
+
+  @attr()
+  declare pentestResults:
+    PentestGoalResult[] | Record<string, unknown>[] | string | undefined;
+
+  /** One entry per business-risk goal; the source the Business Risks tab reads first. */
+  @attr()
+  declare pentestGoalResults: PentestGoalResult[] | undefined;
+
+  @attr()
+  declare pentest_result:
+    | PentestGoalResult
+    | PentestGoalResult[]
+    | Record<string, unknown>
+    | Record<string, unknown>[]
+    | string
+    | undefined;
+
+  @attr()
+  declare pentest_results:
+    PentestGoalResult[] | Record<string, unknown>[] | string | undefined;
+
   @attr('string')
   declare appLogoUrl: string;
 
@@ -148,6 +460,12 @@ export default class OffsecScanModel extends Model {
 
   @attr('string')
   declare versionCode: string;
+
+  @attr('string')
+  declare assessmentType: string;
+
+  @attr('string')
+  declare assessment_type: string;
 
   @attr('number')
   declare devFramework: number;
@@ -384,6 +702,15 @@ export default class OffsecScanModel extends Model {
   }
 
   /**
+   * A finished run whose detail payload is already in the store (list payloads carry no
+   * `findings`), so pages can show it without fetching the multi-megabyte detail again.
+   * A queued or running scan is never served from cache: it must stay live.
+   */
+  get isLoadedTerminal(): boolean {
+    return this.isTerminal && this.findings !== undefined;
+  }
+
+  /**
    * Risk bucket for the table's colour coding. Falls back to the resilience band
    * when the agent did not emit a rating, so a completed run is never blank.
    */
@@ -474,6 +801,21 @@ export default class OffsecScanModel extends Model {
     return Math.max(total - (this.protectionsBypassed ?? 0), 0);
   }
 
+  /** The scan summary as an object; some payloads send it as a JSON string. */
+  get summaryObject(): Record<string, unknown> {
+    if (typeof this.summary === 'string') {
+      try {
+        return (JSON.parse(this.summary) as Record<string, unknown>) ?? {};
+      } catch {
+        return {};
+      }
+    }
+
+    return typeof this.summary === 'object' && this.summary !== null
+      ? this.summary
+      : {};
+  }
+
   get hasResilience(): boolean {
     return (
       this.isCompleted &&
@@ -482,9 +824,39 @@ export default class OffsecScanModel extends Model {
     );
   }
 
-  /** Single source for the date the list both shows and sorts on. */
+  /** The assessment type from either payload spelling, lower-cased, or '' when the payload has none. */
+  get assessmentTypeText(): string {
+    return (this.assessmentType || this.assessment_type || '').toLowerCase();
+  }
+
+  get isComprehensive(): boolean {
+    const raw = this.assessmentTypeText;
+
+    if (raw) {
+      return raw.includes('comprehensive');
+    }
+
+    return Boolean(this.hasPentestResult);
+  }
+
+  get isResilienceOnly(): boolean {
+    const raw = this.assessmentTypeText;
+
+    if (raw) {
+      return raw.includes('resilience');
+    }
+
+    return !this.isComprehensive;
+  }
+
+  /** True only when the payload says so; unlike `isResilienceOnly` it never guesses from missing data. */
+  get isExplicitlyResilienceOnly(): boolean {
+    return this.assessmentTypeText.includes('resilience');
+  }
+
+  /** Single source for the date the list both shows and sorts on: when the run started, so a late finish or failure doesn't reorder it. */
   get scannedOn(): Date | null {
-    return this.completedAt ?? this.createdAt;
+    return this.createdAt;
   }
 
   get scannedOnLabel(): string {
@@ -520,6 +892,73 @@ export default class OffsecScanModel extends Model {
     // detected nor attempted (noise). A detected-but-untested protection (a probe the run never
     // reached) still belongs in the list, with its unassessed badge.
     return list.filter(isFindingRelevant);
+  }
+
+  /**
+   * The run's business-risk goals: `pentest_goal_results` when the API sends any, otherwise the
+   * older `pentest_results` / `pentest_result` fields that earlier runs carry.
+   */
+  get pentestGoals(): PentestGoalResult[] {
+    const goalResults = this.pentestGoalResults;
+
+    if (Array.isArray(goalResults) && goalResults.length > 0) {
+      return goalResults.filter(Boolean);
+    }
+
+    let raw: unknown =
+      this.pentestResults ??
+      this.pentestResult ??
+      this.pentest_results ??
+      this.pentest_result ??
+      (this as unknown as Record<string, unknown>)['pentest_results'] ??
+      (this as unknown as Record<string, unknown>)['pentest_result'];
+
+    if (!raw) {
+      const summaryObj = this.summaryObject;
+
+      raw = summaryObj['pentest_results'] ?? summaryObj['pentest_result'];
+    }
+
+    if (!raw) {
+      return [];
+    }
+
+    if (typeof raw === 'string') {
+      try {
+        raw = JSON.parse(raw);
+      } catch {
+        return [];
+      }
+    }
+
+    if (Array.isArray(raw)) {
+      return raw.filter(Boolean) as PentestGoalResult[];
+    }
+
+    if (typeof raw === 'object' && raw !== null) {
+      const record = raw as Record<string, unknown>;
+      if (
+        'goal_id' in record ||
+        'goal_name' in record ||
+        'plans' in record ||
+        'findings' in record
+      ) {
+        return [raw as unknown as PentestGoalResult];
+      }
+
+      const values = Object.values(record);
+      if (values.length > 0 && typeof values[0] === 'object') {
+        return values as unknown as PentestGoalResult[];
+      }
+
+      return [raw as unknown as PentestGoalResult];
+    }
+
+    return [];
+  }
+
+  get hasPentestResult(): boolean {
+    return this.pentestGoals.length > 0;
   }
 }
 

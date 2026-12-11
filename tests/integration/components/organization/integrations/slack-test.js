@@ -139,7 +139,7 @@ module(
 
       await render(hbs`<Organization::Integrations::Slack />`);
 
-      assertIntegratedUI(assert, slackIntegrationInfo);
+      await assertIntegratedUI(assert, slackIntegrationInfo);
 
       assert
         .dom('[data-test-org-integration-card-title="Slack"]')
@@ -306,7 +306,7 @@ module(
             '[data-test-orgIntegrations-slackAccount-cancelBtnConfirmation]'
           );
 
-          assertIntegratedUI(assert, slackIntegrationInfo);
+          await assertIntegratedUI(assert, slackIntegrationInfo);
         } else {
           assert.strictEqual(notify.successMsg, t('slack.willBeRevoked'));
 

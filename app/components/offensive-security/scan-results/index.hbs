@@ -1,11 +1,12 @@
 <AkStack @direction='column' @spacing='3' class='p-3'>
-  <AkBreadcrumbs::AutoTrail class='mb-1' />
-
   {{#if this.isLoading}}
+    <AkBreadcrumbs::AutoTrail class='mb-1' />
     <AkSkeleton @width='100%' @height='120px' />
     <AkSkeleton @width='100%' @height='320px' />
 
   {{else if this.scan}}
+    <AkBreadcrumbs::AutoTrail class='mb-1' />
+
     {{! Target header banner matching existing dashboard file details summary }}
     <div
       local-class='file-summary-root'
@@ -26,11 +27,15 @@
           />
 
           <AkStack @direction='column' @spacing='0.5'>
-            <AkTypography @variant='subtitle1' @fontWeight='bold'>
+            <AkTypography
+              @variant='subtitle1'
+              @fontWeight='bold'
+              local-class='target-name'
+            >
               {{this.scan.displayName}}
             </AkTypography>
 
-            <AkTypography @color='textSecondary' class='font-mono'>
+            <AkTypography @color='textSecondary' local-class='target-package'>
               {{this.scan.packageName}}
             </AkTypography>
           </AkStack>
@@ -77,14 +82,26 @@
               />
             </AkIconButton>
 
-            <AkTypography @variant='subtitle1'>
+            <AkTypography @variant='subtitle1' local-class='target-id'>
               {{t 'targetID'}}
               -
               <strong>{{this.displayTargetId}}</strong>
             </AkTypography>
           </AkStack>
 
-          <AppPlatformIcon @platform={{this.scan.platformIcon}} />
+          <AkStack @alignItems='center' @spacing='1'>
+            <AppPlatformIcon @platform={{this.scan.platformIcon}} />
+
+            <AkTypography
+              @variant='body2'
+              @fontWeight='bold'
+              @color='textSecondary'
+              local-class='target-platform'
+              data-test-offensiveSecurity-scanResults-platform
+            >
+              {{this.platformLabel}}
+            </AkTypography>
+          </AkStack>
         </AkStack>
 
         {{#if this.isFileDetailsExpanded}}
@@ -154,21 +171,26 @@
 
           <AkDivider />
 
-          <AkStack local-class='file-summary-padding' @alignItems='center'>
-            <AkTypography {{style width='190px'}} @color='textSecondary'>
-              Development framework
-            </AkTypography>
-
-            <AkStack @alignItems='center' @spacing='1'>
-              <PlatformIcon @code={{this.scan.devFrameworkCode}} @size='18px' />
-
-              <AkTypography @variant='h6'>
-                {{this.scan.devFrameworkLabel}}
+          {{#unless this.isIosDevice}}
+            <AkStack local-class='file-summary-padding' @alignItems='center'>
+              <AkTypography {{style width='190px'}} @color='textSecondary'>
+                Development framework
               </AkTypography>
-            </AkStack>
-          </AkStack>
 
-          <AkDivider />
+              <AkStack @alignItems='center' @spacing='1'>
+                <PlatformIcon
+                  @code={{this.scan.devFrameworkCode}}
+                  @size='18px'
+                />
+
+                <AkTypography @variant='h6'>
+                  {{this.scan.devFrameworkLabel}}
+                </AkTypography>
+              </AkStack>
+            </AkStack>
+
+            <AkDivider />
+          {{/unless}}
         {{/if}}
       </div>
     </div>
@@ -190,37 +212,229 @@
       </AkStack>
     {{/if}}
 
-    {{! Log + summary split }}
-    <AkStack
-      @width='full'
-      @spacing='3'
-      @alignItems='stretch'
-      local-class='run-split'
-    >
-      <OffensiveSecurity::ScanResults::AgentLog
-        @scan={{this.scan}}
-        @lines={{this.logLines}}
-        @loadFailed={{this.logLoadFailed}}
-        @isLoading={{this.loadLog.isRunning}}
-      />
+    <div local-class='run-card'>
+      <div local-class='run-card-header'>
+        <div local-class='run-title-group'>
+          <h2 local-class='run-title'>{{t 'offensiveSecurity.attackRun'}}</h2>
 
-      <AkStack @direction='column' @spacing='3' local-class='run-split-side'>
-        <OffensiveSecurity::ScanResults::SummaryCard @scan={{this.scan}} />
+          <p
+            class='offsec-prose'
+            local-class='run-subtitle'
+            data-test-offensiveSecurity-scanResults-runSubtitle
+          >
+            {{this.runSubtitle}}
+          </p>
+        </div>
 
-        <OffensiveSecurity::ScanResults::ArtifactsCard
+        <div local-class='run-card-header-actions'>
+          <OffensiveSecurity::StatusChip
+            @scan={{this.scan}}
+            @bordered={{true}}
+          />
+        </div>
+      </div>
+
+      {{#if this.showSummary}}
+        <OffensiveSecurity::ScanResults::SummaryCard
           @scan={{this.scan}}
           @artifacts={{this.artifacts}}
           @onDownload={{perform this.downloadArtifact}}
           @isDownloading={{this.downloadArtifact.isRunning}}
+          @onViewResults={{this.viewResults}}
         />
-      </AkStack>
-    </AkStack>
+      {{/if}}
 
-    {{! Findings }}
-    <OffensiveSecurity::ScanResults::FindingsList
-      @scan={{this.scan}}
-      @findings={{this.findings}}
-      @onFindingClick={{this.handleFindingClick}}
-    />
+      <div local-class='run-split {{if this.scan.isCompleted "is-done"}}'>
+        <div local-class='run-logs-col'>
+          <OffensiveSecurity::ScanResults::AgentLog
+            @scan={{this.scan}}
+            @lines={{this.logLines}}
+            @loadFailed={{this.logLoadFailed}}
+            @isLoading={{this.loadLog.isRunning}}
+            @isEmbedded={{true}}
+          />
+        </div>
+
+        <div
+          local-class='run-device-col'
+          data-test-offensiveSecurity-deviceCard
+        >
+          {{#if this.isDeviceExpanded}}
+            <button
+              type='button'
+              local-class='device-modal-backdrop'
+              aria-label={{t 'offensiveSecurity.closeDevicePreview'}}
+              {{on 'click' this.toggleDeviceExpand}}
+              data-test-offensiveSecurity-deviceModal-backdrop
+            />
+          {{/if}}
+
+          <div
+            local-class='device-panel
+              {{if this.isDeviceExpanded "is-expanded"}}
+              {{if this.isDeviceLandscape "is-landscape"}}'
+          >
+            <div local-class='device-panel-header'>
+              <div local-class='device-title-group'>
+                <h3 local-class='device-title'>{{t 'realDevice'}}</h3>
+
+                <span local-class='title-divider' aria-hidden='true'></span>
+
+                <span
+                  local-class='device-status-pill {{if
+                    this.isDeviceActive
+                    "is-live"
+                  }}'
+                  role='status'
+                  data-test-offensiveSecurity-deviceLiveBadge={{this.deviceStatus}}
+                >
+                  <span local-class='device-status-dot'></span>
+                  <span
+                    local-class='device-status-label'
+                  >{{this.deviceStatusLabel}}</span>
+                </span>
+              </div>
+
+              <AkIconButton
+                @size='small'
+                @variant='default'
+                aria-label={{if
+                  this.isDeviceExpanded
+                  (t 'offensiveSecurity.collapsePreview')
+                  (t 'offensiveSecurity.expandPreview')
+                }}
+                title={{if
+                  this.isDeviceExpanded
+                  (t 'offensiveSecurity.collapsePreview')
+                  (t 'offensiveSecurity.expandPreview')
+                }}
+                local-class='collapse-panel-btn'
+                {{on 'click' this.toggleDeviceExpand}}
+                data-test-offensiveSecurity-expandPreviewBtn
+              >
+                {{#if this.isDeviceExpanded}}
+                  <AkSvg::CollapseCorners local-class='expand-icon-svg' />
+                {{else}}
+                  <AkSvg::ExpandCorners local-class='expand-icon-svg' />
+                {{/if}}
+              </AkIconButton>
+            </div>
+
+            <div local-class='phone-frame-wrapper'>
+              <div
+                local-class='phone-device
+                  {{if this.isDeviceLandscape "is-landscape"}}'
+                style={{this.phoneDeviceStyle}}
+                data-test-offensiveSecurity-phoneDevice
+              >
+                <div local-class='phone-rotor'>
+                  {{#if this.isIosDevice}}
+                    <span
+                      local-class='side-button volume-up'
+                      aria-hidden='true'
+                    ></span>
+                    <span
+                      local-class='side-button volume-down'
+                      aria-hidden='true'
+                    ></span>
+                    <span
+                      local-class='side-button power'
+                      aria-hidden='true'
+                    ></span>
+                  {{/if}}
+
+                  <div
+                    local-class='phone-frame
+                    {{if this.isIosDevice "is-ios" "is-android"}}'
+                    style={{this.phoneFrameStyle}}
+                    data-test-offensiveSecurity-phoneFrame={{if
+                      this.isIosDevice
+                      'ios'
+                      'android'
+                    }}
+                  >
+                    {{#unless this.isIosDevice}}
+                      <div
+                        local-class='phone-speaker-slit'
+                        data-test-offensiveSecurity-phoneSpeakerSlit
+                      ></div>
+                    {{/unless}}
+
+                    <div local-class='phone-screen'>
+                      {{#if this.isIosDevice}}
+                        <span
+                          local-class='dynamic-island'
+                          aria-hidden='true'
+                        ></span>
+                      {{/if}}
+
+                      {{#if this.isDeviceActive}}
+                        <div
+                          local-class='device-screen-wrapper
+                          {{if this.deviceAspectRatio "is-fitted"}}
+                          {{if this.isDeviceLandscape "is-landscape"}}'
+                          data-test-offensiveSecurity-deviceScreen
+                          style={{this.deviceCropStyle}}
+                          data-test-offensiveSecurity-deviceOrientation={{if
+                            this.isDeviceLandscape
+                            'landscape'
+                            'portrait'
+                          }}
+                          {{did-insert this.setupDeviceObserver}}
+                          {{will-destroy this.teardownDeviceObserver}}
+                        >
+                          <NovncRfb
+                            @deviceFarmURL={{this.deviceFarmURL}}
+                            @deviceFarmPassword={{this.deviceFarmPassword}}
+                            @allowInteraction={{false}}
+                            @containCanvas={{true}}
+                            @highQuality={{true}}
+                          />
+                        </div>
+                      {{else}}{{#unless this.scan.isTerminal}}
+                          <div
+                            local-class='device-placeholder'
+                            data-test-offensiveSecurity-devicePlaceholder
+                          >
+                            <AkIcon
+                              @iconName='mobile'
+                              local-class='device-placeholder-icon'
+                            />
+
+                            <span local-class='device-placeholder-text'>
+                              {{t 'offensiveSecurity.waitingForDevice'}}
+                            </span>
+                          </div>
+                        {{/unless}}
+                        {{#if this.scan.isTerminal}}
+                          <p
+                            class='offsec-prose'
+                            local-class='device-ended-text'
+                            data-test-offensiveSecurity-deviceEnded
+                          >
+                            {{this.deviceEndedMessage}}
+                          </p>
+                        {{/if}}{{/if}}
+
+                      {{#if this.isIosDevice}}
+                        <span
+                          local-class='home-indicator
+                          {{if this.isDeviceActive "is-on-screen"}}'
+                          aria-hidden='true'
+                        ></span>
+                        <span
+                          local-class='screen-glare'
+                          aria-hidden='true'
+                        ></span>
+                      {{/if}}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   {{/if}}
 </AkStack>
