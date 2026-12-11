@@ -50,6 +50,12 @@ export default class AuthenticatedDashboardSbomScanDetailsController extends Con
     {
       ordering: { type: 'string' as const },
     },
+    {
+      reachability: { type: 'string' as const },
+    },
+    {
+      tab: { type: 'string' as const },
+    },
   ];
 
   component_limit = 25;
@@ -62,6 +68,8 @@ export default class AuthenticatedDashboardSbomScanDetailsController extends Con
   ai_artifact_class = null;
   ai_confidence = null;
   ordering = null;
+  reachability = null;
+  tab = null;
 
   get breadcrumbs(): AkBreadcrumbsItemProps {
     return {

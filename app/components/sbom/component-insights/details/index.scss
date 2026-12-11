@@ -1,0 +1,13 @@
+.details-root {
+  border: 1px solid var(--sbom-component-insights-details-border-color);
+  border-radius: var(--sbom-component-insights-details-border-radius);
+  background-color: var(--sbom-component-insights-details-background-color);
+  overflow: hidden;
+}
+
+.details-strip {
+  padding: 0.5em 1em;
+  background-color: var(
+    --sbom-component-insights-details-strip-background-color
+  );
+}

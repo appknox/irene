@@ -12,6 +12,11 @@ import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
 import { setupRenderingTest } from 'ember-qunit';
 import { module, test } from 'qunit';
+import {
+  ReachabilityScanStatus,
+  ReachabilityVerdict,
+} from 'irene/models/sbom-file';
+import { reachabilityLabelKey } from 'irene/utils/sbom-reachability';
 
 module(
   'Integration | Component | sbom/scan-details/component-tree',
@@ -36,6 +41,7 @@ module(
       const sbomFile = this.server.create('sbom-file', 1, {
         file: file.id,
         sb_project: sbomProject.id,
+        reachability_status: ReachabilityScanStatus.COMPLETED,
       });
 
       this.server.get('/v2/sb_files/:id', (schema, req) => {
@@ -231,8 +237,8 @@ module(
     test.each(
       'test sbom scan component outdated version',
       [
-        { latest_version: '1.0.0', version: '1.0.0' },
-        { latest_version: '2.0.0', version: '1.0.0' },
+        { latest_version: '1.0.0', version: '1.0.0', outdated: false },
+        { latest_version: '2.0.0', version: '1.0.0', outdated: true },
       ],
       async function (assert, versions) {
         this.sbomComponents[0].version = versions.version;
@@ -259,21 +265,12 @@ module(
 
         const nodes = findAll('[data-test-component-tree-node]');
 
-        if (versions.latest_version === versions.version) {
-          assert
-            .dom(
-              `[data-test-sbomComponent-status="${t('chipStatus.outdated')}"]`,
-              nodes[0]
-            )
-            .doesNotExist();
-        } else {
-          assert
-            .dom(
-              `[data-test-sbomComponent-status="${t('chipStatus.outdated')}"]`,
-              nodes[0]
-            )
-            .exists();
-        }
+        assert
+          .dom(
+            `[data-test-sbomComponent-status="${t('chipStatus.outdated')}"]`,
+            nodes[0]
+          )
+          [versions.outdated ? 'exists' : 'doesNotExist']();
       }
     );
 
@@ -281,12 +278,9 @@ module(
       'test sbom scan component vulnerable chip',
       [true, false],
       async function (assert, vulnerable) {
-        const component = await this.store.findRecord(
-          'sbom-component',
-          this.sbomComponents[0].id
-        );
-
-        component.vulnerabilitiesCount = vulnerable ? 1 : 0;
+        this.sbomComponents[0].update({
+          vulnerabilities_count: vulnerable ? 1 : 0,
+        });
 
         this.server.get('/v2/sb_files/:scan_id/sb_file_components', () => {
           const results = this.sbomComponents;
@@ -308,22 +302,118 @@ module(
 
         const nodes = findAll('[data-test-component-tree-node]');
 
-        if (vulnerable) {
-          assert
-            .dom(
-              `[data-test-sbomComponent-status="${t('chipStatus.vulnerable')}"]`,
-              nodes[0]
-            )
-            .exists();
-        } else {
-          assert
-            .dom(
-              `[data-test-sbomComponent-status="${t('chipStatus.secure')}"]`,
-              nodes[0]
-            )
-            .exists();
-        }
+        const status = vulnerable
+          ? 'chipStatus.vulnerable'
+          : 'chipStatus.secure';
+
+        assert
+          .dom(`[data-test-sbomComponent-status="${t(status)}"]`, nodes[0])
+          .hasText(t(status));
       }
     );
+
+    test('it renders a reachability chip on each scannable tree node', async function (assert) {
+      this.sbomComponents[0].update({
+        reachability: {
+          verdict: ReachabilityVerdict.CONFIRMED_REACHABLE,
+          path_found_count: 1,
+          potential_count: 0,
+          no_path_found_count: 0,
+          advisory_count: 1,
+          unknown_count: 0,
+        },
+      });
+
+      this.server.get(
+        '/v2/sb_files/:id/sb_file_components',
+        (schema, request) => {
+          const results = schema.sbomComponents.all().models;
+          const retdata = results.slice(
+            request.queryParams.offset,
+            Number(request.queryParams.offset) +
+              Number(request.queryParams.limit)
+          );
+
+          return {
+            count: results.length,
+            next: null,
+            previous: null,
+            results: retdata,
+          };
+        }
+      );
+
+      await render(hbs`
+        <Sbom::ScanDetails::ComponentTree
+          @sbomProject={{this.sbomProject}}
+          @sbomFile={{this.sbomFile}}
+          @packageName={{this.packageName}}
+          @updateExpandedNodes={{this.updateExpandedNodes}}
+          @expandedNodes={{this.expandedNodes}}
+          @treeNodes={{this.treeNodes}}
+          @updateTreeNodes={{this.updateTreeNodes}}
+        />
+      `);
+
+      await waitFor('[data-test-component-tree]', { timeout: 500 });
+
+      const nodes = findAll('[data-test-component-tree-node]');
+
+      assert
+        .dom('[data-test-sbomReachability-status]', nodes[0])
+        .hasText(
+          t(reachabilityLabelKey(ReachabilityVerdict.CONFIRMED_REACHABLE))
+        );
+    });
+
+    test('it shows the inconclusive chip on tree nodes when the verdict is unknown', async function (assert) {
+      this.sbomComponents[0].update({
+        reachability: {
+          verdict: ReachabilityVerdict.UNKNOWN,
+          path_found_count: 0,
+          advisory_count: 4,
+          unknown_count: 4,
+        },
+      });
+
+      this.server.get(
+        '/v2/sb_files/:id/sb_file_components',
+        (schema, request) => {
+          const results = schema.sbomComponents.all().models;
+          const retdata = results.slice(
+            request.queryParams.offset,
+            Number(request.queryParams.offset) +
+              Number(request.queryParams.limit)
+          );
+
+          return {
+            count: results.length,
+            next: null,
+            previous: null,
+            results: retdata,
+          };
+        }
+      );
+
+      await render(hbs`
+        <Sbom::ScanDetails::ComponentTree
+          @sbomProject={{this.sbomProject}}
+          @sbomFile={{this.sbomFile}}
+          @packageName={{this.packageName}}
+          @updateExpandedNodes={{this.updateExpandedNodes}}
+          @expandedNodes={{this.expandedNodes}}
+          @treeNodes={{this.treeNodes}}
+          @updateTreeNodes={{this.updateTreeNodes}}
+        />
+      `);
+
+      await waitFor('[data-test-component-tree]', { timeout: 500 });
+
+      const nodes = findAll('[data-test-component-tree-node]');
+
+      assert
+        .dom('[data-test-sbomReachability-status]', nodes[0])
+        .hasText(t(reachabilityLabelKey(ReachabilityVerdict.UNKNOWN)));
+    });
   }
 );

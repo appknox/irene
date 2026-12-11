@@ -58,6 +58,10 @@ export default class SbomScanDetailsComponentTreeComponent extends Component<Sbo
     this.loadTreeData();
   }
 
+  get showReachability() {
+    return this.args.sbomFile?.get('reachabilityStatus') != null;
+  }
+
   get hasNoSbomComponent() {
     return this.args.treeNodes.length === 0;
   }

@@ -4,6 +4,12 @@ import { setupRenderingTest } from 'ember-qunit';
 import styles from 'irene/components/ak-stack/index.scss';
 import { module, test } from 'qunit';
 
+// Chrome 158+ reports `flex-start`/`flex-end` as `flow-start`/`flow-end` in computed style.
+const COMPUTED_FLEX_VALUES = {
+  'flex-start': 'flow-start',
+  'flex-end': 'flow-end',
+};
+
 module('Integration | Component | ak-stack', function (hooks) {
   setupRenderingTest(hooks);
 
@@ -97,7 +103,8 @@ module('Integration | Component | ak-stack', function (hooks) {
         .exists()
         .hasClass(styles[`ak-stack-alignitems-${this.alignItems}`])
         .hasStyle({
-          'align-items': this.alignItems,
+          'align-items':
+            COMPUTED_FLEX_VALUES[this.alignItems] ?? this.alignItems,
         });
     }
   );
@@ -144,7 +151,8 @@ module('Integration | Component | ak-stack', function (hooks) {
         .exists()
         .hasClass(styles[`ak-stack-justifycontent-${this.justifyContent}`])
         .hasStyle({
-          'justify-content': this.justifyContent,
+          'justify-content':
+            COMPUTED_FLEX_VALUES[this.justifyContent] ?? this.justifyContent,
         });
     }
   );

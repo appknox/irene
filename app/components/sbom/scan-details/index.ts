@@ -2,11 +2,11 @@ import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
-import { debounceTask } from 'ember-lifeline';
+import { debounceTask, runTask } from 'ember-lifeline';
 import type IntlService from 'ember-intl/services/intl';
 import type RouterService from '@ember/routing/router-service';
 
-import { SbomScanStatus } from 'irene/models/sbom-file';
+import { SbomScanStatus, ReachabilityScanStatus } from 'irene/models/sbom-file';
 import type SbomFileModel from 'irene/models/sbom-file';
 import type SbomComponentModel from 'irene/models/sbom-component';
 import type SbomProjectModel from 'irene/models/sbom-project';
@@ -37,12 +37,17 @@ export type AkTreeNodeProps = {
   children: AkTreeNodeProps[];
 };
 
+/** `?tab=complete` selects the unfiltered SBOM (tree); no param means insights. */
+export type SbomScanDetailsView = 'complete' | 'insights';
+
 export interface SbomScanDetailsSignature {
   Args: {
     sbomProject: SbomProjectModel;
     sbomFile: SbomFileModel;
     sbomScanSummary: SbomScanSummaryModel | null;
     queryParams: SbomScanDetailParam;
+    /** Live `tab` param; `queryParams` is a snapshot that misses Back/Forward. */
+    tab?: string | null;
   };
 }
 
@@ -57,6 +62,8 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
   @tracked expandedNodes: string[] = [];
   @tracked treeNodes: AkTreeNodeProps[] = [];
   @tracked activeTab: 'sbom' | 'aibom' = 'sbom';
+  @tracked activeView: SbomScanDetailsView = 'insights';
+
   @tracked sbomViewType: 'tree' | 'list' = 'tree';
 
   constructor(owner: unknown, args: SbomScanDetailsSignature['Args']) {
@@ -73,6 +80,8 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
       ai_artifact_class,
       ai_confidence,
       ordering,
+      reachability,
+      tab,
     } = args.queryParams;
 
     // Always set is_ai_component explicitly; outdated files stay pinned to SBOM since they have no tab bar.
@@ -81,16 +90,29 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
       : 'false';
 
     this.activeTab = resolvedIsAiComponent === 'true' ? 'aibom' : 'sbom';
+    this.activeView = this.viewForTab(tab);
 
-    // Force list mode for AI-BOM and outdated files to preserve filters and avoid the tree-mode default.
-    const resolvedViewType =
-      resolvedIsAiComponent === 'true' || this.args.sbomFile.isOutdated
-        ? 'list'
-        : view_type;
+    // Drop a stale `?tab=complete` that would linger without reachability.
+    if (tab === 'complete' && !this.hasReachability) {
+      runTask(this, () =>
+        this.router.replaceWith(this.router.currentRouteName ?? '', {
+          queryParams: { tab: null },
+        })
+      );
+    }
 
     this.sbomViewType = this.isNotOutdated ? (view_type ?? 'tree') : 'list';
 
-    // Fetch with default queries from the route
+    // Insights, AI-BOM and outdated files always use the list.
+    const resolvedViewType =
+      this.isInsightsView ||
+      resolvedIsAiComponent === 'true' ||
+      this.args.sbomFile.isOutdated
+        ? 'list'
+        : this.sbomViewType;
+
+    this.sbomScanDetailsService.onlyReachable = this.isInsightsView;
+
     this.sbomScanDetailsService
       .setQueryData({
         sbomFile: this.args.sbomFile,
@@ -102,6 +124,7 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
         ai_artifact_class,
         ai_confidence,
         ordering,
+        reachability,
       })
       .setLimitOffset({
         limit: Number(component_limit),
@@ -114,6 +137,10 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
     return {
       akLinkBtn: styles['ak-link-btn'],
     };
+  }
+
+  get switchViewJustifyContent() {
+    return this.showSearch ? 'space-between' : 'flex-end';
   }
 
   get packageName() {
@@ -150,8 +177,99 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
     return !this.args.sbomFile.isOutdated;
   }
 
+  get isInsightsView() {
+    return this.activeView === 'insights';
+  }
+
+  viewForTab(tab?: string | null): SbomScanDetailsView {
+    return this.reachabilityCompleted && tab !== 'complete'
+      ? 'insights'
+      : 'complete';
+  }
+
+  /** The scan has a reachability record, whatever the org toggle says now. */
+  get hasReachabilityScan() {
+    const status = this.args.sbomFile.reachabilityStatus;
+
+    return status !== null && status !== undefined;
+  }
+
+  /** False without a scan record or after a skipped run. */
+  get hasReachability() {
+    return (
+      this.hasReachabilityScan &&
+      this.args.sbomFile.reachabilityStatus !== ReachabilityScanStatus.SKIPPED
+    );
+  }
+
+  get reachabilityCompleted() {
+    return (
+      this.hasReachability &&
+      this.args.sbomFile.reachabilityStatus === ReachabilityScanStatus.COMPLETED
+    );
+  }
+
+  get showSearch() {
+    return (
+      (!this.isInsightsView || !this.isInsightsEmpty) && this.showSearchBase
+    );
+  }
+
+  private get showSearchBase() {
+    return this.isInsightsView || !this.isTreeView;
+  }
+
+  get isInsightsEmpty() {
+    const svc = this.sbomScanDetailsService;
+
+    return (
+      this.isInsightsView &&
+      !svc.isFetchingSbomComponentList &&
+      svc.isEmptyAndNoFilterApplied
+    );
+  }
+
+  get showToolbar() {
+    return this.isNotOutdated && (this.showSearch || this.showViewToggle);
+  }
+
+  get showViewToggle() {
+    return !this.isInsightsView;
+  }
+
+  get totalComponentCount() {
+    return this.args.sbomScanSummary?.componentCount ?? 0;
+  }
+
   get isTreeView() {
-    return this.sbomScanDetailsService.viewType !== 'list';
+    return (
+      this.showViewToggle && this.sbomScanDetailsService.viewType !== 'list'
+    );
+  }
+
+  private viewTypeFor(tab: SbomScanDetailsView) {
+    return tab === 'insights' ? 'list' : this.sbomViewType;
+  }
+
+  private applyView(tab: SbomScanDetailsView) {
+    this.activeView = tab;
+
+    if (this.activeTab !== 'sbom') {
+      return;
+    }
+
+    this.sbomScanDetailsService.onlyReachable = tab === 'insights';
+
+    void this.sbomScanDetailsService
+      .setQueryData({
+        view_type: this.viewTypeFor(tab),
+        component_query: '',
+        component_type: -1,
+        dependency_type: null,
+        reachability: null,
+      })
+      .setLimitOffset({ offset: 0 })
+      .reload();
   }
 
   @action
@@ -175,6 +293,44 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
   }
 
   @action
+  selectViewTab(id: string | number) {
+    const tab: SbomScanDetailsView =
+      id === 'insights' ? 'insights' : 'complete';
+
+    if (tab === this.activeView) {
+      return;
+    }
+
+    this.applyView(tab);
+
+    this.router.transitionTo({
+      queryParams: {
+        tab: tab === 'complete' ? 'complete' : null,
+        view_type: this.viewTypeFor(tab),
+        component_query: '',
+        component_type: -1,
+        is_dependency: null,
+        reachability: null,
+        component_offset: 0,
+      },
+    });
+  }
+
+  @action
+  viewCompleteAnalysis() {
+    this.selectViewTab('complete');
+  }
+
+  @action
+  syncTabFromUrl() {
+    const tab = this.viewForTab(this.args.tab);
+
+    if (tab !== this.activeView) {
+      this.applyView(tab);
+    }
+  }
+
+  @action
   handleTreeViewClick() {
     this.sbomViewType = 'tree';
 
@@ -182,7 +338,7 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
       view_type: 'tree' as const,
       component_type: -1,
       is_dependency: null,
-      is_ai_component: null,
+      is_ai_component: 'false',
       component_query: '',
     };
 
@@ -194,9 +350,12 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
   selectTab(tab: 'sbom' | 'aibom') {
     this.activeTab = tab;
     const is_ai_component = tab === 'aibom' ? 'true' : 'false';
+    const view_type =
+      tab === 'aibom' ? 'list' : this.viewTypeFor(this.activeView);
 
-    // AI-BOM always uses list mode; reset tab-specific filters, ordering and the
-    // page offset on switch so the URL cannot drift from the service state.
+    this.sbomScanDetailsService.onlyReachable =
+      tab === 'sbom' && this.isInsightsView;
+
     const queryParams = {
       is_ai_component,
       component_query: '',
@@ -204,9 +363,10 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
       ai_confidence: null,
       component_type: -1,
       is_dependency: null,
+      reachability: null,
       ordering: null,
       component_offset: 0,
-      view_type: tab === 'aibom' ? ('list' as const) : this.sbomViewType,
+      view_type: view_type as 'list' | 'tree',
     };
 
     this.router.transitionTo({ queryParams });
@@ -218,6 +378,7 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
         ai_confidence: queryParams.ai_confidence,
         component_type: queryParams.component_type,
         dependency_type: queryParams.is_dependency,
+        reachability: queryParams.reachability,
         ordering: queryParams.ordering,
         view_type: queryParams.view_type,
       })
@@ -228,7 +389,6 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
   @action
   handleListViewClick() {
     this.sbomViewType = 'list';
-
     const queryParams = { view_type: 'list' as const };
 
     this.router.transitionTo({ queryParams });
@@ -237,10 +397,8 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
 
   @action
   collapseAll() {
-    // Clear expanded nodes
     this.expandedNodes = [];
 
-    // Create new tree nodes array with cleared children
     this.treeNodes = this.treeNodes.map((node) => ({
       ...node,
       children: [],
@@ -263,7 +421,6 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
       },
     });
 
-    // Reload Service Table Data
     this.sbomScanDetailsService
       .setQueryData({ component_query: query })
       .setLimitOffset({ offset: 0 })

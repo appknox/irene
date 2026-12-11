@@ -54,3 +54,24 @@
   border-color: var(--sbom-scan-details-border-color) !important;
   height: 32px;
 }
+
+.view-switch {
+  padding: 0.7em 0 0;
+  border: 1px solid var(--sbom-scan-details-border-color);
+  border-bottom: 0;
+  border-top-left-radius: var(--sbom-scan-details-link-border-radius);
+  border-top-right-radius: var(--sbom-scan-details-link-border-radius);
+  background-color: var(--sbom-scan-details-background-color);
+}
+
+.switch-view-header-attached {
+  margin-top: 0;
+  border-top-width: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+// Horizontal padding sits on the tabs so their bottom border reaches both edges of the box.
+.view-switch-tabs {
+  padding: 0 1em;
+}

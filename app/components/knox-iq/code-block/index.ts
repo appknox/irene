@@ -7,6 +7,7 @@ export interface KnoxIqCodeBlockSignature {
   Element: HTMLDivElement;
   Args: {
     code: string;
+    header?: string;
     maxHeight?: string;
   };
 }

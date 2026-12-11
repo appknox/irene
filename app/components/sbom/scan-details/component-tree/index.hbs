@@ -137,9 +137,23 @@
               </AkTypography>
             </AkButton>
 
-            <Sbom::ComponentStatus
-              @sbomComponent={{node.dataObject.originalComponent}}
-            />
+            <AkStack @alignItems='center' @spacing='1'>
+              <Sbom::ComponentStatus
+                @sbomComponent={{node.dataObject.originalComponent}}
+              />
+
+              {{#if
+                (and
+                  this.showReachability
+                  node.dataObject.originalComponent.reachability.verdict
+                )
+              }}
+                <Sbom::ReachabilityStatus
+                  @verdict={{node.dataObject.originalComponent.reachability.verdict}}
+                  @compact={{true}}
+                />
+              {{/if}}
+            </AkStack>
 
             {{#if node.dataObject.isHighlighted}}
               <AkTooltip
