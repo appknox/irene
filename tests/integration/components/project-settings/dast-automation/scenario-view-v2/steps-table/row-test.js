@@ -795,6 +795,13 @@ module(
 
         apps.forEach((app, i) => assert.dom(options[i]).hasText(app.label));
 
+        // Codes are not read from authenticator apps; the key option covers TOTP.
+        options
+          .slice(0, apps.length)
+          .forEach((option) =>
+            assert.dom(option).doesNotIncludeText('Authenticator')
+          );
+
         assert
           .dom(options[apps.length])
           .hasText(t('dastAutomation.otpApps.other'));

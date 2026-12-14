@@ -173,14 +173,6 @@ export const IOS_OTP_APPS: OtpAppOption[] = [
   { label: 'Mail', value: 'com.apple.mobilemail' },
   { label: 'Gmail', value: 'com.google.Gmail' },
   { label: 'Outlook', value: 'com.microsoft.Office.Outlook' },
-  { label: 'Google Authenticator', value: 'com.google.Authenticator' },
-  {
-    label: 'Microsoft Authenticator',
-    value: 'com.microsoft.azureauthenticator',
-  },
-  { label: '2FAS', value: 'com.twofas.org' },
-  { label: 'Authy', value: 'com.authy' },
-  { label: 'Bitwarden Authenticator', value: 'com.bitwarden.authenticator' },
 ];
 
 export const ANDROID_OTP_APPS: OtpAppOption[] = [
@@ -188,14 +180,6 @@ export const ANDROID_OTP_APPS: OtpAppOption[] = [
   { label: 'Samsung Messages', value: 'com.samsung.android.messaging' },
   { label: 'Gmail', value: 'com.google.android.gm' },
   { label: 'Outlook', value: 'com.microsoft.office.outlook' },
-  {
-    label: 'Google Authenticator',
-    value: 'com.google.android.apps.authenticator2',
-  },
-  { label: 'Microsoft Authenticator', value: 'com.azure.authenticator' },
-  { label: '2FAS', value: 'com.twofasapp' },
-  { label: 'Authy', value: 'com.authy.authy' },
-  { label: 'Bitwarden Authenticator', value: 'com.bitwarden.authenticator' },
 ];
 
 const withPlatformSuffix = (apps: OtpAppOption[], platform: number) =>
