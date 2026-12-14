@@ -1,5 +1,12 @@
 import Service from '@ember/service';
-import { click, fillIn, find, findAll, render } from '@ember/test-helpers';
+import {
+  click,
+  fillIn,
+  find,
+  findAll,
+  render,
+  waitFor,
+} from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
@@ -512,6 +519,75 @@ module('Integration | Component | security/analysis-list', function (hooks) {
     assert.strictEqual(
       notify.successMsg,
       `Analysis ${selectedAnalysis.id} marked as passed`
+    );
+  });
+
+  test('it shows each analysis as soon as its own request resolves', async function (assert) {
+    const [fastAnalysis, slowAnalysis] = this.secAnalyses.map((sa) => sa.id);
+
+    // findRecord must go to the network, not resolve from the store
+    this.owner.lookup('service:store').unloadAll('security/analysis');
+
+    this.server.get(
+      '/hudson-api/analyses/:id',
+      (schema, req) =>
+        schema['security/analyses'].find(req.params.id)?.toJSON(),
+      { timing: 0 }
+    );
+
+    this.server.get(
+      `/hudson-api/analyses/${slowAnalysis}`,
+      (schema) => schema['security/analyses'].find(slowAnalysis)?.toJSON(),
+      { timing: 500 }
+    );
+
+    const fastRow = `[data-test-securityAnalysisListTable-rowId='${fastAnalysis}']`;
+    const slowRow = `[data-test-securityAnalysisListTable-rowId='${slowAnalysis}']`;
+
+    const rendering = render(
+      hbs`<Security::AnalysisList @file={{this.secFileModel}} />`
+    );
+
+    await waitFor(fastRow);
+
+    assert.dom(fastRow).exists();
+    assert.dom(slowRow).doesNotExist();
+
+    await rendering;
+
+    assert.dom(fastRow).exists();
+    assert.dom(slowRow).exists();
+  });
+
+  test('it shows the analyses that loaded when one request fails', async function (assert) {
+    const [loadedAnalysis, failedAnalysis] = this.secAnalyses.map(
+      (sa) => sa.id
+    );
+
+    // findRecord must go to the network, not resolve from the store
+    this.owner.lookup('service:store').unloadAll('security/analysis');
+
+    this.server.get('/hudson-api/analyses/:id', (schema, req) =>
+      req.params.id === failedAnalysis
+        ? new Response(500, {}, { detail: 'boom' })
+        : schema['security/analyses'].find(req.params.id)?.toJSON()
+    );
+
+    await render(hbs`<Security::AnalysisList @file={{this.secFileModel}} />`);
+
+    assert
+      .dom(`[data-test-securityAnalysisListTable-rowId='${loadedAnalysis}']`)
+      .exists();
+
+    assert
+      .dom(`[data-test-securityAnalysisListTable-rowId='${failedAnalysis}']`)
+      .doesNotExist();
+
+    const notify = this.owner.lookup('service:notifications');
+
+    assert.strictEqual(
+      notify.errorMsg,
+      t('securityAnalysisList.someAnalysesFailedToLoad', { count: 1 })
     );
   });
 

@@ -43,6 +43,30 @@ const hasFile: PresenceCheck = (p) => Boolean(p['file']);
 // ─── Adapter ──────────────────────────────────────────────────────────────────
 
 export default class FileAdapter extends CommonDRFAdapter {
+  // Requests still running, by key. Removed when they settle, so nothing is
+  // cached after a request completes.
+  private readonly pendingRequests = new Map<string, Promise<unknown>>();
+
+  /**
+   * Returns the running request for `key` if there is one, otherwise starts
+   * `request`. Callers that ask while it runs share its response.
+   */
+  private _shareInFlight<T>(key: string, request: () => Promise<T>) {
+    const pending = this.pendingRequests.get(key) as Promise<T> | undefined;
+
+    if (pending !== undefined) {
+      return pending;
+    }
+
+    const promise = request().finally(() => {
+      this.pendingRequests.delete(key);
+    });
+
+    this.pendingRequests.set(key, promise);
+
+    return promise;
+  }
+
   // ─── URL building ──────────────────────────────────────────────────────────
 
   _buildURL(_: string | number, id: string | number): string {
@@ -158,16 +182,22 @@ export default class FileAdapter extends CommonDRFAdapter {
     );
   }
 
+  // The file header and the scan page both ask for the last scan while the
+  // page loads, so a running request is shared.
   async getFileLastManualDynamicScan(
     fileId: string
   ): Promise<DynamicscanModel[]> {
-    return this._getFileDynamicScans(fileId, 'last_manual_dynamic_scan');
+    return this._shareInFlight(`last_manual_dynamic_scan:${fileId}`, () =>
+      this._getFileDynamicScans(fileId, 'last_manual_dynamic_scan')
+    );
   }
 
   async getFileLastAutomatedDynamicScan(
     fileId: string
   ): Promise<DynamicscanModel[]> {
-    return this._getFileDynamicScans(fileId, 'last_automated_dynamic_scan');
+    return this._shareInFlight(`last_automated_dynamic_scan:${fileId}`, () =>
+      this._getFileDynamicScans(fileId, 'last_automated_dynamic_scan')
+    );
   }
 
   // ─── Reports ───────────────────────────────────────────────────────────────
@@ -216,11 +246,15 @@ export default class FileAdapter extends CommonDRFAdapter {
     return this._pushNormalized<SbomFileModel>('sbom-file', res);
   }
 
+  // Scan-actions and the severity chart both ask for the risk while the page
+  // loads, so a running request is shared.
   async fetchFileRisk(fileId: string): Promise<FileRiskModel | null> {
-    const url = this._buildFileURL(fileId, 'risk');
-    const res = await this.ajax(url, 'GET');
+    return this._shareInFlight(`risk:${fileId}`, async () => {
+      const url = this._buildFileURL(fileId, 'risk');
+      const res = await this.ajax(url, 'GET');
 
-    return this._pushNormalized<FileRiskModel>('file-risk', res, hasFile);
+      return this._pushNormalized<FileRiskModel>('file-risk', res, hasFile);
+    });
   }
 
   async fetchFileExploitability(

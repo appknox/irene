@@ -176,6 +176,10 @@ export default class FileDetailsComponent extends Component<FileDetailsSignature
     );
   }
 
+  get isKnoxiqScanStatusLoading() {
+    return this.canFetchKnoxiqData && this.fetchKnoxiqFileScans.isRunning;
+  }
+
   get showKnoxiqFileDetails() {
     if (!this.hasKnoxiqScanStatusLoaded) {
       return false;

@@ -79,6 +79,12 @@ export default class BodyClassService extends Service {
     scheduleTask(this, 'render', () => this._updateClass());
   }
 
+  willDestroy() {
+    super.willDestroy();
+
+    this.document?.body.classList.remove(...this.previousClasses);
+  }
+
   applyTokenDefaults(token: BodyClassToken) {
     if (token.clazzes == null) {
       token.clazzes = '';

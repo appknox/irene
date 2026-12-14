@@ -65,7 +65,7 @@ export default class SecurityAnalysisListComponent extends Component<SecurityAna
   }
 
   get finalSortedAnalyses() {
-    const vulnerabilityType = parseInt(String(this.vulnerabilityType));
+    const vulnerabilityType = Number.parseInt(String(this.vulnerabilityType));
     let sortedAnalyses = this.sortedAnalyses;
 
     if (this.vulnSearchTerm) {

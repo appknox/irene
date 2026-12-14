@@ -7,6 +7,10 @@ import { resolveFileProject } from 'irene/utils/resolve-file-project';
 import type OrganizationService from 'irene/services/organization';
 import type RouterService from '@ember/routing/router-service';
 
+export type FileDastRouteModel = Awaited<
+  ReturnType<AuthenticatedFileDastRoute['model']>
+>;
+
 export default class AuthenticatedFileDastRoute extends ScrollToTop(Route) {
   @service declare store: Store;
   @service declare organization: OrganizationService;
