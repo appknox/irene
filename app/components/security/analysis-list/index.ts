@@ -7,8 +7,6 @@ import { service } from '@ember/service';
 import ENUMS from 'irene/enums';
 import styles from 'irene/components/security/analysis-list/index.scss';
 
-// eslint-disable-next-line ember/use-ember-data-rfc-395-imports
-import type DS from 'ember-data';
 import type Store from 'ember-data/store';
 import type IntlService from 'ember-intl/services/intl';
 import type SecurityFileModel from 'irene/models/security/file';
@@ -20,13 +18,6 @@ export interface SecurityAnalysisListComponentSignature {
     file: SecurityFileModel;
   };
 }
-
-type SecurityAnalysisQueryResponse =
-  DS.AdapterPopulatedRecordArray<SecurityAnalysisModel> & {
-    meta?: { count: number };
-  };
-
-const LIST_PAGE_SIZE = 300;
 
 export default class SecurityAnalysisListComponent extends Component<SecurityAnalysisListComponentSignature> {
   @service('notifications') declare notify: NotificationService;
@@ -74,7 +65,7 @@ export default class SecurityAnalysisListComponent extends Component<SecurityAna
   }
 
   get finalSortedAnalyses() {
-    const vulnerabilityType = parseInt(String(this.vulnerabilityType));
+    const vulnerabilityType = Number.parseInt(String(this.vulnerabilityType));
     let sortedAnalyses = this.sortedAnalyses;
 
     if (this.vulnSearchTerm) {
@@ -124,44 +115,6 @@ export default class SecurityAnalysisListComponent extends Component<SecurityAna
     return this.vulnerabilityType && Number(this.vulnerabilityType) !== -1;
   }
 
-  /**
-   * Requests the file's analyses with `?file=`, paging when there are more
-   * than one page. Stops after the first page when the count shows the backend
-   * did not filter by file.
-   */
-  async queryFileAnalyses(
-    fileId: string,
-    expectedCount: number,
-    onPage: (records: SecurityAnalysisModel[]) => void
-  ) {
-    const query = (offset: number) =>
-      this.store.query('security/analysis', {
-        file: fileId,
-        limit: LIST_PAGE_SIZE,
-        offset,
-      }) as Promise<SecurityAnalysisQueryResponse>;
-
-    const firstPage = await query(0);
-
-    onPage(firstPage.slice());
-
-    const total = firstPage.meta?.count ?? 0;
-
-    if (total <= LIST_PAGE_SIZE || total > expectedCount) {
-      return;
-    }
-
-    const offsets: number[] = [];
-
-    for (let o = LIST_PAGE_SIZE; o < total; o += LIST_PAGE_SIZE) {
-      offsets.push(o);
-    }
-
-    const pages = await Promise.all(offsets.map((o) => query(o)));
-
-    pages.forEach((page) => onPage(page.slice()));
-  }
-
   @action clearVulnSearchTerm() {
     this.vulnSearchTerm = '';
   }
@@ -182,8 +135,8 @@ export default class SecurityAnalysisListComponent extends Component<SecurityAna
   }
 
   /**
-   * Loads the file's analyses through the paged list call, then loads any it
-   * did not return one by one, so one failed request does not discard the rest.
+   * Loads the file's analyses individually so one slow or failed request
+   * neither holds back nor discards the rest.
    */
   refreshFileAnalyses = task(async () => {
     this.analyses = [];
@@ -199,36 +152,13 @@ export default class SecurityAnalysisListComponent extends Component<SecurityAna
     }
 
     const analysisIds = file.hasMany('analyses').ids();
-    const wanted = new Set(analysisIds);
-    const loaded = new Map<string, SecurityAnalysisModel>();
-
-    // One paged list call (?file=) instead of one request per analysis.
-    // If it fails, or an older backend ignores ?file=, the analyses it did
-    // not return are loaded one by one below, as before.
-    const addLoaded = (records: SecurityAnalysisModel[]) => {
-      records.forEach((record) => {
-        if (wanted.has(String(record.id))) {
-          loaded.set(String(record.id), record);
-        }
-      });
-
-      this.analyses = [...loaded.values()];
-    };
-
-    try {
-      await this.queryFileAnalyses(file.id, analysisIds.length, addLoaded);
-    } catch {
-      // handled by the per-analysis fallback below
-    }
 
     const loads = await Promise.allSettled(
-      analysisIds
-        .filter((id) => !loaded.has(String(id)))
-        .map(async (id) => {
-          const analysis = await this.store.findRecord('security/analysis', id);
+      analysisIds.map(async (id) => {
+        const analysis = await this.store.findRecord('security/analysis', id);
 
-          addLoaded([analysis]);
-        })
+        this.analyses = [...this.analyses, analysis];
+      })
     );
 
     const failedCount = loads.filter(
