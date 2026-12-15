@@ -1,0 +1,49 @@
+<div local-class='evi' data-test-offensiveSecurity-findingDetail-evi>
+  <div local-class='evi-h'>
+    {{#if @identifier}}
+      <span
+        local-class='evi-id'
+        data-test-offensiveSecurity-findingDetail-eviId
+      >{{@identifier}}</span>
+    {{/if}}
+    {{#if @name}}
+      <span
+        local-class='evi-name'
+        data-test-offensiveSecurity-findingDetail-eviName
+      >{{@name}}</span>
+    {{/if}}
+    {{#if @surface}}
+      <span
+        local-class='evi-surface'
+        data-test-offensiveSecurity-findingDetail-eviSurface
+      >{{@surface}}</span>
+    {{/if}}
+    {{#if @ok}}
+      <span
+        local-class='evi-ok'
+        data-test-offensiveSecurity-findingDetail-eviOk
+      >{{t 'offensiveSecurity.findingDetail.evidenceOk'}}</span>
+    {{else if this.isFailed}}
+      <span
+        local-class='evi-fail'
+        data-test-offensiveSecurity-findingDetail-eviFail
+      >{{t 'offensiveSecurity.findingDetail.evidenceFail'}}</span>
+    {{/if}}
+  </div>
+  {{#if @caption}}
+    <p
+      local-class='evi-cap'
+      data-test-offensiveSecurity-findingDetail-eviCaption
+    >{{@caption}}</p>
+  {{/if}}
+  {{yield}}
+  {{#if @code}}
+    <div local-class='evi-code-wrapper'>
+      <KnoxIq::CodeBlock
+        @compact={{true}}
+        @code={{@code}}
+        data-test-offensiveSecurity-findingDetail-eviCode
+      />
+    </div>
+  {{/if}}
+</div>

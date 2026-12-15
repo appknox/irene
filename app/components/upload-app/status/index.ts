@@ -13,8 +13,6 @@ import { waitForPromise } from '@ember/test-waiters';
 import type Store from 'ember-data/store';
 import type IntlService from 'ember-intl/services/intl';
 
-import type RouterService from '@ember/routing/router-service';
-
 import ENUMS from 'irene/enums';
 import parseError from 'irene/utils/parse-error';
 import type RealtimeService from 'irene/services/realtime';
@@ -41,17 +39,27 @@ const failedSubmissionStatus = [
   ENUMS.SUBMISSION_STATUS.STORE_UPLOAD_FAILED,
 ];
 
-export default class UploadAppStatusComponent extends Component {
+export interface UploadAppStatusSignature {
+  Args: {
+    inline?: boolean;
+    // Lists offsec uploads only; without it the status lists VAPT uploads only
+    isOffsec?: boolean;
+  };
+  Blocks: {
+    default: [{ isActive: boolean }];
+  };
+}
+
+export default class UploadAppStatusComponent extends Component<UploadAppStatusSignature> {
   @service declare store: Store;
   @service declare realtime: RealtimeService;
   @service declare uploadApp: UploadAppService;
   @service declare intl: IntlService;
-  @service declare router: RouterService;
   @service('notifications') declare notify: NotificationService;
 
   @tracked submissions: SubmissionModel[] | null = null;
 
-  constructor(owner: unknown, args: object) {
+  constructor(owner: unknown, args: UploadAppStatusSignature['Args']) {
     super(owner, args);
 
     this.initialize();
@@ -61,6 +69,17 @@ export default class UploadAppStatusComponent extends Component {
     super.willDestroy();
 
     this.removeSubmissionCounterObserver();
+  }
+
+  get trackedIds(): Set<string> {
+    return this.uploadApp.trackedSubmissionIds(this.args.isOffsec);
+  }
+
+  /** Files still uploading from the VAPT upload dialog; offsec uploads its build on its own page. */
+  get uploadingFiles() {
+    return this.args.isOffsec
+      ? []
+      : this.uploadApp.systemFileQueue?.files || [];
   }
 
   get submissionList() {
@@ -77,7 +96,7 @@ export default class UploadAppStatusComponent extends Component {
     this.submissions?.forEach((submission) => {
       if (
         submission.status === ENUMS.SUBMISSION_STATUS.ANALYZING &&
-        this.uploadApp.submissionSet.has(submission.id)
+        this.trackedIds.has(submission.id)
       ) {
         obj.completed = obj.completed + 1;
       } else if (failedSubmissionStatus.includes(submission.status)) {
@@ -89,10 +108,7 @@ export default class UploadAppStatusComponent extends Component {
       }
     });
 
-    if ((this.uploadApp.systemFileQueue?.files?.length || 0) > 0) {
-      obj.running =
-        obj.running + (this.uploadApp.systemFileQueue?.files?.length || 0);
-    }
+    obj.running = obj.running + this.uploadingFiles.length;
 
     return obj;
   }
@@ -136,7 +152,7 @@ export default class UploadAppStatusComponent extends Component {
     const completed: SubmissionModel[] = [];
     const running: SubmissionModel[] = [];
 
-    (this.uploadApp.systemFileQueue?.files || []).forEach((file) => {
+    this.uploadingFiles.forEach((file) => {
       uploading.push({
         file,
         statusHumanized: this.intl.t('uploading'),
@@ -146,7 +162,7 @@ export default class UploadAppStatusComponent extends Component {
     this.sortedSubmissions.forEach((submission) => {
       if (
         submission.status === ENUMS.SUBMISSION_STATUS.ANALYZING &&
-        this.uploadApp.submissionSet.has(submission.id)
+        this.trackedIds.has(submission.id)
       ) {
         completed.push(submission);
       } else if (failedSubmissionStatus.includes(submission.status)) {
@@ -166,6 +182,30 @@ export default class UploadAppStatusComponent extends Component {
     ] as SubmissionModelWithSystemFileData[];
   }
 
+  // Inline mode skips finished uploads; the new-assessment page redirects once the scan exists
+  get inlineSubmissionList() {
+    return this.computedSubmissionList.filter(
+      (s) => s.status !== ENUMS.SUBMISSION_STATUS.ANALYZING
+    );
+  }
+
+  get hasFailedSubmission() {
+    return this.submissionNumbers.failed > 0;
+  }
+
+  get inlineProgressSegments() {
+    return [
+      {
+        key: 'progress',
+        share: 100,
+        striped: !this.hasFailedSubmission,
+        background: this.hasFailedSubmission
+          ? 'var(--upload-app-status-inline-progress-failed-bg-color)'
+          : undefined,
+      },
+    ];
+  }
+
   get hasSubmissions() {
     return this.computedSubmissionList.length > 0;
   }
@@ -175,7 +215,12 @@ export default class UploadAppStatusComponent extends Component {
   }
 
   get loaderColorClass() {
-    return this.submissionNumbers.failed > 0 ? '' : 'green-loader';
+    return this.hasFailedSubmission ? '' : 'green-loader';
+  }
+
+  @action
+  scrollIntoView(element: HTMLElement) {
+    element.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }
 
   @action
@@ -220,8 +265,7 @@ export default class UploadAppStatusComponent extends Component {
 
   getSubmissions = task(async () => {
     try {
-      const isOffsec =
-        this.router.currentRouteName?.includes('offensive-security');
+      const isOffsec = Boolean(this.args.isOffsec);
       const queryParams: Record<string, unknown> = {
         status: ENUMS.SUBMISSION_STATUS.VALIDATING,
       };
@@ -234,23 +278,14 @@ export default class UploadAppStatusComponent extends Component {
         this.store.query('submission', queryParams)
       );
 
-      // Add new submissions to submission set once the client receives them
-      // To persist submissions in the popover even if the popover is not opened
-      validatingSubs.forEach((sub) => this.uploadApp.submissionSet.add(sub.id));
-
-      const trackedSubs = Array.from(this.uploadApp.submissionSet)
-        .map((id) => this.store.peekRecord('submission', id))
-        .filter((sub): sub is SubmissionModel => Boolean(sub));
-
-      const submissionsById = new Map<string, SubmissionModel>();
-
-      [...validatingSubs.slice(), ...trackedSubs].forEach((sub) => {
-        if (sub) {
-          submissionsById.set(sub.id, sub);
-        }
+      // Tracked so they stay listed even if the popover is never opened
+      validatingSubs.forEach((sub) => {
+        this.uploadApp.trackSubmission(sub.id, isOffsec);
       });
 
-      this.submissions = Array.from(submissionsById.values());
+      this.submissions = Array.from(this.trackedIds)
+        .map((id) => this.store.peekRecord('submission', id))
+        .filter((sub): sub is SubmissionModel => Boolean(sub));
     } catch (err) {
       this.notify.error(parseError(err));
     }

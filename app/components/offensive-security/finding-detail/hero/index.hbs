@@ -1,0 +1,119 @@
+<section local-class='hero'>
+  <div local-class='hero-grid'>
+    <div local-class='hero-main'>
+      <p local-class='kicker' data-test-offensiveSecurity-findingDetail-kicker>
+        {{t 'offensiveSecurity.signature'}}
+        <span local-class='kicker-sep'>·</span>
+        <span
+          local-class='kicker-value'
+          data-test-offensiveSecurity-findingDetail-signature
+        >{{@finding.signatureId}}</span>
+      </p>
+      <h1
+        local-class='title'
+        data-test-offensiveSecurity-findingDetail-title
+      >{{@finding.name}}</h1>
+
+      <div local-class='status-row'>
+        {{#if @finding.isExploited}}
+          <span
+            local-class='pill breach'
+            data-test-offensiveSecurity-findingDetail-posture
+          >
+            <span local-class='dot'></span>
+            {{t 'offensiveSecurity.bypassed'}}
+          </span>
+        {{else if @finding.isResisted}}
+          <span
+            local-class='pill defended'
+            data-test-offensiveSecurity-findingDetail-posture
+          >
+            <span local-class='dot'></span>
+            {{t 'offensiveSecurity.findingDetail.statusResisted'}}
+          </span>
+        {{else if @finding.isReactionCut}}
+          <span
+            local-class='pill detected'
+            data-test-offensiveSecurity-findingDetail-posture
+          >
+            <span local-class='dot'></span>
+            {{t 'offensiveSecurity.outcome.reaction_cut'}}
+          </span>
+        {{else if @finding.isNotEnforced}}
+          <span
+            local-class='pill neutral'
+            data-test-offensiveSecurity-findingDetail-posture
+          >
+            <span local-class='dot'></span>
+            {{t 'offensiveSecurity.outcome.not_enforced'}}
+          </span>
+        {{else if @finding.isTriggered}}
+          <span
+            local-class='pill detected'
+            data-test-offensiveSecurity-findingDetail-posture
+          >
+            <span local-class='dot'></span>
+            {{t 'offensiveSecurity.outcome.triggered'}}
+          </span>
+        {{else if @finding.isUntriggered}}
+          <span
+            local-class='pill neutral'
+            data-test-offensiveSecurity-findingDetail-posture
+          >
+            <span local-class='dot'></span>
+            {{t 'offensiveSecurity.notTriggered'}}
+          </span>
+        {{else}}
+          <span
+            local-class='pill neutral'
+            data-test-offensiveSecurity-findingDetail-posture
+          >
+            <span local-class='dot'></span>
+            {{or
+              @finding.outcome
+              (t 'offensiveSecurity.findingDetail.detected')
+            }}
+          </span>
+        {{/if}}
+
+        {{#if @finding.isInferred}}
+          <span
+            local-class='pill neutral'
+            data-test-offensiveSecurity-findingDetail-inferred
+          >
+            <span local-class='dot'></span>
+            {{t 'offensiveSecurity.findingDetail.inferred'}}
+          </span>
+        {{/if}}
+
+        {{#if @isVerified}}
+          <span
+            local-class='pill ok'
+            data-test-offensiveSecurity-findingDetail-verified
+          >
+            <span local-class='dot'></span>
+            {{t 'offensiveSecurity.findingDetail.verifiedReproducible'}}
+          </span>
+        {{/if}}
+
+        {{#if @isExploitAttached}}
+          <span
+            local-class='pill ok'
+            data-test-offensiveSecurity-findingDetail-exploitAttached
+          >
+            <span local-class='dot'></span>
+            {{t 'offensiveSecurity.findingDetail.exploitAttached'}}
+          </span>
+        {{/if}}
+      </div>
+
+      {{#if @ledeDescription}}
+        <p
+          local-class='lede'
+          data-test-offensiveSecurity-findingDetail-lede
+        >{{@ledeDescription}}</p>
+      {{/if}}
+    </div>
+
+  </div>
+</section>

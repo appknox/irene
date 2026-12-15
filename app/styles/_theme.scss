@@ -101,6 +101,7 @@
   --html-font-size: 14px;
   --font-family: 'Open Sans', sans-serif;
   --font-family-mono: 'DM Mono', monospace;
+  --font-family-offsec: 'IBM Plex Mono', ui-monospace, monospace;
   --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 600;
@@ -270,8 +271,6 @@
   );
 
   // special case variables for offensive-security
-  --offensive-security-header-shield-bg: rgba(239, 83, 80, 0.15);
-  --offensive-security-header-shield-color: #ef5350;
   --offensive-security-detected-bg: #e8f4fd;
   --offensive-security-detected-color: #1565c0;
   --offensive-security-errored-bg: #fff3e0;
@@ -285,9 +284,71 @@
   --offensive-security-artifact-orange-color: #dd6b20;
   --offensive-security-artifact-green-bg: #f0fff4;
   --offensive-security-artifact-green-color: #38a169;
+  --offensive-security-color-f44336: #f44336;
+  --offensive-security-color-f1f1f1: #f1f1f1;
+  --offensive-security-color-f0f9ff: #f0f9ff;
+  --offensive-security-color-0284c7: #0284c7;
+  --offensive-security-color-bae6fd: #bae6fd;
+  --offensive-security-box-shadow-1: 0 0 0 3px rgba(0, 0, 0, 0.05);
+  --offensive-security-color-fff7f6: #fff7f6;
+  --offensive-security-color-1f7a17: #1f7a17;
+  --offensive-security-color-e6f6e4: #e6f6e4;
+  --offensive-security-color-4b3fb0: #4b3fb0;
+  --offensive-security-color-edebfb: #edebfb;
+  --offensive-security-color-7a5f00: #7a5f00;
+  --offensive-security-color-rgba-45-180-33-0-15: rgba(45, 180, 33, 0.15);
+  --offensive-security-color-rgba-255-77-63-0-25: rgba(255, 77, 63, 0.25);
+  --offensive-security-box-shadow-2: 0 0 10px rgba(45, 180, 33, 0.4);
+  --offensive-security-color-rgba-255-255-255-0-6: rgba(255, 255, 255, 0.6);
+  --offensive-security-box-shadow-3:
+    0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --offensive-security-color-16181d: #16181d;
+  --offensive-security-color-b7bdc8: #b7bdc8;
+  --offensive-security-color-rgba-255-255-255-0-1: rgba(255, 255, 255, 0.1);
+  --offensive-security-color-e5e7eb: #e5e7eb;
+  --offensive-security-color-3ddc4a: #3ddc4a;
+  --offensive-security-color-f56565: #f56565;
+  --offensive-security-color-rgba-0-0-0-0-5: rgba(0, 0, 0, 0.5);
+  --offensive-security-color-6b6f78: #6b6f78;
+  --offensive-security-color-2a2c31: #2a2c31;
+  --offensive-security-color-141518: #141518;
+  --offensive-security-box-shadow-4:
+    0 18px 30px -12px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.25);
+  --offensive-security-color-1f242d: #1f242d;
+  --offensive-security-box-shadow-5:
+    0 8px 24px -4px rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --offensive-security-color-374151: #374151;
+  --offensive-security-color-rgba-255-255-255-0: rgba(255, 255, 255, 0);
+  --offensive-security-color-a85a0f: #a85a0f;
+  --offensive-security-color-fdeee0: #fdeee0;
+  --offensive-security-color-fff1ee: #fff1ee;
+  --offensive-security-color-fecdd3: #fecdd3;
+  --offensive-security-color-e24a2a: #e24a2a;
+  --offensive-security-color-be123c: #be123c;
+  --offensive-security-color-f3e8ff: #f3e8ff;
+  --offensive-security-color-7e22ce: #7e22ce;
+  --offensive-security-color-e9d5ff: #e9d5ff;
+  --offensive-security-color-ffe4e6: #ffe4e6;
+  --offensive-security-color-38bdf8: #38bdf8;
+  --offensive-security-color-rgba-56-189-248-0-1: rgba(56, 189, 248, 0.1);
+  --offensive-security-color-92400e: #92400e;
+  --offensive-security-color-dcfce7: #dcfce7;
+  --offensive-security-color-166534: #166534;
+  --offensive-security-color-dc2626: #dc2626;
+  --offensive-security-color-fee2e2: #fee2e2;
+  --offensive-security-color-b91c1c: #b91c1c;
+  --offensive-security-color-f2c0bd: #f2c0bd;
+  --offensive-security-color-fdecea: #fdecea;
+  --offensive-security-color-b42318: #b42318;
+  --offensive-security-color-bfe0c2: #bfe0c2;
+  --offensive-security-color-1d6f16: #1d6f16;
+  --offensive-security-color-bcd5f2: #bcd5f2;
+  --offensive-security-color-eaf2fd: #eaf2fd;
+  --offensive-security-color-0a5db0: #0a5db0;
 
   // special case variables for offensive-security/finding-detail
-  --offensive-security-finding-detail-hero-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --offensive-security-box-shadow-6: 0 1px 3px rgba(0, 0, 0, 0.04);
   --offensive-security-finding-detail-amber-kicker: #b45309;
   --offensive-security-finding-detail-amber-border: #fde68a;
   --offensive-security-finding-detail-amber-bg: #fef3c7;

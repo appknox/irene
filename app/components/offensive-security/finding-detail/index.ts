@@ -2,19 +2,36 @@ import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
-import { htmlSafe } from '@ember/template';
 import { task } from 'ember-concurrency';
-import type { SafeString } from '@ember/template/-private/handlebars';
 import type Store from '@ember-data/store';
 import type IntlService from 'ember-intl/services/intl';
 import type RouterService from '@ember/routing/router-service';
 
 import parseError from 'irene/utils/parse-error';
+import { parseOffsecStack } from 'irene/utils/offsec-backtrace';
 import type OffsecFindingModel from 'irene/models/offsec-finding';
-import type { OffsecFindingEvidence } from 'irene/models/offsec-finding';
+import type {
+  OffsecDetectionTrigger,
+  OffsecFindingEvidence,
+} from 'irene/models/offsec-finding';
 import type OffsecScanModel from 'irene/models/offsec-scan';
-import type { OffsecScanEmbeddedFinding } from 'irene/models/offsec-scan';
+import type { OffsecStackFrame } from 'irene/utils/offsec-backtrace';
 import type OffsecScanAdapter from 'irene/adapters/offsec-scan';
+
+import type { ReproduceStep } from './reproduce-steps';
+
+/** A `detection_backtrace` entry with its `stack` parsed into frames. */
+export interface DetectionTriggerView extends OffsecDetectionTrigger {
+  frames: OffsecStackFrame[];
+}
+
+/** One `detail.static_evidence[]` entry. */
+export interface OffsecStaticEvidence {
+  id?: string;
+  kind?: string;
+  summary?: string;
+  detail?: string;
+}
 
 export interface OffensiveSecurityFindingDetailSignature {
   Args: {
@@ -24,32 +41,16 @@ export interface OffensiveSecurityFindingDetailSignature {
   };
 }
 
-export interface ReproduceStep {
-  step: number;
-  text: string;
-  code?: string;
-}
-
-export interface ScoringFactor {
-  title: string;
-  desc: string;
-  points: string;
-  isBase?: boolean;
-  isMinus?: boolean;
-}
-
 export default class OffensiveSecurityFindingDetailComponent extends Component<OffensiveSecurityFindingDetailSignature> {
   @service declare store: Store;
   @service declare intl: IntlService;
   @service declare router: RouterService;
+  @service('browser/window') declare window: Window;
+  @service('browser/document') declare document: Document;
   @service('notifications') declare notify: NotificationService;
 
   @tracked finding: OffsecFindingModel | null = null;
   @tracked scan: OffsecScanModel | null = null;
-  @tracked isDrawerOpen = false;
-  @tracked isExploitCopied = false;
-  @tracked copiedPayloadId: string | number | null = null;
-  @tracked showEarlierAttempts = false;
 
   constructor(
     owner: unknown,
@@ -100,70 +101,14 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     );
   }
 
-  get staticEvidence(): Array<Record<string, unknown>> {
+  get staticEvidence(): OffsecStaticEvidence[] {
     const raw = this.finding?.detail?.['static_evidence'];
 
-    return Array.isArray(raw) ? (raw as Array<Record<string, unknown>>) : [];
+    return Array.isArray(raw) ? (raw as OffsecStaticEvidence[]) : [];
   }
 
   get hasStaticEvidence() {
     return this.staticEvidence.length > 0;
-  }
-
-  get checkTypeLabel() {
-    if (!this.finding?.checkType) {
-      return 'Findings';
-    }
-    const label = this.finding.checkType.replaceAll('_', ' ');
-
-    return label.charAt(0).toUpperCase() + label.slice(1);
-  }
-
-  get categoryLabel() {
-    return this.finding?.category || 'resilience';
-  }
-
-  get scoreNumber() {
-    const rawScore = this.finding?.score;
-    const scoreVal =
-      typeof rawScore === 'number'
-        ? rawScore
-        : Number.parseInt(String(rawScore || '10'), 10);
-
-    return Number.isNaN(scoreVal) ? 10 : Math.max(0, Math.min(100, scoreVal));
-  }
-
-  get scoreProgressStyle(): SafeString {
-    return htmlSafe(`width: ${this.scoreNumber}%;`);
-  }
-
-  private get scoreBandLabel() {
-    if (this.scoreNumber <= 39) {
-      return 'Weak';
-    }
-    if (this.scoreNumber <= 69) {
-      return 'Moderate';
-    }
-
-    return 'Strong';
-  }
-
-  get bandTag() {
-    const band = this.finding?.bandLabel || this.scoreBandLabel;
-
-    return `${band.toUpperCase()} RESILIENCE`;
-  }
-
-  get isWeak() {
-    return this.scoreNumber <= 39;
-  }
-
-  get isModerate() {
-    return this.scoreNumber >= 40 && this.scoreNumber <= 69;
-  }
-
-  get isStrong() {
-    return this.scoreNumber >= 70;
   }
 
   get attemptsList(): Array<Record<string, unknown>> {
@@ -195,39 +140,6 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
       attempts[attempts.length - 1] ||
       null
     );
-  }
-
-  get effectiveAttemptEvidence(): string[] {
-    const raw = this.effectiveAttempt?.['evidence'];
-    if (Array.isArray(raw)) {
-      return raw.map((item) =>
-        typeof item === 'object' && item !== null
-          ? JSON.stringify(item)
-          : String(item)
-      );
-    }
-    if (typeof raw === 'string' && raw.trim().length > 0) {
-      return [raw.trim()];
-    }
-    if (raw && typeof raw === 'object') {
-      return Object.values(raw).map((item) =>
-        typeof item === 'object' && item !== null
-          ? JSON.stringify(item)
-          : String(item)
-      );
-    }
-
-    return [];
-  }
-
-  get earlierAttempts(): Array<Record<string, unknown>> {
-    const attempts = this.attemptsList;
-    const eff = this.effectiveAttempt;
-    if (!eff || attempts.length <= 1) {
-      return [];
-    }
-
-    return attempts.filter((a) => a !== eff);
   }
 
   get isVerified() {
@@ -434,10 +346,17 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     return this.exploitScript.trim().length > 0;
   }
 
-  get detectionBacktrace(): Array<Record<string, unknown>> {
+  get detectionBacktrace(): DetectionTriggerView[] {
     const raw = this.finding?.detail?.['detection_backtrace'];
 
-    return Array.isArray(raw) ? (raw as Array<Record<string, unknown>>) : [];
+    if (!Array.isArray(raw)) {
+      return [];
+    }
+
+    return (raw as OffsecDetectionTrigger[]).map((trigger) => ({
+      ...trigger,
+      frames: parseOffsecStack(trigger.stack, trigger.app_frame),
+    }));
   }
 
   get hasBacktrace() {
@@ -528,16 +447,19 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     return [
       {
         step: 1,
-        text: 'Attach the hook at launch:',
-        code: `frida -U -f ${pkg} -l ${file} --no-pause`,
+        text: this.intl.t(
+          'offensiveSecurity.findingDetail.reproduceAttachHook'
+        ),
+        // Frida 16 resumes a spawned app by default and rejects the old --no-pause flag.
+        code: `frida -U -f ${pkg} -l ${file}`,
       },
       {
         step: 2,
-        text: 'Cold-start the app so the probe runs during init.',
+        text: this.intl.t('offensiveSecurity.findingDetail.reproduceColdStart'),
       },
       {
         step: 3,
-        text: 'Confirm the app proceeds to its main screen instead of the security gate.',
+        text: this.intl.t('offensiveSecurity.findingDetail.reproduceConfirm'),
       },
     ];
   }
@@ -669,86 +591,25 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     ]);
   }
 
-  get scoringFactors(): ScoringFactor[] {
-    const score = this.scoreNumber;
-    const totalDeduction = 100 - score;
+  get scanId(): string | undefined {
+    const findingRecord = this.finding as unknown as Record<string, unknown>;
 
-    // Distribute deductions realistically
-    const d1 = Math.min(40, totalDeduction);
-    const d2 = Math.min(25, Math.max(0, totalDeduction - d1));
-    const d3 = Math.min(15, Math.max(0, totalDeduction - d1 - d2));
-    const d4 = Math.max(0, totalDeduction - d1 - d2 - d3);
-
-    return [
-      {
-        title: 'Base score',
-        desc: 'Every check starts at full resilience.',
-        points: '100',
-        isBase: true,
-      },
-      {
-        title: 'Defeated by a generic technique',
-        desc: 'A publicly known runtime hook clears the guard — no bespoke work needed.',
-        points: `−${d1}`,
-        isMinus: true,
-      },
-      {
-        title: 'No app-specific knowledge required',
-        desc: 'The bypass ignores app internals entirely.',
-        points: `−${d2}`,
-        isMinus: true,
-      },
-      {
-        title: 'Single-layer check',
-        desc: 'One flag lookup, with no cross-checks or aggregation to fall back on.',
-        points: `−${d3}`,
-        isMinus: true,
-      },
-      {
-        title: 'Bypass reproduced & verified',
-        desc: 'Confirmed on a clean run by an independent screen verifier.',
-        points: `−${d4}`,
-        isMinus: true,
-      },
-    ];
+    return (
+      this.args.scanId ||
+      (this.args.scan?.id ? String(this.args.scan.id) : undefined) ||
+      (typeof findingRecord?.['scan_id'] === 'string'
+        ? findingRecord['scan_id']
+        : undefined) ||
+      (typeof findingRecord?.['scanId'] === 'string'
+        ? findingRecord['scanId']
+        : undefined)
+    );
   }
 
-  @action
-  openDrawer(): void {
-    this.isDrawerOpen = true;
-  }
-
-  @action
-  closeDrawer(): void {
-    this.isDrawerOpen = false;
-  }
-
-  @action
-  handleKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && this.isDrawerOpen) {
-      this.closeDrawer();
-    }
-  }
-
-  @action
-  toggleEarlierAttempts(): void {
-    this.showEarlierAttempts = !this.showEarlierAttempts;
-  }
-
-  @action
-  async copyExploit(): Promise<void> {
-    if (navigator?.clipboard) {
-      try {
-        await navigator.clipboard.writeText(this.exploitScript);
-        this.isExploitCopied = true;
-        setTimeout(() => {
-          this.isExploitCopied = false;
-        }, 1600);
-      } catch {
-        // Clipboard API writeText failed, fall back to textarea copy
-        this.fallbackCopy(this.exploitScript);
-      }
-    }
+  get scanName(): string {
+    return (
+      this.scan?.displayName || (this.scanId ? `Scan ${this.scanId}` : 'Scan')
+    );
   }
 
   async triggerFileDownload(url: string, fileName: string): Promise<void> {
@@ -757,11 +618,11 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
       if (response.ok) {
         const blob = await response.blob();
         const blobUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
+        const link = this.document.createElement('a');
         link.style.display = 'none';
         link.href = blobUrl;
         link.download = fileName;
-        document.body.appendChild(link);
+        this.document.body.appendChild(link);
         link.click();
         setTimeout(() => {
           link.remove();
@@ -774,16 +635,73 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
       // Direct fetch failed (e.g. CORS restriction)
     }
 
-    const link = document.createElement('a');
+    const link = this.document.createElement('a');
     link.style.display = 'none';
     link.href = url;
     link.download = fileName;
     link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
+    this.document.body.appendChild(link);
     link.click();
     setTimeout(() => {
       link.remove();
     }, 100);
+  }
+
+  @action
+  triggerApkDownload(): void {
+    this.downloadPatchedApk.perform();
+  }
+
+  @action
+  formatPayload(content: unknown): string {
+    if (!content) {
+      return '';
+    }
+
+    if (typeof content === 'string') {
+      try {
+        const parsed = JSON.parse(content);
+
+        return JSON.stringify(parsed, null, 2);
+      } catch {
+        return content;
+      }
+    }
+
+    try {
+      return JSON.stringify(content, null, 2);
+    } catch {
+      if (typeof content === 'number' || typeof content === 'boolean') {
+        return String(content);
+      }
+
+      return '';
+    }
+  }
+
+  @action
+  handleNavigate(findingId: string): void {
+    this.loadFinding.perform(findingId);
+  }
+
+  @action
+  handleFindingIdChange(): void {
+    if (
+      this.args.findingId &&
+      String(this.finding?.id) !== String(this.args.findingId)
+    ) {
+      this.loadFinding.perform(this.args.findingId);
+    }
+  }
+
+  @action
+  goBackToScan(): void {
+    const scanId = this.scanId;
+    if (scanId) {
+      this.router.transitionTo('authenticated.offensive-security.scan', scanId);
+    } else {
+      this.window.history.back();
+    }
   }
 
   downloadPatchedApk = task({ drop: true }, async () => {
@@ -838,245 +756,6 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
       this.notify?.error?.(parseError(error, this.intl.t('pleaseTryAgain')));
     }
   });
-
-  @action
-  triggerApkDownload(): void {
-    this.downloadPatchedApk.perform();
-  }
-
-  @action
-  async copyPayload(text: string, id: string | number): Promise<void> {
-    if (navigator?.clipboard) {
-      try {
-        await navigator.clipboard.writeText(text);
-        this.copiedPayloadId = id;
-        setTimeout(() => {
-          this.copiedPayloadId = null;
-        }, 1600);
-      } catch {
-        // Clipboard API writeText failed, fall back to textarea copy
-        this.fallbackCopy(text);
-      }
-    }
-  }
-
-  private fallbackCopy(text: string): void {
-    const textArea = document.createElement('textarea');
-    textArea.value = text;
-    document.body.appendChild(textArea);
-    textArea.select();
-    try {
-      // Legacy fallback when Clipboard API is unavailable
-      (
-        document as unknown as {
-          execCommand: (cmd: string) => boolean;
-        }
-      ).execCommand('copy');
-    } catch {
-      // Fallback copy failed
-    }
-    textArea.remove();
-  }
-
-  @action
-  formatPayload(content: unknown): string {
-    if (!content) {
-      return '';
-    }
-
-    if (typeof content === 'string') {
-      try {
-        const parsed = JSON.parse(content);
-
-        return JSON.stringify(parsed, null, 2);
-      } catch {
-        return content;
-      }
-    }
-
-    try {
-      return JSON.stringify(content, null, 2);
-    } catch {
-      if (typeof content === 'number' || typeof content === 'boolean') {
-        return String(content);
-      }
-
-      return '';
-    }
-  }
-
-  get scanId(): string | undefined {
-    const findingRecord = this.finding as unknown as Record<string, unknown>;
-
-    return (
-      this.args.scanId ||
-      (this.args.scan?.id ? String(this.args.scan.id) : undefined) ||
-      (typeof findingRecord?.['scan_id'] === 'string'
-        ? findingRecord['scan_id']
-        : undefined) ||
-      (typeof findingRecord?.['scanId'] === 'string'
-        ? findingRecord['scanId']
-        : undefined)
-    );
-  }
-
-  get scanName(): string {
-    return (
-      this.scan?.displayName || (this.scanId ? `Scan ${this.scanId}` : 'Scan')
-    );
-  }
-
-  get currentGroupKey(): string | null {
-    const findingId = String(this.finding?.id || this.args.findingId || '');
-    const allFindings = this.scan?.findingList ?? [];
-
-    if (findingId && allFindings.length > 0) {
-      const matched = allFindings.find((f) => String(f.id) === findingId);
-      if (matched) {
-        const matchedRecord = matched as unknown as Record<string, unknown>;
-        const group =
-          matched.group ||
-          (matchedRecord['check_type'] as string) ||
-          (matchedRecord['checkType'] as string) ||
-          matched.signature_id;
-        if (group) {
-          return group;
-        }
-      }
-    }
-
-    const findingRecord = this.finding as unknown as Record<string, unknown>;
-
-    return (
-      (findingRecord?.['group'] as string) ||
-      this.finding?.checkType ||
-      (findingRecord?.['check_type'] as string) ||
-      null
-    );
-  }
-
-  get findingList(): OffsecScanEmbeddedFinding[] {
-    const allFindings = this.scan?.findingList ?? [];
-    const groupKey = this.currentGroupKey;
-    if (!groupKey) {
-      return allFindings;
-    }
-
-    const scopedFindings = allFindings.filter((f) => {
-      const fRecord = f as unknown as Record<string, unknown>;
-      const fGroup =
-        f.group ||
-        (fRecord['check_type'] as string) ||
-        (fRecord['checkType'] as string) ||
-        f.signature_id;
-      const fCheckType =
-        (fRecord['check_type'] as string) ||
-        (fRecord['checkType'] as string) ||
-        f.check_type;
-
-      return (
-        fGroup === groupKey ||
-        fCheckType === groupKey ||
-        f.signature_id === groupKey
-      );
-    });
-
-    return scopedFindings.length > 0 ? scopedFindings : allFindings;
-  }
-
-  get currentFindingIndex(): number {
-    const currentId = String(this.finding?.id || this.args.findingId || '');
-    if (!currentId) {
-      return -1;
-    }
-
-    return this.findingList.findIndex((f) => String(f.id) === currentId);
-  }
-
-  get isFirstFinding(): boolean {
-    return this.currentFindingIndex <= 0;
-  }
-
-  get isLastFinding(): boolean {
-    if (this.currentFindingIndex === -1 || this.findingList.length === 0) {
-      return true;
-    }
-
-    return this.currentFindingIndex >= this.findingList.length - 1;
-  }
-
-  get currentFindingPosition(): number {
-    return this.currentFindingIndex >= 0 ? this.currentFindingIndex + 1 : 1;
-  }
-
-  get totalFindingsCount(): number {
-    return this.findingList.length;
-  }
-
-  get hasMultipleFindings(): boolean {
-    return this.totalFindingsCount > 1;
-  }
-
-  @action
-  goToPreviousFinding(): void {
-    if (this.isFirstFinding) {
-      return;
-    }
-
-    const prevFinding = this.findingList[this.currentFindingIndex - 1];
-    if (prevFinding?.id && this.scanId) {
-      const prevId = String(prevFinding.id);
-      this.loadFinding.perform(prevId);
-      this.router.transitionTo(
-        'authenticated.offensive-security.finding',
-        this.scanId,
-        prevId
-      );
-    }
-  }
-
-  @action
-  goToNextFinding(): void {
-    if (this.isLastFinding) {
-      return;
-    }
-
-    const nextFinding = this.findingList[this.currentFindingIndex + 1];
-    if (nextFinding?.id && this.scanId) {
-      const nextId = String(nextFinding.id);
-      this.loadFinding.perform(nextId);
-      this.router.transitionTo(
-        'authenticated.offensive-security.finding',
-        this.scanId,
-        nextId
-      );
-    }
-  }
-
-  @action
-  handleFindingIdChange(): void {
-    if (
-      this.args.findingId &&
-      String(this.finding?.id) !== String(this.args.findingId)
-    ) {
-      this.loadFinding.perform(this.args.findingId);
-    }
-  }
-
-  @action
-  goToHome(): void {
-    this.router.transitionTo('authenticated.offensive-security.index');
-  }
-
-  @action
-  goBackToScan(): void {
-    const scanId = this.scanId;
-    if (scanId) {
-      this.router.transitionTo('authenticated.offensive-security.scan', scanId);
-    } else {
-      window.history.back();
-    }
-  }
 
   loadFinding = task(
     { drop: true },

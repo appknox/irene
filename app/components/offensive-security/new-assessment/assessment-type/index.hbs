@@ -1,0 +1,117 @@
+<section
+  local-class='card'
+  data-test-offensiveSecurity-newAssessment-assessmentTypeCard
+>
+  <div local-class='card-header'>
+    <AkTypography
+      @variant='subtitle1'
+      @fontWeight='bold'
+      local-class='card-title'
+      data-test-offensiveSecurity-newAssessment-assessmentTypeTitle
+    >
+      {{t 'offensiveSecurity.assessmentType'}}
+    </AkTypography>
+
+    <AkTypography
+      @variant='body2'
+      @color='textSecondary'
+      class='offsec-prose'
+      local-class='card-subtitle'
+      data-test-offensiveSecurity-newAssessment-assessmentTypeSubtitle
+    >
+      {{t 'offensiveSecurity.assessmentTypeSubtitle'}}
+    </AkTypography>
+  </div>
+
+  <div local-class='assessment-options' role='radiogroup'>
+    <label
+      local-class='assessment-option {{if
+        this.offsecNewAssessment.isComprehensive
+        "is-selected"
+      }}'
+      data-test-offensiveSecurity-newAssessment-cardComprehensive
+    >
+      <AkRadio
+        @name='offsec-assessment-type'
+        @value='comprehensive'
+        @checked={{this.offsecNewAssessment.isComprehensive}}
+        @onChange={{fn this.selectAssessmentType 'comprehensive'}}
+        data-test-offensiveSecurity-newAssessment-radioComprehensive
+      />
+
+      <span local-class='option-content'>
+        <span local-class='option-top-row'>
+          <AkTypography
+            @fontWeight='bold'
+            local-class='option-title'
+            data-test-offensiveSecurity-newAssessment-optionTitleComprehensive
+          >
+            {{t 'offensiveSecurity.comprehensiveTitle'}}
+          </AkTypography>
+
+          <span
+            local-class='option-tag tag-success'
+            data-test-offensiveSecurity-newAssessment-optionTagComprehensive
+          >
+            {{t 'offensiveSecurity.fullCoverage'}}
+          </span>
+        </span>
+
+        <AkTypography
+          @variant='body2'
+          @color='textSecondary'
+          class='offsec-prose'
+          local-class='option-description'
+          data-test-offensiveSecurity-newAssessment-optionDescriptionComprehensive
+        >
+          {{t 'offensiveSecurity.comprehensiveDesc'}}
+        </AkTypography>
+      </span>
+    </label>
+
+    <label
+      local-class='assessment-option {{if
+        this.offsecNewAssessment.isResilience
+        "is-selected"
+      }}'
+      data-test-offensiveSecurity-newAssessment-cardResilience
+    >
+      <AkRadio
+        @name='offsec-assessment-type'
+        @value='resilience'
+        @checked={{this.offsecNewAssessment.isResilience}}
+        @onChange={{fn this.selectAssessmentType 'resilience'}}
+        data-test-offensiveSecurity-newAssessment-radioResilience
+      />
+
+      <span local-class='option-content'>
+        <span local-class='option-top-row'>
+          <AkTypography
+            @fontWeight='bold'
+            local-class='option-title'
+            data-test-offensiveSecurity-newAssessment-optionTitleResilience
+          >
+            {{t 'offensiveSecurity.resilienceTitle'}}
+          </AkTypography>
+
+          <span
+            local-class='option-tag tag-info'
+            data-test-offensiveSecurity-newAssessment-optionTagResilience
+          >
+            {{t 'offensiveSecurity.focused'}}
+          </span>
+        </span>
+
+        <AkTypography
+          @variant='body2'
+          @color='textSecondary'
+          class='offsec-prose'
+          local-class='option-description'
+          data-test-offensiveSecurity-newAssessment-optionDescriptionResilience
+        >
+          {{t 'offensiveSecurity.resilienceDesc'}}
+        </AkTypography>
+      </span>
+    </label>
+  </div>
+</section>

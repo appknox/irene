@@ -12,15 +12,38 @@
     as |topNav|
   >
     <AkStack local-class='top-nav-content' @justifyContent='space-between'>
-      <AkStack @alignItems='center' @spacing='1'>
-        <AkTypography data-test-topNav-startScanLabel @color='inherit'>
-          {{t 'startNewScan'}}
+      <AkStack @alignItems='center' @spacing='2'>
+        <AkTypography
+          @variant='subtitle2'
+          @fontWeight='bold'
+          @noWrap={{true}}
+          local-class='upload-lead'
+          data-test-offensiveSecurity-topNav-uploadLead
+        >
+          {{t 'uploadAnApp'}}
         </AkTypography>
 
-        <UploadApp />
+        <AkButton
+          @variant='filled'
+          @color='primary'
+          local-class='new-assessment-btn'
+          aria-label={{t 'offensiveSecurity.newAssessment'}}
+          data-test-offensiveSecurity-topNav-newAssessmentBtn
+          {{on 'click' this.navigateToNewAssessment}}
+        >
+          <:leftIcon>
+            <AkIcon @iconName='target' />
+          </:leftIcon>
+
+          <:default>
+            <span local-class='new-assessment-label'>
+              {{t 'offensiveSecurity.newAssessment'}}
+            </span>
+          </:default>
+        </AkButton>
       </AkStack>
 
-      <AkStack @alignItems='center' @spacing='0.5'>
+      <AkStack @alignItems='center' @spacing='1'>
         <TopNav::KnowledgeBase @triggerBtnClass={{topNav.classes.navbarBtn}} />
       </AkStack>
     </AkStack>
@@ -38,7 +61,10 @@
   />
 
   {{! #id is required for scroll-to-top util }}
-  <main id='ak-dashboard-main-scroll-container' local-class='offsec-wrapper-main'>
+  <main
+    id='ak-dashboard-main-scroll-container'
+    local-class='offsec-wrapper-main'
+  >
     {{yield}}
   </main>
 </div>

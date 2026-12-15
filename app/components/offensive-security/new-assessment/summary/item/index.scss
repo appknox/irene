@@ -1,0 +1,149 @@
+.item-root {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85714em;
+  padding: 1.14286em 1.42857em;
+
+  & + & {
+    border-top: var(
+      --offensive-security-new-assessment-summary-item-divider-border
+    );
+  }
+}
+
+.state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  color: var(
+    --offensive-security-new-assessment-summary-item-step-upcoming-color
+  );
+  background-color: var(
+    --offensive-security-new-assessment-summary-item-step-upcoming-bg-color
+  );
+
+  &.state-done iconify-icon {
+    font-size: 13px !important;
+  }
+
+  &.state-active iconify-icon {
+    font-size: 14px !important;
+  }
+
+  &.state-done {
+    color: var(
+      --offensive-security-new-assessment-summary-item-step-active-color
+    );
+    background-color: var(
+      --offensive-security-new-assessment-summary-item-step-done-color
+    );
+    animation: summary-item-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)
+      backwards;
+  }
+
+  &.state-todo {
+    color: var(
+      --offensive-security-new-assessment-summary-item-primary-main-color
+    );
+    background-color: var(
+      --offensive-security-new-assessment-summary-item-primary-light-bg-color
+    );
+  }
+
+  &.state-active {
+    color: var(
+      --offensive-security-new-assessment-summary-item-step-done-color
+    );
+    background-color: var(
+      --offensive-security-new-assessment-summary-item-step-done-bg-color
+    );
+  }
+}
+
+.state-glyph {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(
+    --offensive-security-new-assessment-summary-item-state-locked-dot-color
+  );
+
+  .state-optional & {
+    background-color: currentColor;
+    width: 8px;
+    height: 2px;
+    border-radius: 1px;
+  }
+}
+
+.state-todo-mark {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.spinner {
+  animation: summary-item-spin 1s linear infinite;
+}
+
+.item-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.item-value {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.item-sub {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.item-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14286em;
+  flex: 1;
+  min-width: 0;
+}
+
+@keyframes summary-item-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes summary-item-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state-done {
+    animation: none;
+  }
+}

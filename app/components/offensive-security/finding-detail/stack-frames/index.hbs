@@ -1,0 +1,38 @@
+{{#if @frames.length}}
+  <div local-class='bt-stack' data-test-offensiveSecurity-findingDetail-stack>
+    <span
+      local-class='bt-stack-h'
+      data-test-offensiveSecurity-findingDetail-stackTitle
+    >{{t
+        'offensiveSecurity.findingDetail.stackFrames'
+        count=@frames.length
+      }}</span>
+    <ol local-class='bt-frames'>
+      {{#each @frames as |frame|}}
+        <li
+          local-class='bt-frame {{if
+            (eq frame.owner "app")
+            "bt-app"
+            (if (eq frame.owner "system") "bt-system")
+          }} {{if frame.isAppFrame "bt-hit"}}'
+          data-test-offensiveSecurity-findingDetail-frame='{{frame.owner}}'
+        >
+          {{#if frame.module}}
+            <span
+              local-class='bt-module'
+            >{{frame.module}}{{frame.separator}}</span>
+          {{~/if~}}
+          <span
+            data-test-offensiveSecurity-findingDetail-frameLocation
+          >{{frame.location}}</span>
+          {{#if frame.isAppFrame}}
+            <span
+              local-class='bt-tag'
+              data-test-offensiveSecurity-findingDetail-appFrame
+            >{{t 'offensiveSecurity.findingDetail.appFrame'}}</span>
+          {{/if}}
+        </li>
+      {{/each}}
+    </ol>
+  </div>
+{{/if}}
