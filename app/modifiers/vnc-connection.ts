@@ -27,11 +27,6 @@ export const vncConnectionModifier = modifier<VncConnectionModifierSignature>(
     let rfb: RFB | undefined;
     let cancelled = false;
 
-    // noVNC defaults to level 6 of 9, which softens small text on a big preview
-    if (highQuality) {
-      rfb.qualityLevel = 9;
-    }
-
     // One-shot: scale the viewport once the handshake completes, then
     // self-remove the listener.
     const onConnect = () => {
@@ -63,6 +58,12 @@ export const vncConnectionModifier = modifier<VncConnectionModifierSignature>(
       }
 
       rfb.viewOnly = !allowInteraction;
+
+      // noVNC defaults to level 6 of 9, which softens small text on a big preview
+      if (highQuality) {
+        rfb.qualityLevel = 9;
+      }
+
       rfb.addEventListener('connect', onConnect);
     };
 

@@ -72,7 +72,7 @@ module('Integration | Component | oidc-authorize', function (hooks) {
     assert.expect(10);
 
     await render(hbs`
-      <div style='width: 320px'>
+      <div {{style width='320px'}}>
         <OidcAuthorize @token={{this.token}} @data={{this.data}} />
       </div>
     `);
