@@ -217,11 +217,6 @@ export default class ProjectSettingsDastAutomationScenarioViewV2StepsTableRowCom
     return this.knownOtpApps.find((app) => app.value === this.step.value);
   }
 
-  @action
-  otpCodeFromLabel(option: OtpCodeFromOption) {
-    return option.kind ? this.intl.t(option.label) : option.label;
-  }
-
   get stepError() {
     return this.args.stepErrors?.get(this.step) ?? null;
   }
@@ -395,6 +390,11 @@ export default class ProjectSettingsDastAutomationScenarioViewV2StepsTableRowCom
   handleDirectionSelect(option: { label: string; value: string }) {
     this.step.value = option.value;
     this.args.clearStepError?.(this.step, 'value');
+  }
+
+  @action
+  otpCodeFromLabel(option: OtpCodeFromOption) {
+    return option.kind ? this.intl.t(option.label) : option.label;
   }
 
   @action

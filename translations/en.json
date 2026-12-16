@@ -526,9 +526,9 @@
       "milliseconds": "milliseconds"
     },
     "loginScenarioSample": {
-      "note1": "<strong>On button/field</strong> is the name of the control to act on (e.g. <code>email</code>, <code>password</code>, <code>terms</code>). Max 64 characters.",
-      "note2": "<strong>Enter Input</strong>, <strong>Select</strong>, <strong>Swipe</strong>, and <strong>Wait</strong> require a value. <strong>Tap</strong>, <strong>Long Press</strong>, and <strong>Check</strong> are optional.",
-      "note3": "Changing a row's action clears its <strong>On button/field</strong> and <strong>Input value</strong>.",
+      "note1": "<strong>On button/field</strong> is the name of the control to act on (e.g. <code>email</code>, <code>password</code>, <code>terms</code>). Max 64 characters. <strong>Fetch OTP</strong> rows show where the code comes from here instead.",
+      "note2": "<strong>Enter Input</strong>, <strong>Select</strong>, <strong>Swipe</strong>, and <strong>Wait</strong> require a value, and <strong>Fetch OTP</strong> requires where the code comes from (an app or an authenticator key). <strong>Tap</strong>, <strong>Long Press</strong>, and <strong>Check</strong> are optional.",
+      "note3": "Changing a row's action clears its <strong>On button/field</strong> and <strong>Input value</strong>. The one exception: a saved <strong>Fetch OTP</strong> step keeps a name you set when you change its action.",
       "note4": "Use the <strong>lock</strong> icon to mask sensitive values like passwords. They're stored encrypted.",
       "note5": "Drag the handle on the left of a row to reorder; use the <strong>delete</strong> icon on the right to remove it. Steps run top to bottom.",
       "note6": "Login scenarios support up to <strong>three roles</strong>, each with up to <strong>ten steps</strong>."
