@@ -16,6 +16,7 @@ const SELECTORS = {
   ok: '[data-test-offensiveSecurity-findingDetail-eviOk]',
   fail: '[data-test-offensiveSecurity-findingDetail-eviFail]',
   extra: '[data-test-findingDetailEvidenceItemTest-extra]',
+  shot: '[data-test-offensiveSecurity-findingDetail-eviShot]',
 };
 
 // ─── Template ──────────────────────────────────────────────────────────────────
@@ -28,6 +29,7 @@ const TEMPLATE = hbs`
     @ok={{this.ok}}
     @caption={{this.caption}}
     @code={{this.code}}
+    @image={{this.image}}
   >
     {{#if this.extra}}
       <span data-test-findingDetailEvidenceItemTest-extra>{{this.extra}}</span>
@@ -52,6 +54,7 @@ module(
         caption: 'o.im.p',
         code: 'apktool/smali/o/im.smali',
         extra: null,
+        image: null,
       });
     });
 
@@ -123,6 +126,28 @@ module(
 
       assert.dom(SELECTORS.ok).doesNotExist();
       assert.dom(SELECTORS.fail).doesNotExist();
+    });
+
+    // ─── Proof screen ─────────────────────────────────────────────────────────
+
+    test('it shows the proof screen it is given, under its caption', async function (assert) {
+      this.set('image', 'data:image/png;base64,iVBORw0KGgo=');
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.shot).exists();
+      assert
+        .dom(`${SELECTORS.shot} img`)
+        .hasAttribute('src', 'data:image/png;base64,iVBORw0KGgo=');
+      assert
+        .dom(`${SELECTORS.shot} figcaption`)
+        .hasText(t('offensiveSecurity.findingDetail.proofScreenCaption'));
+    });
+
+    test('it shows no proof screen without one', async function (assert) {
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.shot).doesNotExist();
     });
   }
 );

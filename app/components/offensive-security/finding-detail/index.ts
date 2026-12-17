@@ -33,6 +33,35 @@ export interface OffsecStaticEvidence {
   detail?: string;
 }
 
+interface PresentationTechnique {
+  name: string;
+  description?: string;
+}
+
+interface PresentationPanel {
+  title: string;
+  subtitle?: string;
+  techniques?: PresentationTechnique[];
+}
+
+interface PresentationExploit {
+  what_it_does?: string;
+  artifact?: string;
+  language?: string;
+  sha256?: string;
+}
+
+interface FindingPresentation {
+  summary?: string;
+  explanation?: string;
+  detected?: PresentationPanel | null;
+  bypassed?: PresentationPanel | null;
+  exploit?: PresentationExploit | null;
+  reproduce?: string[];
+  section_notes?: Record<string, string>;
+  proof_evidence_id?: string | null;
+}
+
 export interface OffensiveSecurityFindingDetailSignature {
   Args: {
     scanId?: string;
@@ -343,8 +372,54 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
   }
 
   get hasExploit() {
-    return this.exploitScript.trim().length > 0;
+    return (
+      this.exploitScript.trim().length > 0 || this.presentationExploit !== null
+    );
   }
+
+  // The finding told for a client, written by the run; rendered as given.
+  get presentation(): FindingPresentation | null {
+    const raw = this.finding?.detail?.['presentation'];
+
+    return raw && typeof raw === 'object' ? (raw as FindingPresentation) : null;
+  }
+
+  get presentationExploit(): PresentationExploit | null {
+    return this.presentation?.exploit ?? null;
+  }
+
+  get detectedPanel(): PresentationPanel | null {
+    return this.presentation?.detected ?? null;
+  }
+
+  get bypassedPanel(): PresentationPanel | null {
+    return this.presentation?.bypassed ?? null;
+  }
+
+  get hasTechniques() {
+    return this.detectedPanel !== null || this.bypassedPanel !== null;
+  }
+
+  get explanation(): string {
+    return this.presentation?.explanation ?? '';
+  }
+
+  sectionNote = (key: string): string => {
+    return this.presentation?.section_notes?.[key] ?? '';
+  };
+
+  // The screen a cleared check left the app on; only an inline PNG or JPEG is shown.
+  proofImage = (item: OffsecFindingEvidence): string | null => {
+    const raw = item.metadata?.['proof_image'];
+
+    if (typeof raw !== 'string') {
+      return null;
+    }
+
+    return /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(raw)
+      ? raw
+      : null;
+  };
 
   get detectionBacktrace(): DetectionTriggerView[] {
     const raw = this.finding?.detail?.['detection_backtrace'];
@@ -441,6 +516,12 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
   }
 
   get reproduceSteps(): ReproduceStep[] {
+    const told = this.presentation?.reproduce ?? [];
+
+    if (told.length > 0) {
+      return told.map((text, index) => ({ step: index + 1, text }));
+    }
+
     const pkg = this.targetPackage;
     const file = this.exploitFileName;
 
@@ -465,6 +546,10 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
   }
 
   get ledeDescription(): string {
+    if (this.presentation?.summary) {
+      return this.presentation.summary;
+    }
+
     if (this.finding?.rationale) {
       return this.finding.rationale;
     }

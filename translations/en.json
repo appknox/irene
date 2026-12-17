@@ -859,7 +859,15 @@
       "preparing": "Preparing…",
       "downloadPatchedApk": "Download Patched APK",
       "downloadFile": "Download {name}",
-      "breadcrumb": "Breadcrumb"
+      "breadcrumb": "Breadcrumb",
+      "toolsTechniques": "Tools & techniques",
+      "toolsTechniquesIntro": "What the app implements, and what beat it.",
+      "detectedPanel": "Detected — implemented in the app",
+      "bypassedPanel": "Bypassed — used by the agent",
+      "techniquesImplemented": "Techniques implemented",
+      "techniquesUsed": "Techniques used",
+      "whatThisDoes": "What this does",
+      "proofScreenCaption": "Screen after the check was cleared"
     },
     "all": "All Runs",
     "allPlatforms": "All platforms",

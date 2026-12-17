@@ -102,3 +102,37 @@
     white-space: pre-wrap;
   }
 }
+
+.evi-shot {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border: 1px solid var(--offensive-security-finding-detail-border-color-1);
+  border-radius: 8px;
+  background-color: var(--offensive-security-finding-detail-background-light);
+  overflow: hidden;
+
+  figcaption {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid
+      var(--offensive-security-finding-detail-border-color-1);
+    color: var(--offensive-security-finding-detail-text-secondary-color);
+    font-size: 12px;
+  }
+}
+
+.evi-shot-frame {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+
+  img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 480px;
+    object-fit: contain;
+    border: 1px solid var(--offensive-security-finding-detail-border-color-1);
+    border-radius: 12px;
+  }
+}

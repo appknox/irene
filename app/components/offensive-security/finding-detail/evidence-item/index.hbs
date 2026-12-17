@@ -36,6 +36,22 @@
       data-test-offensiveSecurity-findingDetail-eviCaption
     >{{@caption}}</p>
   {{/if}}
+  {{#if @image}}
+    <figure
+      local-class='evi-shot'
+      data-test-offensiveSecurity-findingDetail-eviShot
+    >
+      <figcaption>{{t
+          'offensiveSecurity.findingDetail.proofScreenCaption'
+        }}</figcaption>
+      <div local-class='evi-shot-frame'>
+        <img
+          src={{@image}}
+          alt={{t 'offensiveSecurity.findingDetail.proofScreenCaption'}}
+        />
+      </div>
+    </figure>
+  {{/if}}
   {{yield}}
   {{#if @code}}
     <div local-class='evi-code-wrapper'>

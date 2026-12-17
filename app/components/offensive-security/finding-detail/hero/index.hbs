@@ -113,6 +113,12 @@
           data-test-offensiveSecurity-findingDetail-lede
         >{{@ledeDescription}}</p>
       {{/if}}
+      {{#if @explanation}}
+        <p
+          local-class='lede-explain'
+          data-test-offensiveSecurity-findingDetail-explanation
+        >{{@explanation}}</p>
+      {{/if}}
     </div>
 
   </div>

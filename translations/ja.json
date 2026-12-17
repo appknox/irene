@@ -859,7 +859,15 @@
       "preparing": "Preparing…",
       "downloadPatchedApk": "Download Patched APK",
       "downloadFile": "Download {name}",
-      "breadcrumb": "Breadcrumb"
+      "breadcrumb": "Breadcrumb",
+      "toolsTechniques": "ツールと手法",
+      "toolsTechniquesIntro": "アプリが実装している保護と、それを突破した手法。",
+      "detectedPanel": "検出 — アプリに実装済み",
+      "bypassedPanel": "バイパス — エージェントが使用",
+      "techniquesImplemented": "実装されている手法",
+      "techniquesUsed": "使用した手法",
+      "whatThisDoes": "このスクリプトの動作",
+      "proofScreenCaption": "チェック解除後の画面"
     },
     "all": "All Runs",
     "allPlatforms": "All platforms",

@@ -68,6 +68,11 @@ const SELECTORS = {
   mitreCode: '[data-test-offensiveSecurity-findingDetail-mitreCode]',
   mitreName: '[data-test-offensiveSecurity-findingDetail-mitreName]',
   businessRisk: '[data-test-offensiveSecurity-findingDetail-businessRisk]',
+  techPanel: '[data-test-offensiveSecurity-findingDetail-techPanel]',
+  sectionNote: '[data-test-offensiveSecurity-findingDetail-sectionNote]',
+  exploitWhat: '[data-test-offensiveSecurity-findingDetail-exploitWhat]',
+  explanation: '[data-test-offensiveSecurity-findingDetail-explanation]',
+  eviShot: '[data-test-offensiveSecurity-findingDetail-eviShot]',
 };
 
 // ─── Template ──────────────────────────────────────────────────────────────────
@@ -698,6 +703,118 @@ module(
       assert
         .dom(SELECTORS.noEvidence, card)
         .hasText(t('offensiveSecurity.findingDetail.noVerifierRuns'));
+    });
+
+    // ─── Presentation from the run ─────────────────────────────────────────────
+
+    test('it renders the finding as the run explained it', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
+        signature_id: 'ios-self-termination-kill',
+        outcome: 'bypassed',
+        detail: {
+          presentation: {
+            summary: 'Bypassed by a hardware-breakpoint hold.',
+            explanation: 'The protection ends the app itself.',
+            detected: {
+              title: 'Acme Shield',
+              subtitle: 'Named by the agent.',
+              techniques: [
+                { name: 'Self-termination', description: 'Ends the app.' },
+              ],
+            },
+            bypassed: {
+              title: 'Frida gadget',
+              subtitle: 'This check fell to hold_kill_site:Guard#1.',
+              techniques: [
+                {
+                  name: 'Hardware-breakpoint hold',
+                  description: 'Returns early.',
+                },
+              ],
+            },
+            exploit: {
+              what_it_does: 'The script holds the kill routine in Guard.',
+              artifact: 'frida-bypass.js',
+              language: 'Frida · JavaScript',
+              sha256: 'ab12',
+            },
+            reproduce: [
+              'Install the app.',
+              'Load frida-bypass.js.',
+              'Cold-launch the app.',
+            ],
+            section_notes: {
+              backtrace: 'No call stack: held by breakpoint.',
+              evidence: 'One step per entry.',
+            },
+          },
+        },
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      assert
+        .dom(SELECTORS.lede)
+        .hasText('Bypassed by a hardware-breakpoint hold.');
+      assert
+        .dom(SELECTORS.explanation)
+        .hasText('The protection ends the app itself.');
+
+      const panels = findAll(SELECTORS.techPanel);
+      assert.strictEqual(panels.length, 2);
+      assert.dom(panels[0]).containsText('Acme Shield');
+      assert.dom(panels[1]).containsText('hold_kill_site:Guard#1');
+
+      const exploit = find(SELECTORS.card('exploit'));
+      assert
+        .dom(SELECTORS.exploitWhat, exploit)
+        .containsText('holds the kill routine in Guard');
+      assert.dom(SELECTORS.eviName, exploit).hasText('frida-bypass.js');
+      assert.dom(SELECTORS.eviCaption, exploit).hasText('sha256 ab12');
+
+      const steps = findAll(SELECTORS.reproduceStep);
+      assert.strictEqual(steps.length, 3);
+      assert.dom(steps[2]).containsText('Cold-launch the app.');
+      assert.dom(SELECTORS.reproduceStepCode).doesNotExist();
+
+      const notes = findAll(SELECTORS.sectionNote).map((n) =>
+        n.textContent.trim()
+      );
+      assert.ok(notes.includes('No call stack: held by breakpoint.'));
+      assert.ok(notes.includes('One step per entry.'));
+    });
+
+    test('it shows an inline proof image and refuses any other source', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        evidence: [
+          {
+            evidence_id: 'E1',
+            tool: 'hold_kill_site',
+            ok: true,
+            summary: 'cleared',
+            metadata: { proof_image: 'data:image/png;base64,iVBORw0KGgo=' },
+          },
+          {
+            evidence_id: 'E2',
+            tool: 'frida_script',
+            ok: true,
+            summary: 'cleared',
+            metadata: { proof_image: 'javascript:alert(1)' },
+          },
+        ],
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      assert.strictEqual(findAll(SELECTORS.eviShot).length, 1);
+      assert
+        .dom(`${SELECTORS.eviShot} img`)
+        .hasAttribute('src', 'data:image/png;base64,iVBORw0KGgo=');
     });
   }
 );
