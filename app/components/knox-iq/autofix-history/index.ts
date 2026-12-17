@@ -35,6 +35,7 @@ export interface AutofixRunCommit {
   shortSha: string;
   url: string;
   patchedFiles: string[];
+  hasNewChanges: boolean;
   createdOn: string;
 }
 
@@ -157,6 +158,7 @@ export default class KnoxIqAutofixHistoryComponent extends Component<KnoxIqAutof
           : `https://github.com/${pr.repo}/commit/${sha}`
         : '',
       patchedFiles: commit.patched_files ?? [],
+      hasNewChanges: commit.has_new_changes ?? true,
       createdOn: commit.created_on,
     };
   }

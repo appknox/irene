@@ -5,6 +5,9 @@ export interface AutofixPRCommit {
   file: number;
   commit_sha: string | null;
   patched_files: string[];
+  // False when the autofix session committed nothing new and only points at
+  // a commit an earlier session of the same PR pushed.
+  has_new_changes?: boolean;
   created_on: string;
 }
 

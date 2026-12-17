@@ -21,6 +21,9 @@ const selectors = {
   patchedFile: '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFile]',
   patchedFilesInCommit:
     '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesInCommit]',
+  noNewChanges: '[data-test-knoxIqAutofixHistoryRunDrawer-noNewChanges]',
+  noNewChangesCommitLink:
+    '[data-test-knoxIqAutofixHistoryRunDrawer-noNewChangesCommitLink]',
 };
 
 // ─── Template ─────────────────────────────────────────────────────────────────
@@ -44,6 +47,7 @@ const toRun = (pr) => ({
       shortSha: sha.slice(0, 7),
       url: sha ? `${pr.pr_url}/commits/${sha}` : '',
       patchedFiles: commit.patched_files,
+      hasNewChanges: commit.has_new_changes ?? true,
       createdOn: commit.created_on,
     };
   }),
@@ -163,6 +167,7 @@ module(
             shortSha: '',
             url: '',
             patchedFiles: [],
+            hasNewChanges: true,
             createdOn: new Date().toISOString(),
           },
         ],
@@ -173,6 +178,67 @@ module(
       assert
         .dom(selectors.patchedFilesInCommit)
         .hasText(t('autofix.patchedFilesInPullRequest'));
+    });
+
+    test('shows the no-new-changes message with the referenced commit instead of patched files', async function (assert) {
+      const [commitWithFiles] = this.run.commits;
+
+      this.set('run', {
+        ...this.run,
+        commits: [{ ...commitWithFiles, hasNewChanges: false }],
+      });
+
+      await render(TEMPLATE);
+
+      assert.dom(selectors.commitLink).hasText(commitWithFiles.shortSha);
+      assert.dom(selectors.patchedFilesLabel).doesNotExist();
+      assert.dom(selectors.patchedFile).doesNotExist();
+      assert
+        .dom(selectors.noNewChanges)
+        .hasText(
+          `${t('autofix.noNewChanges')} ${t('autofix.referToCommit')} ${commitWithFiles.shortSha}.`
+        );
+
+      assert
+        .dom(selectors.noNewChangesCommitLink)
+        .hasText(commitWithFiles.shortSha)
+        .hasAttribute('href', commitWithFiles.url)
+        .hasAttribute('target', '_blank')
+        .hasAttribute('rel', 'noopener noreferrer')
+        .hasAttribute(
+          'aria-label',
+          t('autofix.openCommit', { sha: commitWithFiles.sha })
+        );
+    });
+
+    test('shows the no-new-changes message without a commit when there is no sha', async function (assert) {
+      this.set('run', {
+        ...this.run,
+        commits: [
+          {
+            id: 13,
+            sha: '',
+            shortSha: '',
+            url: '',
+            patchedFiles: [],
+            hasNewChanges: false,
+            createdOn: new Date().toISOString(),
+          },
+        ],
+      });
+
+      await render(TEMPLATE);
+
+      assert.dom(selectors.patchedFilesLabel).doesNotExist();
+      assert.dom(selectors.noNewChanges).hasText(t('autofix.noNewChanges'));
+
+      assert.dom(selectors.noNewChangesCommitLink).doesNotExist();
+    });
+
+    test('does not show the no-new-changes message for commits with new changes', async function (assert) {
+      await render(TEMPLATE);
+
+      assert.dom(selectors.noNewChanges).doesNotExist();
     });
 
     // ─── Closing ─────────────────────────────────────────────────────────────────
