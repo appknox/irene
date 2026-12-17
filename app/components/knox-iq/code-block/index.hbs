@@ -1,4 +1,18 @@
-<div local-class='code-block' ...attributes>
+<div
+  local-class='code-block {{if @header "code-block-with-header"}}'
+  ...attributes
+>
+  {{#if @header}}
+    <AkTypography
+      local-class='code-header'
+      @variant='body3'
+      @color='inherit'
+      data-test-knoxIq-codeBlock-header
+    >
+      {{@header}}
+    </AkTypography>
+  {{/if}}
+
   <pre
     id={{this.copyTargetId}}
     local-class='code-content'

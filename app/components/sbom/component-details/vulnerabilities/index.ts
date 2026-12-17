@@ -65,12 +65,20 @@ export default class SbomComponentDetailsVulnerabilitiesComponent extends Compon
   }
 
   get columns() {
-    return [
+    const showReachability = Boolean(this.args.sbomComponent?.reachability);
+
+    const columns = [
       {
         name: this.intl.t('sbomModule.vulnerabilityId'),
         component:
           'sbom/component-details/vulnerabilities/vulnerability-id' as const,
         width: 450,
+      },
+      {
+        name: this.intl.t('sbomModule.reachability.title'),
+        component:
+          'sbom/component-details/vulnerabilities/reachability' as const,
+        textAlign: 'left' as const,
       },
       {
         name: this.intl.t('sbomModule.severity'),
@@ -82,6 +90,14 @@ export default class SbomComponentDetailsVulnerabilitiesComponent extends Compon
         component: 'sbom/component-details/vulnerabilities/cvss-score' as const,
       },
     ];
+
+    return showReachability
+      ? columns
+      : columns.filter(
+          (column) =>
+            column.component !==
+            'sbom/component-details/vulnerabilities/reachability'
+        );
   }
 
   @action

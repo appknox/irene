@@ -1,0 +1,25 @@
+.target-row {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6em 1em;
+  box-sizing: border-box;
+  border-radius: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-targets-border-radius
+  );
+}
+
+.target-row-uncalled {
+  background: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-targets-uncalled-background
+  );
+}
+
+.signature {
+  font-family: var(
+    --sbom-component-details-vulnerabilities-detail-wrapper-reachability-targets-font-family-mono
+  );
+  font-variant-ligatures: none;
+  font-feature-settings:
+    'liga' 0,
+    'calt' 0;
+}

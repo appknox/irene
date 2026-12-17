@@ -13,6 +13,51 @@ export enum SbomScanStatus {
   FAILED = 4,
 }
 
+export const ReachabilityVerdict = {
+  REACHABLE: 'REACHABLE',
+  CONFIRMED_REACHABLE: 'CONFIRMED_REACHABLE',
+  POTENTIALLY_REACHABLE: 'POTENTIALLY_REACHABLE',
+  NO_PATH_FOUND: 'NO_PATH_FOUND',
+  CONDITION_MET: 'CONDITION_MET',
+  CONDITION_POSSIBLY_MET: 'CONDITION_POSSIBLY_MET',
+  CONDITION_NOT_MET: 'CONDITION_NOT_MET',
+  UNKNOWN: 'UNKNOWN',
+  UNSUPPORTED: 'UNSUPPORTED',
+} as const;
+
+export type ReachabilityVerdictValue =
+  (typeof ReachabilityVerdict)[keyof typeof ReachabilityVerdict];
+
+export const ReachabilityScanStatus = {
+  PENDING: 1,
+  IN_PROGRESS: 2,
+  COMPLETED: 3,
+  FAILED: 4,
+  SKIPPED: 5,
+  TIMED_OUT: 6,
+} as const;
+
+export type ReachabilityScanStatusValue =
+  (typeof ReachabilityScanStatus)[keyof typeof ReachabilityScanStatus];
+
+export const FindingExposure = {
+  CONFIRMED: 'CONFIRMED_EXPOSURE',
+  POTENTIAL: 'POTENTIAL_EXPOSURE',
+  NONE_OBSERVED: 'NO_EXPOSURE_OBSERVED',
+  UNKNOWN: 'UNKNOWN',
+  UNSUPPORTED: 'UNSUPPORTED',
+} as const;
+
+/** Resolved by the engine: package prefixes break on shaded dependencies and multi-module apps. */
+export const WitnessOwnerKind = {
+  APP: 'APP',
+  COMPONENT: 'COMPONENT',
+  PLATFORM: 'PLATFORM',
+} as const;
+
+export type WitnessOwnerKindValue =
+  (typeof WitnessOwnerKind)[keyof typeof WitnessOwnerKind];
+
 export default class SbomFileModel extends Model {
   @service declare intl: IntlService;
 
@@ -37,6 +82,30 @@ export default class SbomFileModel extends Model {
   // Server-side aggregate: true if any component in this file has stale vuln/version data.
   @attr('boolean')
   declare isStale: boolean;
+
+  @attr('number')
+  declare compositionStatus: SbomScanStatus | null;
+
+  @attr('number')
+  declare reachabilityStatus: ReachabilityScanStatusValue | null;
+
+  @attr('string')
+  declare reachabilityError: string;
+
+  get isReachabilityRunning() {
+    return (
+      this.reachabilityStatus === ReachabilityScanStatus.PENDING ||
+      this.reachabilityStatus === ReachabilityScanStatus.IN_PROGRESS
+    );
+  }
+
+  get isReachabilityNotRun() {
+    return (
+      this.reachabilityStatus === ReachabilityScanStatus.FAILED ||
+      this.reachabilityStatus === ReachabilityScanStatus.SKIPPED ||
+      this.reachabilityStatus === ReachabilityScanStatus.TIMED_OUT
+    );
+  }
 
   get statusValue() {
     switch (this.status) {

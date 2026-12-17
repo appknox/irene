@@ -1,0 +1,21 @@
+<AkTooltip
+  @arrow={{true}}
+  @placement='top'
+  @maxWidth='360px'
+  @disabled={{not this.error}}
+  data-test-sbomScanDetails-scanStageErrorTooltip
+>
+  <:default>
+    <AkChip
+      @variant='semi-filled'
+      @size='small'
+      @color={{this.color}}
+      @label='{{@label}}: {{this.statusText}}'
+      data-test-sbomScanDetails-scanStageChip
+    />
+  </:default>
+
+  <:tooltipContent>
+    <div class='text-pre-line-wrap'>{{this.error}}</div>
+  </:tooltipContent>
+</AkTooltip>

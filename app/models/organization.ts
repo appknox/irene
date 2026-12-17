@@ -13,6 +13,7 @@ export interface Features {
   partner_dashboard: boolean;
   sso: boolean;
   sbom: boolean;
+  reachability: boolean;
   store_release_readiness: boolean;
   public_apis: boolean;
   storeknox: boolean;
