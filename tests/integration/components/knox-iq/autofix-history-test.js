@@ -48,6 +48,10 @@ const selectors = {
   drawer: '[data-test-knoxIqAutofixHistoryRunDrawer-root]',
   drawerBaseBranch: '[data-test-knoxIqAutofixHistoryRunDrawer-baseBranch]',
   drawerCommitLink: '[data-test-knoxIqAutofixHistoryRunDrawer-commitLink]',
+  drawerNoNewChanges: '[data-test-knoxIqAutofixHistoryRunDrawer-noNewChanges]',
+  drawerNoNewChangesCommitLink:
+    '[data-test-knoxIqAutofixHistoryRunDrawer-noNewChangesCommitLink]',
+  drawerPatchedFile: '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFile]',
 };
 
 // ─── Template ─────────────────────────────────────────────────────────────────
@@ -283,5 +287,37 @@ module('Integration | Component | knox-iq/autofix-history', function (hooks) {
 
     assert.dom(selectors.drawer).exists();
     assert.dom(selectors.drawerCommitLink).hasAttribute('href', '');
+  });
+
+  test('shows the referenced commit instead of patched files for a session with no new changes', async function (assert) {
+    const sha = '5600d9a576ac7352fab8a116ded9d0c89d58be06';
+
+    const pr = this.server.create('autofix-pr', {
+      project: 1,
+      commits: [
+        {
+          id: 1,
+          file: 1,
+          commit_sha: sha,
+          patched_files: ['app/src/main/AndroidManifest.xml'],
+          has_new_changes: false,
+          created_on: new Date().toISOString(),
+        },
+      ],
+    });
+
+    await render(TEMPLATE);
+    await waitFor(selectors.row);
+    await click(selectors.baseBranch);
+
+    assert.dom(selectors.drawerPatchedFile).doesNotExist();
+    assert
+      .dom(selectors.drawerNoNewChanges)
+      .includesText(t('autofix.noNewChanges'));
+
+    assert
+      .dom(selectors.drawerNoNewChangesCommitLink)
+      .hasText(sha.slice(0, 7))
+      .hasAttribute('href', `${pr.pr_url}/commits/${sha}`);
   });
 });
