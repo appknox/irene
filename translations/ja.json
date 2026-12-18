@@ -440,6 +440,7 @@
     "inputValue": "Input Value",
     "inputType": "Input Type",
     "enterInputTypeInfo": "入力タイプはテキスト、OTP、パスワードが使用できます",
+    "fetchOtpInfo": "コードの取得元を選択します。アプリから取得: ログイン中にエージェントがそのアプリ（例: メッセージ、メール）を開き、最新のコードを読み取って入力します。コードが見つけにくい場合は指示を追加できます（例: 銀行からの最新のSMSを開く）。認証キー: 2要素認証のセットアップキーまたは otpauth:// リンクを貼り付けます。コードは入力する時点でキーから生成され、キーは常にマスクされます。",
     "enterType": "Enter Type",
     "noScenariosFound": "No scenarios found.",
     "statusColumnToggleInfo": "Use this toggle to Activate/Deactivate a scenario. Only Active scenarios will be used for executing DAST automation.",
@@ -473,7 +474,11 @@
       "selectTooLong": "オプションラベルは32文字以内にしてください。",
       "checkValueInvalid": "値は「チェック済み」または「未チェック」を指定してください。",
       "swipeValueInvalid": "方向は「上」「下」「左」「右」のいずれかを指定してください。",
-      "waitValueRange": "待機時間は1〜60秒の整数で指定してください。"
+      "waitValueRange": "待機時間は1〜60秒の整数で指定してください。",
+      "authenticatorKeyInvalid": "有効な認証キー（base32）または otpauth://totp リンクを入力してください。",
+      "otpAppIdInvalid": "有効なバンドルIDまたはパッケージIDを入力してください（例: com.example.app）。",
+      "otpAppBlocked": "このアプリはコードの読み取りに使用できません。",
+      "otpNoteTooLong": "指示は1024文字以内にしてください。"
     },
     "stepActions": {
       "tap": "タップ",
@@ -483,13 +488,24 @@
       "wait": "待機",
       "longPress": "長押し",
       "swipe": "スワイプ",
-      "drag": "ドラッグ"
+      "drag": "ドラッグ",
+      "fetchOtp": "OTPを取得"
     },
     "stepPlaceholders": {
       "count": "回数を選択",
       "text": "テキスト",
       "select": "選択",
-      "enterValue": "値を入力"
+      "enterValue": "値を入力",
+      "otpAppId": "バンドルIDまたはパッケージID",
+      "otpNote": "エージェントへの指示（任意）",
+      "authenticatorKey": "シークレットキーまたは otpauth:// リンク",
+      "codeFrom": "コードの取得元を選択"
+    },
+    "otpSources": {
+      "authenticatorKey": "認証キー"
+    },
+    "otpApps": {
+      "other": "その他のアプリ…"
     },
     "directions": {
       "up": "上",
@@ -510,9 +526,9 @@
       "milliseconds": "ミリ秒"
     },
     "loginScenarioSample": {
-      "note1": "<strong>ボタン/フィールド</strong>は操作対象のコントロール名です（例：<code>email</code>、<code>password</code>、<code>terms</code>）。最大64文字。",
-      "note2": "<strong>テキスト入力</strong>、<strong>選択</strong>、<strong>スワイプ</strong>、<strong>待機</strong>には値が必要です。<strong>タップ</strong>、<strong>長押し</strong>、<strong>チェック</strong>は省略可能です。",
-      "note3": "行のアクションを変更すると、<strong>ボタン/フィールド</strong>と<strong>入力値</strong>がクリアされます。",
+      "note1": "<strong>On button/field</strong> is the name of the control to act on (e.g. <code>email</code>, <code>password</code>, <code>terms</code>). Max 64 characters. <strong>Fetch OTP</strong> rows show where the code comes from here instead.",
+      "note2": "<strong>Enter Input</strong>, <strong>Select</strong>, <strong>Swipe</strong>, and <strong>Wait</strong> require a value, and <strong>Fetch OTP</strong> requires where the code comes from (an app or an authenticator key). <strong>Tap</strong>, <strong>Long Press</strong>, and <strong>Check</strong> are optional.",
+      "note3": "Changing a row's action clears its <strong>On button/field</strong> and <strong>Input value</strong>. The one exception: a saved <strong>Fetch OTP</strong> step keeps a name you set when you change its action.",
       "note4": "<strong>鍵</strong>アイコンを使用して、パスワードなどの機密情報をマスクできます。暗号化して保存されます。",
       "note5": "行の左側にあるハンドルをドラッグして並び替え、右側の<strong>削除</strong>アイコンで削除できます。ステップは上から下へ実行されます。",
       "note6": "ログインシナリオは最大<strong>3つのロール</strong>をサポートし、各ロールに最大<strong>10のステップ</strong>を設定できます。"

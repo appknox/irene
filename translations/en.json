@@ -440,6 +440,7 @@
     "inputValue": "Input Value",
     "inputType": "Input Type",
     "enterInputTypeInfo": "Type of input can be Text, OTP & Password",
+    "fetchOtpInfo": "Choose where the agent gets the code. From an app: during login the agent opens that app (for example Messages or Mail), reads the newest code and types it in. Add instructions if the code is hard to find, for example: open the newest SMS from the bank. Authenticator key: paste the 2FA setup key or otpauth:// link. The agent generates the code as it types it, and the key stays masked.",
     "enterType": "Enter Type",
     "noScenariosFound": "No scenarios found.",
     "statusColumnToggleInfo": "Use this toggle to Activate/Deactivate a scenario. Only Active scenarios will be used for executing DAST automation.",
@@ -473,7 +474,11 @@
       "selectTooLong": "Option label must be 32 characters or fewer.",
       "checkValueInvalid": "Value must be Checked or Unchecked.",
       "swipeValueInvalid": "Direction must be Up, Down, Left, or Right.",
-      "waitValueRange": "Wait must be an integer between 1 and 60 seconds."
+      "waitValueRange": "Wait must be an integer between 1 and 60 seconds.",
+      "authenticatorKeyInvalid": "Enter a valid authenticator key (base32) or otpauth://totp link.",
+      "otpAppIdInvalid": "Enter a valid bundle or package ID (e.g. com.example.app).",
+      "otpAppBlocked": "This app can't be used to read a code.",
+      "otpNoteTooLong": "Instructions must be 1024 characters or fewer."
     },
     "stepActions": {
       "tap": "Tap",
@@ -483,13 +488,24 @@
       "wait": "Wait",
       "longPress": "Long Press",
       "swipe": "Swipe",
-      "drag": "Drag"
+      "drag": "Drag",
+      "fetchOtp": "Fetch OTP"
     },
     "stepPlaceholders": {
       "count": "Select the count",
       "text": "Text",
       "select": "Select",
-      "enterValue": "Enter value"
+      "enterValue": "Enter value",
+      "otpAppId": "Bundle or package ID",
+      "otpNote": "Instructions for the agent (optional)",
+      "authenticatorKey": "Secret key or otpauth:// link",
+      "codeFrom": "Choose where the code comes from"
+    },
+    "otpSources": {
+      "authenticatorKey": "Authenticator key"
+    },
+    "otpApps": {
+      "other": "Other app…"
     },
     "directions": {
       "up": "Up",
@@ -510,10 +526,10 @@
       "milliseconds": "milliseconds"
     },
     "loginScenarioSample": {
-      "note1": "<strong>On button/field</strong> is the name of the control to act on (e.g. <code>email</code>, <code>password</code>, <code>terms</code>). Max 64 characters.",
-      "note2": "<strong>Enter Input</strong>, <strong>Select</strong>, <strong>Swipe</strong>, and <strong>Wait</strong> require a value. <strong>Tap</strong>, <strong>Long Press</strong>, and <strong>Check</strong> are optional.",
-      "note3": "Changing a row's action clears its <strong>On button/field</strong> and <strong>Input value</strong>.",
-      "note4": "Use the <strong>lock</strong> icon to mask sensitive values like passwords — they're stored encrypted.",
+      "note1": "<strong>On button/field</strong> is the name of the control to act on (e.g. <code>email</code>, <code>password</code>, <code>terms</code>). Max 64 characters. <strong>Fetch OTP</strong> rows show where the code comes from here instead.",
+      "note2": "<strong>Enter Input</strong>, <strong>Select</strong>, <strong>Swipe</strong>, and <strong>Wait</strong> require a value, and <strong>Fetch OTP</strong> requires where the code comes from (an app or an authenticator key). <strong>Tap</strong>, <strong>Long Press</strong>, and <strong>Check</strong> are optional.",
+      "note3": "Changing a row's action clears its <strong>On button/field</strong> and <strong>Input value</strong>. The one exception: a saved <strong>Fetch OTP</strong> step keeps a name you set when you change its action.",
+      "note4": "Use the <strong>lock</strong> icon to mask sensitive values like passwords. They're stored encrypted.",
       "note5": "Drag the handle on the left of a row to reorder; use the <strong>delete</strong> icon on the right to remove it. Steps run top to bottom.",
       "note6": "Login scenarios support up to <strong>three roles</strong>, each with up to <strong>ten steps</strong>."
     },
