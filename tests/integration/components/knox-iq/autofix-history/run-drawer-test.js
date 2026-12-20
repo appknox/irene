@@ -22,8 +22,6 @@ const selectors = {
   patchedFilesInCommit:
     '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesInCommit]',
   noNewChanges: '[data-test-knoxIqAutofixHistoryRunDrawer-noNewChanges]',
-  noNewChangesCommitLink:
-    '[data-test-knoxIqAutofixHistoryRunDrawer-noNewChangesCommitLink]',
 };
 
 // ─── Template ─────────────────────────────────────────────────────────────────
@@ -196,18 +194,7 @@ module(
       assert
         .dom(selectors.noNewChanges)
         .hasText(
-          `${t('autofix.noNewChanges')} ${t('autofix.referToCommit')} ${commitWithFiles.shortSha}.`
-        );
-
-      assert
-        .dom(selectors.noNewChangesCommitLink)
-        .hasText(commitWithFiles.shortSha)
-        .hasAttribute('href', commitWithFiles.url)
-        .hasAttribute('target', '_blank')
-        .hasAttribute('rel', 'noopener noreferrer')
-        .hasAttribute(
-          'aria-label',
-          t('autofix.openCommit', { sha: commitWithFiles.sha })
+          `${t('autofix.noNewChanges')} ${t('autofix.referToCommit', { sha: commitWithFiles.shortSha })}`
         );
     });
 
@@ -231,8 +218,6 @@ module(
 
       assert.dom(selectors.patchedFilesLabel).doesNotExist();
       assert.dom(selectors.noNewChanges).hasText(t('autofix.noNewChanges'));
-
-      assert.dom(selectors.noNewChangesCommitLink).doesNotExist();
     });
 
     test('does not show the no-new-changes message for commits with new changes', async function (assert) {

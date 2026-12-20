@@ -205,7 +205,7 @@
     "patchedFilesInPullRequest": "These changes are already part of the pull request",
     "pullRequest": "Pull request",
     "pullRequests": "pull requests",
-    "referToCommit": "Please refer to commit",
+    "referToCommit": "Please refer to commit {sha}.",
     "updated": "Updated"
   },
   "automated": "Automated",

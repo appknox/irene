@@ -160,17 +160,11 @@
                 >
                   {{t 'autofix.noNewChanges'}}
 
-                  {{#if commit.sha}}
-                    {{t 'autofix.referToCommit'}}
-                    <a
-                      href={{commit.url}}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      aria-label={{t 'autofix.openCommit' sha=commit.sha}}
-                      local-class='commit-link'
-                      data-test-knoxIqAutofixHistoryRunDrawer-noNewChangesCommitLink
-                    >{{commit.shortSha}}</a>.
-                  {{/if}}
+                  {{if
+                    commit.sha
+                    (t 'autofix.referToCommit' sha=commit.shortSha)
+                    ''
+                  }}
                 </AkTypography>
               {{/if}}
             </li>

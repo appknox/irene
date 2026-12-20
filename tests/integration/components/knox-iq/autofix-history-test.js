@@ -6,6 +6,7 @@ import {
   waitFor,
   waitUntil,
 } from '@ember/test-helpers';
+import { faker } from '@faker-js/faker';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
@@ -49,8 +50,6 @@ const selectors = {
   drawerBaseBranch: '[data-test-knoxIqAutofixHistoryRunDrawer-baseBranch]',
   drawerCommitLink: '[data-test-knoxIqAutofixHistoryRunDrawer-commitLink]',
   drawerNoNewChanges: '[data-test-knoxIqAutofixHistoryRunDrawer-noNewChanges]',
-  drawerNoNewChangesCommitLink:
-    '[data-test-knoxIqAutofixHistoryRunDrawer-noNewChangesCommitLink]',
   drawerPatchedFile: '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFile]',
 };
 
@@ -290,9 +289,9 @@ module('Integration | Component | knox-iq/autofix-history', function (hooks) {
   });
 
   test('shows the referenced commit instead of patched files for a session with no new changes', async function (assert) {
-    const sha = '5600d9a576ac7352fab8a116ded9d0c89d58be06';
+    const sha = faker.git.commitSha();
 
-    const pr = this.server.create('autofix-pr', {
+    this.server.create('autofix-pr', {
       project: 1,
       commits: [
         {
@@ -313,11 +312,7 @@ module('Integration | Component | knox-iq/autofix-history', function (hooks) {
     assert.dom(selectors.drawerPatchedFile).doesNotExist();
     assert
       .dom(selectors.drawerNoNewChanges)
-      .includesText(t('autofix.noNewChanges'));
-
-    assert
-      .dom(selectors.drawerNoNewChangesCommitLink)
-      .hasText(sha.slice(0, 7))
-      .hasAttribute('href', `${pr.pr_url}/commits/${sha}`);
+      .includesText(t('autofix.noNewChanges'))
+      .includesText(t('autofix.referToCommit', { sha: sha.slice(0, 7) }));
   });
 });

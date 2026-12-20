@@ -25,6 +25,7 @@ export default Factory.extend({
         file: 1,
         commit_sha: faker.git.commitSha(),
         patched_files: [faker.system.filePath()],
+        has_new_changes: true,
         created_on: faker.date.recent().toISOString(),
       },
     ];
