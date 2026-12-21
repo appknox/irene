@@ -5,6 +5,7 @@ import { setupIntl, t } from 'ember-intl/test-support';
 import { setupBrowserFakes } from 'ember-browser-services/test-support';
 import { render, click, settled } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
+import { compareInnerHTMLWithIntlTranslation } from 'irene/tests/test-utils';
 import Service from '@ember/service';
 
 import ENUMS from 'irene/enums';
@@ -164,6 +165,8 @@ module(
     });
 
     test('shows the Generate Report button when the report has not been generated yet', async function (assert) {
+      assert.expect(5);
+
       this.set('scan', pushScan(this));
 
       const report = seedReport(this, {
@@ -182,6 +185,12 @@ module(
           @onClose={{this.onClose}}
         />
       `);
+
+      compareInnerHTMLWithIntlTranslation(assert, {
+        selector:
+          '[data-test-store-release-readiness-report-generate-description]',
+        message: t('storeReleaseReadiness.generateReportDescription'),
+      });
 
       assert
         .dom('[data-test-store-release-readiness-report-generate-button]')

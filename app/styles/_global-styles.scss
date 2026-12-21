@@ -1,29 +1,33 @@
 @font-face {
   font-family: 'Open Sans';
+  font-display: swap;
   font-weight: normal;
   font-style: normal;
-  src: url('/fonts/OpenSans-Regular.ttf') format('truetype');
+  src: url('/fonts/OpenSans-Regular.woff2') format('woff2');
 }
 
 @font-face {
   font-family: 'Open Sans';
+  font-display: swap;
   font-weight: 600;
   font-style: normal;
-  src: url('/fonts/OpenSans-SemiBold.ttf') format('truetype');
+  src: url('/fonts/OpenSans-SemiBold.woff2') format('woff2');
 }
 
 @font-face {
   font-family: 'Open Sans';
+  font-display: swap;
   font-weight: 700;
   font-style: normal;
-  src: url('/fonts/OpenSans-Bold.ttf') format('truetype');
+  src: url('/fonts/OpenSans-Bold.woff2') format('woff2');
 }
 
 @font-face {
   font-family: 'Open Sans';
+  font-display: swap;
   font-weight: 700;
   font-style: italic;
-  src: url('/fonts/OpenSans-Italic.ttf') format('truetype');
+  src: url('/fonts/OpenSans-Italic.woff2') format('woff2');
 }
 
 @font-face {
@@ -32,10 +36,43 @@
 }
 
 @font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/IBMPlexMono-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/IBMPlexMono-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/IBMPlexMono-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/IBMPlexMono-700.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'DM Mono';
   font-weight: 400;
   font-style: normal;
-  src: url('/fonts/DMMono-Regular.woff2') format('woff2'),
+  src:
+    url('/fonts/DMMono-Regular.woff2') format('woff2'),
     url('/fonts/DMMono-Regular.ttf') format('truetype');
 }
 
@@ -52,4 +89,13 @@ body {
 html {
   overflow-y: auto;
   font-size: var(--html-font-size);
+}
+
+// Descriptions and subtitles on the Plex Mono offsec pages stay in the app font
+.offsec-prose {
+  font-family: var(--font-family);
+  --ak-typography-font-family: var(--font-family);
+  --ak-button-font-family: var(--font-family);
+  --ak-chip-font-family: var(--font-family);
+  --ak-tabs-font-family: var(--font-family);
 }

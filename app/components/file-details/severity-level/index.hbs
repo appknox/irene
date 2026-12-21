@@ -27,7 +27,10 @@
       />
 
       <div local-class='severity-level-health-score-section'>
-        <FileDetails::SeverityLevel::HealthScore @file={{@file}} />
+        <FileDetails::SeverityLevel::HealthScore
+          @file={{@file}}
+          @healthScoreAudit={{this.healthScoreAudit}}
+        />
       </div>
     {{/if}}
   </AkStack>

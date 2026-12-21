@@ -2,8 +2,16 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { setupIntl, t } from 'ember-intl/test-support';
 import { setupMirage } from 'ember-cli-mirage/test-support';
-import { find, findAll, render, waitFor, click } from '@ember/test-helpers';
+import {
+  find,
+  findAll,
+  render,
+  waitFor,
+  click,
+  settled,
+} from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
+import { compareInnerHTMLWithIntlTranslation } from 'irene/tests/test-utils';
 import Service from '@ember/service';
 import { setupBrowserFakes } from 'ember-browser-services/test-support';
 
@@ -158,6 +166,8 @@ module(
     });
 
     test('it shows generate button if org has access and privacy report is not generated', async function (assert) {
+      assert.expect(7);
+
       render(
         hbs`<File::ReportDrawer::PrivacyReports @file={{this.file}} @closeDrawer={{this.onClose}}  />`
       );
@@ -182,14 +192,10 @@ module(
         .dom('[data-test-privacyReport-reportGenerateSvg]', reportList[0])
         .exists();
 
-      assert.strictEqual(
-        find(
-          '[data-test-privacyReport-reportGenerateDescription]'
-        ).innerHTML.trim(),
-        t('privacyModule.generateReportDescription', {
-          htmlSafe: true,
-        }).toString()
-      );
+      compareInnerHTMLWithIntlTranslation(assert, {
+        selector: '[data-test-privacyReport-reportGenerateDescription]',
+        message: t('privacyModule.generateReportDescription'),
+      });
 
       assert
         .dom('[data-test-privacyReport-reportGenerateBtn]', reportList[0])
@@ -201,6 +207,56 @@ module(
         .exists()
         .hasText(t('privacyModule.title'));
     });
+
+    test.each(
+      'it disables generate button while PII is running only if dashboard PII is on',
+      [
+        {
+          dashboardPii: true,
+          status: ENUMS.PM_PII_STATUS.PENDING,
+          disabled: true,
+        },
+        {
+          dashboardPii: false,
+          status: ENUMS.PM_PII_STATUS.PENDING,
+          disabled: false,
+        },
+        {
+          dashboardPii: true,
+          status: ENUMS.PM_PII_STATUS.SUCCESS,
+          disabled: false,
+        },
+      ],
+      async function (assert, { dashboardPii, status, disabled }) {
+        this.owner.lookup('service:organization').selected.aiFeatures = {
+          pii: true,
+        };
+
+        this.server.get('/organizations/:id/ai_features', () => ({
+          pii: dashboardPii,
+        }));
+
+        this.server.get('/v2/files/:id/pii_request', () => ({
+          id: 2,
+          file: 1,
+          status,
+        }));
+
+        await render(
+          hbs`<File::ReportDrawer::PrivacyReports @file={{this.file}} @closeDrawer={{this.onClose}} />`
+        );
+
+        await waitFor('[data-test-privacyReport-reportGenerateBtn]', {
+          timeout: 1000,
+        });
+
+        await settled();
+
+        const btn = find('[data-test-privacyReport-reportGenerateBtn]');
+
+        assert.strictEqual(btn.disabled, disabled);
+      }
+    );
 
     test('it renders privacy pdf report if generated', async function (assert) {
       const privacyReport = this.server.create('privacy-report', {

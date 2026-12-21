@@ -4,6 +4,7 @@ import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
 import { setupRenderingTest } from 'ember-qunit';
 import { module, test } from 'qunit';
+import { faker } from '@faker-js/faker';
 
 // ─── Selectors ───
 const selectors = {
@@ -28,6 +29,21 @@ const TEMPLATE = hbs`
 `;
 
 // ─── Helpers ───
+function buildCurrentScore() {
+  return {
+    knoxiq_enabled: faker.datatype.boolean(),
+    score: faker.number.int({ min: 0, max: 100 }),
+    score_type: 'severity_based',
+    status: faker.helpers.arrayElement([
+      'very_poor',
+      'poor',
+      'fair',
+      'good',
+      'excellent',
+    ]),
+  };
+}
+
 function setupHealthScoreEndpoint(server, currentScore, auditTrail = []) {
   server.get('/v3/files/:id/health_score_audit', () => ({
     current_score: currentScore,
@@ -205,6 +221,51 @@ module(
 
       await click(selectors.drawerCloseBtn);
       assert.dom(selectors.drawerTitle).doesNotExist();
+    });
+
+    // ─── Audit passed in by the parent ──────────────────────────────────────────
+    test('renders the passed health score audit without requesting it again', async function (assert) {
+      const currentScore = buildCurrentScore();
+      let requestCount = 0;
+
+      this.server.get('/v3/files/:id/health_score_audit', () => {
+        requestCount += 1;
+
+        return { current_score: currentScore, audit_trail: [] };
+      });
+
+      this.set('healthScoreAudit', await this.file.fetchFileHealthScoreAudit());
+
+      await render(hbs`
+        <FileDetails::SeverityLevel::HealthScore
+          @file={{this.file}}
+          @healthScoreAudit={{this.healthScoreAudit}}
+        />
+      `);
+
+      assert.dom(selectors.skeleton).doesNotExist();
+      assert.dom(selectors.score).hasText(String(currentScore.score));
+      assert.strictEqual(
+        requestCount,
+        1,
+        'only the request made before render'
+      );
+    });
+
+    test('requests the health score audit when the parent passes none', async function (assert) {
+      const currentScore = buildCurrentScore();
+      let requestCount = 0;
+
+      this.server.get('/v3/files/:id/health_score_audit', () => {
+        requestCount += 1;
+
+        return { current_score: currentScore, audit_trail: [] };
+      });
+
+      await render(TEMPLATE);
+
+      assert.dom(selectors.score).hasText(String(currentScore.score));
+      assert.strictEqual(requestCount, 1);
     });
   }
 );

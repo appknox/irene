@@ -5,6 +5,7 @@ const possibleENVS = [
   'IRENE_ENABLE_MARKETPLACE',
   'IRENE_POSTHOG_API_KEY',
   'IRENE_POSTHOG_API_HOST',
+  'IRENE_JIRA_SECURITY_INSTALL_URL',
   'ENTERPRISE',
   'WHITELABEL_ENABLED',
   'WHITELABEL_NAME',
@@ -23,6 +24,7 @@ const ENVHandlerCONST = {
     IRENE_ENABLE_MARKETPLACE: false,
     IRENE_POSTHOG_API_KEY: '',
     IRENE_POSTHOG_API_HOST: '',
+    IRENE_JIRA_SECURITY_INSTALL_URL: '',
     ENTERPRISE: false,
     WHITELABEL_ENABLED: false,
     WHITELABEL_NAME: '',
@@ -153,7 +155,7 @@ module.exports = function (environment) {
   var ENV = {
     ENVHandlerCONST: ENVHandlerCONST,
     productVersions: {
-      appknox: '26.10',
+      appknox: '26.12.2',
       storeknox: '26.9',
     },
     version: Date.now(),
@@ -217,7 +219,7 @@ module.exports = function (environment) {
     enableMarketplace: handler.getValueForPlugin('IRENE_ENABLE_MARKETPLACE'),
     posthogApiKey: handler.getEnv('IRENE_POSTHOG_API_KEY'),
     posthogApiHost: handler.getEnv('IRENE_POSTHOG_API_HOST'),
-
+    jiraSecurityInstallUrl: handler.getEnv('IRENE_JIRA_SECURITY_INSTALL_URL'),
     notifications: {
       autoClear: true,
       duration: 7000, // Milliseconds
@@ -284,6 +286,8 @@ module.exports = function (environment) {
       integrateServiceNow: 'servicenow',
       integrateSlack: 'slack',
       integrateSplunk: 'splunk',
+      integrateJiraSecurity: 'jira_security',
+      hubspotKnowledgeBase: 'hubspot/kb',
       changePassword: 'v2/change_password',
       namespaceAdd: 'namespace_add',
       applyCoupon: 'apply_coupon',
@@ -296,6 +300,7 @@ module.exports = function (environment) {
       deleteGHRepo: 'delete_github_repo',
       deleteJIRAProject: 'delete_jira_project',
       apiScanOptions: 'api_scan_options',
+      apiScanUrls: 'api_scan_urls',
       enableMFA: 'mfa/enable',
       disableMFA: 'mfa/disable',
       mfa: 'mfa',
@@ -349,6 +354,7 @@ module.exports = function (environment) {
       capturedApiScanStart: 'start_apiscan_v2',
       amAppVersions: 'v2/am_app_versions',
       userVaNotificationPref: 'nf_email_notification_preference',
+      autofixPrs: 'autofix_prs',
     },
     whitelabel: {
       theme: 'dark',
@@ -384,6 +390,12 @@ module.exports = function (environment) {
     };
     ENV['host'] = 'http://0.0.0.0:8000';
     ENV.ENVHandlerCONST.processENV['IRENE_API_HOST'] = '/';
+  }
+
+  // Mirage registers its routes under ENV.host, so the dev server has to make
+  // requests against that same origin instead of relative '/' URLs.
+  if (environment === 'mirage') {
+    ENV.ENVHandlerCONST.processENV['IRENE_API_HOST'] = ENV['host'];
   }
 
   if (environment === 'production') {

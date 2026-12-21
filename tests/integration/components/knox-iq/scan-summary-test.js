@@ -1,10 +1,12 @@
 import { find, findAll, render, waitFor } from '@ember/test-helpers';
+import { t } from 'ember-intl/test-support';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl } from 'ember-intl/test-support';
 import { setupRenderingTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 import Service from '@ember/service';
+import { faker } from '@faker-js/faker';
 
 import { setupFileExploitabilityMirageEndpoint } from 'irene/tests/helpers/knoxiq-test-utils';
 import { setupFileModelEndpoints } from 'irene/tests/helpers/file-model-utils';
@@ -169,6 +171,40 @@ module('Integration | Component | knox-iq/scan-summary', function (hooks) {
     assert.dom('[data-test-knoxiq-scan-summary-severity]').exists();
   });
 
+  test('requests the health score audit once to decide on and render the score', async function (assert) {
+    const score = faker.number.int({ min: 0, max: 100 });
+    let requestCount = 0;
+
+    setupFileExploitabilityMirageEndpoint(this.server);
+
+    this.server.get('/v3/files/:id/health_score_audit', () => {
+      requestCount += 1;
+
+      return {
+        current_score: {
+          knoxiq_enabled: true,
+          score,
+          score_type: 'severity_based',
+          status: 'fair',
+        },
+        audit_trail: [],
+      };
+    });
+
+    await render(hbs`
+      <KnoxIq::ScanSummary
+        @file={{this.file}}
+        @hasAnyKnoxiqScanCompleted={{true}}
+      />
+    `);
+
+    assert
+      .dom('[data-test-fileDetailSeverityLevel-healthScore-score]')
+      .hasText(String(score));
+
+    assert.strictEqual(requestCount, 1);
+  });
+
   test('hides health score column and keeps exploitability and severity when no score exists', async function (assert) {
     setupFileExploitabilityMirageEndpoint(this.server);
 
@@ -226,5 +262,65 @@ module('Integration | Component | knox-iq/scan-summary', function (hooks) {
     assert
       .dom('[data-test-knoxiq-scan-summary-severity-count="critical"]')
       .includesText(criticalCount);
+  });
+
+  test('links to autofix details for this file when autofix is enabled', async function (assert) {
+    setupFileExploitabilityMirageEndpoint(this.server);
+
+    const store = this.owner.lookup('service:store');
+    const organizationService = this.owner.lookup('service:organization');
+
+    store.push({
+      data: {
+        id: '1',
+        type: 'project',
+        relationships: {
+          organization: {
+            data: {
+              id: organizationService.selected?.id,
+              type: 'organization',
+            },
+          },
+        },
+      },
+    });
+
+    organizationService.selected?.set('aiFeatures', { autofix: true });
+
+    await render(hbs`
+      <KnoxIq::ScanSummary
+        @file={{this.file}}
+        @hasAnyKnoxiqScanCompleted={{false}}
+      />
+    `);
+
+    const href = find(
+      '[data-test-knoxiq-scan-summary-autofix-link]'
+    )?.getAttribute('href');
+
+    assert
+      .dom('[data-test-knoxiq-scan-summary-autofix-link]')
+      .includesText(t('autofix.detailsTitle'));
+    assert.ok(href?.includes('/dashboard/project/1/autofix'), href);
+    assert.ok(href?.includes(`file_id=${this.file.id}`), href);
+  });
+
+  test('hides the autofix details link when autofix is disabled for the organization', async function (assert) {
+    setupFileExploitabilityMirageEndpoint(this.server);
+
+    const organizationService = this.owner.lookup('service:organization');
+    const projectRecord = this.file.belongsTo('project').value();
+
+    projectRecord?.set('organization', organizationService.selected);
+    organizationService.selected?.set('aiFeatures', { autofix: false });
+
+    await render(hbs`
+      <KnoxIq::ScanSummary
+        @file={{this.file}}
+        @hasAnyKnoxiqScanCompleted={{false}}
+      />
+    `);
+
+    assert.dom('[data-test-knoxiq-scan-summary-autofix-link]').doesNotExist();
   });
 });

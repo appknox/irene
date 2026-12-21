@@ -1,61 +1,81 @@
-{{! template-lint-disable no-invalid-interactive }}
 <AkStack
   @width='full'
   @direction='column'
-  @spacing='2'
-  local-class='artifacts-card'
-  class='p-3'
+  @spacing={{if @isInDrawer '0' '2'}}
+  local-class='artifacts-card {{if @isInDrawer "is-in-drawer"}}'
+  class={{unless @isInDrawer 'p-3'}}
   data-test-offensiveSecurity-artifactsCard
 >
-  <AkTypography @variant='body1' @fontWeight='bold'>
-    {{t 'offensiveSecurity.artifacts'}}
-  </AkTypography>
+  {{#unless @isInDrawer}}
+    <AkTypography @variant='body1' @fontWeight='bold'>
+      {{t 'offensiveSecurity.artifacts'}}
+    </AkTypography>
+  {{/unless}}
 
   {{#if this.hasArtifacts}}
-    <AkStack @width='full' @direction='column' @spacing='1.5'>
-      {{#each @artifacts as |artifact|}}
-        <div
-          local-class='artifact-box cursor-pointer'
-          {{on 'click' (fn this.handleDownload artifact)}}
-          data-test-offensiveSecurity-artifactsCard-row
-        >
-          <AkStack @alignItems='center' @spacing='1.5' local-class='artifact-left'>
-            <div local-class='artifact-icon-box {{this.getArtifactIconClass artifact}}'>
-              <AkIcon @iconName={{this.getArtifactIcon artifact}} @size='small' />
-            </div>
-
-            <AkStack @direction='column' local-class='artifact-meta'>
-              <AkTypography
-                @variant='body2'
-                @fontWeight='bold'
-                local-class='artifact-description'
-                title={{this.getArtifactDescription artifact}}
-              >
-                {{this.getArtifactDescription artifact}}
-              </AkTypography>
-
-              <AkTypography
-                @variant='caption'
-                @color='textSecondary'
-                class='font-mono'
-              >
-                {{this.sizeLabel artifact.size}}
-              </AkTypography>
-            </AkStack>
-          </AkStack>
-
-          <AkStack @alignItems='center' local-class='artifact-right'>
-            <AkIconButton
-              {{on 'click' (fn this.handleDownload artifact)}}
-              @disabled={{@isDownloading}}
-              data-test-offensiveSecurity-artifactsCard-download
+    <div local-class='artifacts-scroll-container'>
+      <AkStack @width='full' @direction='column' @spacing='1'>
+        {{#each @artifacts as |artifact|}}
+          <div
+            local-class='artifact-box'
+            data-test-offensiveSecurity-artifactsCard-row
+          >
+            <AkStack
+              @alignItems='center'
+              @spacing='1.5'
+              local-class='artifact-left'
             >
-              <AkIcon @iconName='download' @size='small' />
-            </AkIconButton>
-          </AkStack>
-        </div>
-      {{/each}}
-    </AkStack>
+              <div
+                local-class='artifact-icon-box {{this.getArtifactIconClass
+                  artifact
+                }}'
+              >
+                <AkIcon
+                  @iconName={{this.getArtifactIcon artifact}}
+                  @size='small'
+                />
+              </div>
+
+              <AkStack @direction='column' local-class='artifact-meta'>
+                <AkTypography
+                  @variant='body2'
+                  @fontWeight='bold'
+                  local-class='artifact-description artifact-title'
+                  title={{this.getArtifactDescription artifact}}
+                  data-test-offensiveSecurity-artifactsCard-title
+                >
+                  {{this.getArtifactDescription artifact}}
+                </AkTypography>
+
+                <AkTypography
+                  @variant='caption'
+                  @color='textSecondary'
+                  local-class='artifact-size'
+                  data-test-offensiveSecurity-artifactsCard-size
+                >
+                  {{this.sizeLabel artifact.size}}
+                </AkTypography>
+              </AkStack>
+            </AkStack>
+
+            <AkStack @alignItems='center' local-class='artifact-right'>
+              <AkIconButton
+                local-class='download-btn'
+                {{on 'click' (fn this.handleDownload artifact)}}
+                disabled={{@isDownloading}}
+                aria-label={{t
+                  'offensiveSecurity.findingDetail.downloadFile'
+                  name=artifact.name
+                }}
+                data-test-offensiveSecurity-artifactsCard-download
+              >
+                <AkIcon @iconName='download' @size='small' />
+              </AkIconButton>
+            </AkStack>
+          </div>
+        {{/each}}
+      </AkStack>
+    </div>
   {{else}}
     <AkTypography
       @variant='body2'

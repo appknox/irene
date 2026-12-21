@@ -17,6 +17,7 @@ export interface FileDetailsSeverityLevelHealthScoreSignature {
   Args: {
     file: FileModel;
     isCompact?: boolean;
+    healthScoreAudit?: FileHealthScoreAuditModel | null;
   };
 }
 
@@ -26,7 +27,7 @@ export default class FileDetailsSeverityLevelHealthScoreComponent extends Compon
   @service declare intl: IntlService;
   @service declare logger: LoggerService;
 
-  @tracked healthScoreAudit: FileHealthScoreAuditModel | null = null;
+  @tracked fetchedHealthScoreAudit: FileHealthScoreAuditModel | null = null;
   @tracked isScoringDetailsDrawerOpen = false;
 
   constructor(
@@ -35,7 +36,13 @@ export default class FileDetailsSeverityLevelHealthScoreComponent extends Compon
   ) {
     super(owner, args);
 
-    this.fetchHealthScoreAudit.perform();
+    if (!args.healthScoreAudit) {
+      this.fetchHealthScoreAudit.perform();
+    }
+  }
+
+  get healthScoreAudit() {
+    return this.args.healthScoreAudit ?? this.fetchedHealthScoreAudit;
   }
 
   get maxScore() {
@@ -96,7 +103,7 @@ export default class FileDetailsSeverityLevelHealthScoreComponent extends Compon
 
   fetchHealthScoreAudit = task(async () => {
     try {
-      this.healthScoreAudit = await waitForPromise(
+      this.fetchedHealthScoreAudit = await waitForPromise(
         this.args.file.fetchFileHealthScoreAudit()
       );
     } catch (error) {

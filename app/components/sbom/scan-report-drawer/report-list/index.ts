@@ -4,6 +4,7 @@ import Component from '@glimmer/component';
 import { task } from 'ember-concurrency';
 import { tracked } from '@glimmer/tracking';
 import { addObserver, removeObserver } from '@ember/object/observers';
+import { waitForPromise } from '@ember/test-waiters';
 import type IntlService from 'ember-intl/services/intl';
 
 // eslint-disable-next-line ember/use-ember-data-rfc-395-imports
@@ -178,7 +179,9 @@ export default class SbomScanReportDrawerReportListComponent extends Component<S
     ) as SbomComponentAdapter;
 
     try {
-      this.aiSummaryData = await adapter.getAiSummary(sbomFileId);
+      this.aiSummaryData = await waitForPromise(
+        adapter.getAiSummary(sbomFileId)
+      );
     } catch (error) {
       this.aiSummaryData = null;
     }

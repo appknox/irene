@@ -1,0 +1,88 @@
+<AkStack @width='full' @alignItems='center' @justifyContent='flex-start'>
+  <AkStack
+    @width='full'
+    @spacing='0.5'
+    @alignItems='center'
+    data-test-sbom-scanDetails-filterHeader-container='{{@name}}'
+    {{style width=@width}}
+  >
+    <AkIcon
+      @iconName='filter-list'
+      @color={{if this.filterApplied 'primary' 'inherit'}}
+      local-class='cursor-pointer'
+      {{on 'click' this.handleClick}}
+      data-test-sbom-scanDetails-filterHeader-icon='{{@name}}'
+    />
+
+    <AkTypography
+      @variant='subtitle2'
+      data-test-sbom-scanDetails-filterHeader-text='{{@name}}'
+    >
+      {{@title}}
+    </AkTypography>
+  </AkStack>
+</AkStack>
+
+<AkPopover
+  @anchorRef={{this.anchorRef}}
+  @placement='bottom'
+  @arrow={{false}}
+  @closeHandler={{this.handleOptionsClose}}
+  @clickOutsideToClose={{true}}
+  data-test-sbom-scanDetails-filterHeader-popover='{{@name}}'
+>
+  <AkStack @direction='column' local-class='status-filter'>
+    <AkStack @width='full' local-class='filter-header'>
+      <AkTypography
+        @variant='subtitle2'
+        local-class='filter-header-text'
+        data-test-sbom-scanDetails-filterHeader-popover-headerText='{{@name}}'
+      >
+        {{or @popoverTitle @title}}
+      </AkTypography>
+    </AkStack>
+
+    {{#each @options as |option|}}
+      <AkStack
+        @spacing='1'
+        @width='full'
+        local-class='filter-option cursor-pointer'
+        class='py-1 pl-2'
+        {{on 'click' (fn this.select option.value)}}
+        data-test-sbom-scanDetails-filterHeader-option='{{@name}}'
+      >
+        <AkStack @alignItems='center' @spacing='1'>
+          <AkRadio
+            @checked={{eq @selected option.value}}
+            data-test-sbom-scanDetails-filterHeader-radio={{option.key}}
+          />
+
+          <AkTypography
+            data-test-sbom-scanDetails-filterHeader-option-text='{{@name}}'
+          >
+            {{option.key}}
+          </AkTypography>
+        </AkStack>
+      </AkStack>
+    {{/each}}
+
+    {{#if this.filterApplied}}
+      <AkStack
+        class='py-1 pl-2'
+        local-class='clear-filter-section'
+        @width='full'
+        data-test-sbom-scanDetails-filterHeader-clearFilter='{{@name}}'
+      >
+        <AkTypography
+          @underline='always'
+          @color='primary'
+          local-class='cursor-pointer'
+          {{on 'click' this.clearFilter}}
+          data-test-sbom-scanDetails-filterHeader-clearFilter-text='{{@name}}'
+        >
+          {{t 'clearFilter'}}
+        </AkTypography>
+      </AkStack>
+    {{/if}}
+  </AkStack>
+</AkPopover>

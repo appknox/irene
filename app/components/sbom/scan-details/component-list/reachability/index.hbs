@@ -1,0 +1,55 @@
+<div data-test-sbomComponent-reachability>
+  {{#if this.notApplicable}}
+    <AkTypography
+      data-test-sbomComponent-reachabilityNotApplicable
+      @color='textSecondary'
+    >
+      –
+    </AkTypography>
+  {{else if this.sbFile.isReachabilityRunning}}
+    <AkChip
+      data-test-sbomComponent-reachabilityAnalyzing
+      @variant='semi-filled'
+      @size='small'
+      @color='default'
+      @label={{t 'analyzing'}}
+    />
+  {{else if this.sbFile.isReachabilityNotRun}}
+    {{#if this.sbFile.reachabilityError}}
+      <AkTooltip
+        @arrow={{true}}
+        @placement='top'
+        @maxWidth='360px'
+        data-test-sbomComponent-reachabilityNotRunTooltip
+      >
+        <:default>
+          <AkTypography
+            data-test-sbomComponent-reachabilityNotRun
+            @fontWeight='bold'
+          >
+            -
+          </AkTypography>
+        </:default>
+
+        <:tooltipContent>
+          <div
+            class='text-pre-line-wrap'
+          >{{this.sbFile.reachabilityError}}</div>
+        </:tooltipContent>
+      </AkTooltip>
+    {{else}}
+      <AkTypography
+        data-test-sbomComponent-reachabilityNotRun
+        @fontWeight='bold'
+      >
+        -
+      </AkTypography>
+    {{/if}}
+  {{else}}
+    <Sbom::ReachabilityStatus
+      @verdict={{this.verdict}}
+      @exposure={{this.exposure}}
+      @compact={{true}}
+    />
+  {{/if}}
+</div>

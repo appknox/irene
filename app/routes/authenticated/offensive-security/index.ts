@@ -4,7 +4,10 @@ import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
 import type {
   PlatformFilter,
   ResilienceFilter,
+  ScanTypeFilter,
+  SortColumn,
   SortDirection,
+  StatusFilter,
 } from 'irene/components/offensive-security/attack-runs';
 
 export interface OffensiveSecurityIndexRouteQueryParams {
@@ -13,7 +16,10 @@ export interface OffensiveSecurityIndexRouteQueryParams {
   scan_query: string;
   scan_platform: PlatformFilter;
   scan_resilience: ResilienceFilter;
+  scan_status: StatusFilter;
+  scan_type: ScanTypeFilter;
   scan_sort: SortDirection;
+  scan_sort_by: SortColumn;
 }
 
 export default class AuthenticatedOffensiveSecurityIndexRoute extends ScrollToTop(
@@ -25,7 +31,10 @@ export default class AuthenticatedOffensiveSecurityIndexRoute extends ScrollToTo
     scan_query: { refreshModel: true },
     scan_platform: { refreshModel: true },
     scan_resilience: { refreshModel: true },
+    scan_status: { refreshModel: true },
+    scan_type: { refreshModel: true },
     scan_sort: { refreshModel: true },
+    scan_sort_by: { refreshModel: true },
   };
 
   model(params: Partial<OffensiveSecurityIndexRouteQueryParams>) {
@@ -35,7 +44,10 @@ export default class AuthenticatedOffensiveSecurityIndexRoute extends ScrollToTo
       scan_query,
       scan_platform,
       scan_resilience,
+      scan_status,
+      scan_type,
       scan_sort,
+      scan_sort_by,
     } = params;
 
     return {
@@ -45,7 +57,10 @@ export default class AuthenticatedOffensiveSecurityIndexRoute extends ScrollToTo
         scan_query,
         scan_platform,
         scan_resilience,
+        scan_status,
+        scan_type,
         scan_sort,
+        scan_sort_by,
       },
     };
   }

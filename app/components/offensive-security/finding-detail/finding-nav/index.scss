@@ -1,0 +1,26 @@
+.global-nav-bar {
+  margin-bottom: 0.75em;
+  width: 100%;
+}
+
+.finding-nav {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 14px;
+  user-select: none;
+}
+
+.nav-label {
+  font-weight: 600;
+  color: var(
+    --offensive-security-finding-detail-finding-nav-text-primary-color
+  );
+}
+
+.nav-total {
+  color: var(
+    --offensive-security-finding-detail-finding-nav-neutral-grey-600-color
+  );
+}

@@ -1,0 +1,29 @@
+<div local-class='repro'>
+  <h3 data-test-offensiveSecurity-findingDetail-reproduceTitle>{{t
+      'offensiveSecurity.findingDetail.reproduce'
+    }}</h3>
+  {{#each @steps as |step|}}
+    <div
+      local-class='step'
+      data-test-offensiveSecurity-findingDetail-reproduceStep
+    >
+      <span
+        local-class='step-num'
+        data-test-offensiveSecurity-findingDetail-reproduceStepNum
+      >{{step.step}}</span>
+      <div local-class='step-content'>
+        <span
+          local-class='step-text'
+          data-test-offensiveSecurity-findingDetail-reproduceStepText
+        >{{step.text}}</span>
+        {{#if step.code}}
+          <KnoxIq::CodeBlock
+            @compact={{true}}
+            @code={{step.code}}
+            data-test-offensiveSecurity-findingDetail-reproduceStepCode
+          />
+        {{/if}}
+      </div>
+    </div>
+  {{/each}}
+</div>

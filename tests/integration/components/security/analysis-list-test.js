@@ -1,5 +1,12 @@
 import Service from '@ember/service';
-import { click, fillIn, find, findAll, render } from '@ember/test-helpers';
+import {
+  click,
+  fillIn,
+  find,
+  findAll,
+  render,
+  waitFor,
+} from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
@@ -113,19 +120,29 @@ const assertAnalysisRowDetails = (assert, sa) => {
       .exists()
       .containsText(analysisStatusTextMap[String(analysisStatus)]);
 
-    assert
-      .dom(
-        '[data-test-securityAnalysisListTable-markAsPassedIconBtn]',
-        analyisRowElement
-      )
-      .exists();
+    // An already-passed analysis has nothing left to pass.
+    if (sa.isPassed) {
+      assert
+        .dom(
+          '[data-test-securityAnalysisListTable-markAsPassedIconBtn]',
+          analyisRowElement
+        )
+        .doesNotExist();
+    } else {
+      assert
+        .dom(
+          '[data-test-securityAnalysisListTable-markAsPassedIconBtn]',
+          analyisRowElement
+        )
+        .exists();
 
-    assert
-      .dom(
-        '[data-test-securityAnalysisListTable-markAsPassedIcon]',
-        analyisRowElement
-      )
-      .exists();
+      assert
+        .dom(
+          '[data-test-securityAnalysisListTable-markAsPassedIcon]',
+          analyisRowElement
+        )
+        .exists();
+    }
   }
 };
 
@@ -235,6 +252,8 @@ module('Integration | Component | security/analysis-list', function (hooks) {
             id,
             vulnerability: vulnerabilityModel.id,
             file: secFileModel.id,
+            // The first stays unpassed so the row still offers the action.
+            risk: id === 1 ? ENUMS.RISK.HIGH : ENUMS.RISK.NONE,
           })
         )
       );
@@ -242,6 +261,33 @@ module('Integration | Component | security/analysis-list', function (hooks) {
 
     this.setProperties({ secFileModel, secProj, window, store, secAnalyses });
   });
+
+  test.each(
+    'it shows the exploitability column for a KnoxIQ file',
+    [
+      { isKnoxIqFile: true, isKnoxIqEnabled: true, showsColumn: true },
+      { isKnoxIqFile: false, isKnoxIqEnabled: true, showsColumn: false },
+      // Scanned once stays readable even after the feature is turned off.
+      { isKnoxIqFile: true, isKnoxIqEnabled: false, showsColumn: true },
+    ],
+    async function (assert, { isKnoxIqFile, isKnoxIqEnabled, showsColumn }) {
+      class OrganizationStub extends Service {
+        isKnoxIqEnabled = isKnoxIqEnabled;
+      }
+
+      this.owner.register('service:organization', OrganizationStub);
+
+      this.secFileModel.set('isKnoxiqFile', isKnoxIqFile);
+
+      await render(hbs`<Security::AnalysisList @file={{this.secFileModel}} />`);
+
+      const headers = findAll('[data-test-ak-table] thead th').map((th) =>
+        th.textContent.trim()
+      );
+
+      assert.strictEqual(headers.includes('Exploitability'), showsColumn);
+    }
+  );
 
   test('it renders analysis list', async function (assert) {
     assert.expect();
@@ -398,10 +444,13 @@ module('Integration | Component | security/analysis-list', function (hooks) {
         PASSED_CVSS_V3_METRICS
       );
 
-      return schema['security/analyses']
-        .find(id)
-        .update({ ...reqBody, overridden_risk: null })
-        .toJSON();
+      return (
+        schema['security/analyses']
+          .find(id)
+          // Passing an analysis drops its risk to none on the backend.
+          .update({ ...reqBody, overridden_risk: null, risk: ENUMS.RISK.NONE })
+          .toJSON()
+      );
     });
 
     await render(hbs`<Security::AnalysisList @file={{this.secFileModel}} />`);
@@ -470,6 +519,75 @@ module('Integration | Component | security/analysis-list', function (hooks) {
     assert.strictEqual(
       notify.successMsg,
       `Analysis ${selectedAnalysis.id} marked as passed`
+    );
+  });
+
+  test('it shows each analysis as soon as its own request resolves', async function (assert) {
+    const [fastAnalysis, slowAnalysis] = this.secAnalyses.map((sa) => sa.id);
+
+    // findRecord must go to the network, not resolve from the store
+    this.owner.lookup('service:store').unloadAll('security/analysis');
+
+    this.server.get(
+      '/hudson-api/analyses/:id',
+      (schema, req) =>
+        schema['security/analyses'].find(req.params.id)?.toJSON(),
+      { timing: 0 }
+    );
+
+    this.server.get(
+      `/hudson-api/analyses/${slowAnalysis}`,
+      (schema) => schema['security/analyses'].find(slowAnalysis)?.toJSON(),
+      { timing: 500 }
+    );
+
+    const fastRow = `[data-test-securityAnalysisListTable-rowId='${fastAnalysis}']`;
+    const slowRow = `[data-test-securityAnalysisListTable-rowId='${slowAnalysis}']`;
+
+    const rendering = render(
+      hbs`<Security::AnalysisList @file={{this.secFileModel}} />`
+    );
+
+    await waitFor(fastRow);
+
+    assert.dom(fastRow).exists();
+    assert.dom(slowRow).doesNotExist();
+
+    await rendering;
+
+    assert.dom(fastRow).exists();
+    assert.dom(slowRow).exists();
+  });
+
+  test('it shows the analyses that loaded when one request fails', async function (assert) {
+    const [loadedAnalysis, failedAnalysis] = this.secAnalyses.map(
+      (sa) => sa.id
+    );
+
+    // findRecord must go to the network, not resolve from the store
+    this.owner.lookup('service:store').unloadAll('security/analysis');
+
+    this.server.get('/hudson-api/analyses/:id', (schema, req) =>
+      req.params.id === failedAnalysis
+        ? new Response(500, {}, { detail: 'boom' })
+        : schema['security/analyses'].find(req.params.id)?.toJSON()
+    );
+
+    await render(hbs`<Security::AnalysisList @file={{this.secFileModel}} />`);
+
+    assert
+      .dom(`[data-test-securityAnalysisListTable-rowId='${loadedAnalysis}']`)
+      .exists();
+
+    assert
+      .dom(`[data-test-securityAnalysisListTable-rowId='${failedAnalysis}']`)
+      .doesNotExist();
+
+    const notify = this.owner.lookup('service:notifications');
+
+    assert.strictEqual(
+      notify.errorMsg,
+      t('securityAnalysisList.someAnalysesFailedToLoad', { count: 1 })
     );
   });
 

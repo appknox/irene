@@ -1,7 +1,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { task } from 'ember-concurrency';
 
 import ENUMS from 'irene/enums';
@@ -27,6 +27,7 @@ import type DoraModel from 'irene/models/dora';
 import type SamaModel from 'irene/models/sama';
 import type Pcidss4Model from 'irene/models/pcidss4';
 import type EucraModel from 'irene/models/eucra';
+import type PopiaModel from 'irene/models/popia';
 
 type RegulatoryCategoryOptionKeys =
   | 'owasp'
@@ -44,7 +45,8 @@ type RegulatoryCategoryOptionKeys =
   | 'nistsp80053'
   | 'sama'
   | 'dora'
-  | 'eucra';
+  | 'eucra'
+  | 'popia';
 
 type RegulatoryCategoryModels =
   | OwaspModel
@@ -62,13 +64,15 @@ type RegulatoryCategoryModels =
   | Nistsp800171Model
   | SamaModel
   | DoraModel
-  | EucraModel;
+  | EucraModel
+  | PopiaModel;
 
 type RegulatoryDataModel<T> = ArrayProxy<T> | null;
 
 export interface SecurityAnalysisDetailsRegulatoryCategoriesComponentSignature {
   Args: {
     analysis: SecurityAnalysisModel | null;
+    onAnalysisPropsChange?: () => void;
   };
 }
 
@@ -77,6 +81,7 @@ export default class SecurityAnalysisDetailsRegulatoryCategoriesComponent extend
   @service declare notifications: NotificationService;
   @service declare intl: IntlService;
 
+  @tracked openCategoryKey: string | null = null;
   @tracked owaspsData: RegulatoryDataModel<OwaspModel> = null;
   @tracked owaspmobile2024sData: RegulatoryDataModel<OwaspMobile2024Model> =
     null;
@@ -95,6 +100,7 @@ export default class SecurityAnalysisDetailsRegulatoryCategoriesComponent extend
   @tracked samaData: RegulatoryDataModel<SamaModel> = null;
   @tracked doraData: RegulatoryDataModel<DoraModel> = null;
   @tracked eucraData: RegulatoryDataModel<EucraModel> = null;
+  @tracked popiaData: RegulatoryDataModel<PopiaModel> = null;
 
   risks = ENUMS.RISK.CHOICES;
 
@@ -187,6 +193,11 @@ export default class SecurityAnalysisDetailsRegulatoryCategoriesComponent extend
     return this.eucraData?.slice() || [];
   }
 
+  get popias() {
+    return this.popiaData?.slice() || [];
+  }
+
+  @cached
   get regulatoryCategories() {
     return [
       {
@@ -335,8 +346,17 @@ export default class SecurityAnalysisDetailsRegulatoryCategoriesComponent extend
         options: this.eucras,
         onChange: this.onCategorySelect('eucra'),
       },
+      {
+        key: 'popia',
+        title: 'Protection of Personal Information Act',
+        placeholder: 'Select POPIA',
+        labelKeys: ['code', 'title'],
+        selected: this.analysis?.popia ?? [],
+        options: this.popias,
+        onChange: this.onCategorySelect('popia'),
+      },
     ] as Array<{
-      key: string;
+      key: RegulatoryCategoryOptionKeys;
       title: string;
       placeholder: string;
       labelKeys: string[];
@@ -349,6 +369,31 @@ export default class SecurityAnalysisDetailsRegulatoryCategoriesComponent extend
     }>;
   }
 
+  @action isCategoryOpen(key: string) {
+    return this.openCategoryKey === key;
+  }
+
+  @action toggleCategory(key: string) {
+    this.openCategoryKey = this.openCategoryKey === key ? null : key;
+  }
+
+  @action removeCategoryValue(
+    key: RegulatoryCategoryOptionKeys,
+    selected: Array<RegulatoryCategoryModels>,
+    value: RegulatoryCategoryModels
+  ) {
+    const remainingCategories: Array<RegulatoryCategoryModels> = [];
+
+    selected.forEach((item) => {
+      if (item.id !== value.id) {
+        remainingCategories.push(item);
+      }
+    });
+
+    this.analysis?.set(key, remainingCategories);
+    this.args.onAnalysisPropsChange?.();
+  }
+
   @action onCategorySelect(key: RegulatoryCategoryOptionKeys) {
     return (value: SecurityAnalysisModel[RegulatoryCategoryOptionKeys]) =>
       this.handleCategorySelect(key, value);
@@ -359,6 +404,10 @@ export default class SecurityAnalysisDetailsRegulatoryCategoriesComponent extend
     value: SecurityAnalysisModel[typeof key]
   ) {
     this.analysis?.set(key, value);
+
+    // Categories are hasMany relationships, which never set
+    // hasDirtyAttributes, so the page is told about the edit directly.
+    this.args.onAnalysisPropsChange?.();
   }
 
   @action getCategoryOptionLabel<T extends RegulatoryCategoryModels>(
@@ -374,37 +423,37 @@ export default class SecurityAnalysisDetailsRegulatoryCategoriesComponent extend
 
   loadAllRegulatoryCategoryData = task(async () => {
     try {
-      this.owaspsData = await this.store.findAll('owasp');
-
-      this.owaspmobile2024sData = await this.store.findAll('owaspmobile2024');
-
-      this.owaspapi2023sData = await this.store.findAll('owaspapi2023');
-
-      this.pcidssesData = await this.store.findAll('pcidss');
-
-      this.hipaasData = await this.store.findAll('hipaa');
-
-      this.mstgsData = await this.store.findAll('mstg');
-
-      this.masvsesData = await this.store.findAll('masvs');
-
-      this.asvsesData = await this.store.findAll('asvs');
-
-      this.cwesData = await this.store.findAll('cwe');
-
-      this.gdprsData = await this.store.findAll('gdpr');
-
-      this.nistsp80053sData = await this.store.findAll('nistsp80053');
-
-      this.nistsp800171sData = await this.store.findAll('nistsp800171');
-
-      this.samaData = await this.store.findAll('sama');
-
-      this.pcidss4sData = await this.store.findAll('pcidss4');
-
-      this.doraData = await this.store.findAll('dora');
-
-      this.eucraData = await this.store.findAll('eucra');
+      // The 17 lists are independent: request them together. Each list is
+      // assigned as soon as it arrives.
+      await Promise.all([
+        this.store.findAll('owasp').then((data) => (this.owaspsData = data)),
+        this.store
+          .findAll('owaspmobile2024')
+          .then((data) => (this.owaspmobile2024sData = data)),
+        this.store
+          .findAll('owaspapi2023')
+          .then((data) => (this.owaspapi2023sData = data)),
+        this.store.findAll('pcidss').then((data) => (this.pcidssesData = data)),
+        this.store.findAll('hipaa').then((data) => (this.hipaasData = data)),
+        this.store.findAll('mstg').then((data) => (this.mstgsData = data)),
+        this.store.findAll('masvs').then((data) => (this.masvsesData = data)),
+        this.store.findAll('asvs').then((data) => (this.asvsesData = data)),
+        this.store.findAll('cwe').then((data) => (this.cwesData = data)),
+        this.store.findAll('gdpr').then((data) => (this.gdprsData = data)),
+        this.store
+          .findAll('nistsp80053')
+          .then((data) => (this.nistsp80053sData = data)),
+        this.store
+          .findAll('nistsp800171')
+          .then((data) => (this.nistsp800171sData = data)),
+        this.store.findAll('sama').then((data) => (this.samaData = data)),
+        this.store
+          .findAll('pcidss4')
+          .then((data) => (this.pcidss4sData = data)),
+        this.store.findAll('dora').then((data) => (this.doraData = data)),
+        this.store.findAll('eucra').then((data) => (this.eucraData = data)),
+        this.store.findAll('popia').then((data) => (this.popiaData = data)),
+      ]);
     } catch (error) {
       this.notifications.error(parseError(error, this.tPleaseTryAgain));
     }

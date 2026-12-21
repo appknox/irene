@@ -25,6 +25,7 @@ const ENUMS = {
   ANALYSIS_OVERRIDE_CRITERIA: {
     CURRENT_FILE: 'current_file' as const,
     ALL_FUTURE_UPLOAD: 'all_future_upload' as const,
+    REOPEN_IF_CHANGED: 'reopen_if_changed' as const,
   },
 
   OFFER: {
@@ -409,6 +410,7 @@ const ENUMS = {
   SERVICE_NOW_TABLE_SELECTION: {
     SN_VUL_APP_VULNERABLE_ITEM: 1,
     SN_VUL_VULNERABLE_ITEM: 2,
+    TABLE_CUSTOM: 3,
   },
 
   PM_STATUS: {
@@ -549,6 +551,10 @@ const ENUMS = {
     RUNNING: 3,
     COMPLETED: 4,
     ERRORED: 5,
+    // Distinct from DISABLED (0, "no applicable scan data at all"): API
+    // data exists and org knoxiq is on, but the knoxiq_api_scan sub-feature
+    // is off. Mirrors mycroft's KnoxIQScanStatus — keep both in sync.
+    API_SCAN_DISABLED: 6,
   },
 
   KNOXIQ_SCAN_TYPE: {

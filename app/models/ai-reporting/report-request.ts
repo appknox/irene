@@ -7,14 +7,7 @@ export interface AdditionalFilterErroredFieldProp {
 }
 
 export type AdditionalFilterFilterDetailsExpressionValues =
-  | string
-  | number
-  | boolean
-  | number[]
-  | string[]
-  | Date
-  | Date[]
-  | null;
+  string | number | boolean | number[] | string[] | Date | Date[] | null;
 
 export type AdditionalFilterFilterDetailsExpression = {
   operator: string;
@@ -113,6 +106,10 @@ export default class AiReportingReportRequestModel extends Model {
 
   @attr('string')
   declare errorMessage: string;
+
+  // Why a question got no report (it asks to change data, or for data the platform does not hold).
+  @attr('string')
+  declare refusalReason: string;
 
   @attr('date')
   declare createdOn: Date;

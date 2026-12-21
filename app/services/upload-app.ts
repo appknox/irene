@@ -6,7 +6,11 @@ import type { Queue } from 'ember-file-upload/queue';
 import RLM, { type RateLimitState } from 'irene/utils/rate-limit';
 
 export default class UploadAppService extends Service {
+  // Uploads the VAPT status lists; never holds an offsec upload
   @tracked submissionSet = new Set<string>();
+
+  // Uploads the offsec new-assessment status lists; never holds a VAPT upload
+  offsecSubmissionIds = new Set<string>();
   @tracked anchorRef?: HTMLElement | null;
   @tracked dupAnchorRef?: HTMLElement | null;
   @tracked systemFileQueue: Queue | null = null;
@@ -48,6 +52,21 @@ export default class UploadAppService extends Service {
     const clearedState = RLM.clearCountdown(this, this.rateLimitState);
 
     this.rateLimitState = clearedState;
+  }
+
+  trackedSubmissionIds(isOffsec = false): Set<string> {
+    return isOffsec ? this.offsecSubmissionIds : this.submissionSet;
+  }
+
+  // An id known to be offsec leaves the VAPT set and is never added back to it
+  @action
+  trackSubmission(id: string, isOffsec = false) {
+    if (isOffsec) {
+      this.offsecSubmissionIds.add(id);
+      this.submissionSet.delete(id);
+    } else if (!this.offsecSubmissionIds.has(id)) {
+      this.submissionSet.add(id);
+    }
   }
 
   @action

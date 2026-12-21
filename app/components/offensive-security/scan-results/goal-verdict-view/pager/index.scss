@@ -1,0 +1,59 @@
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 0.57143em;
+}
+
+.pager-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid
+    var(
+      --offensive-security-scan-results-goal-verdict-view-pager-border-color-1
+    );
+  border-radius: var(
+    --offensive-security-scan-results-goal-verdict-view-pager-border-radius-6
+  );
+  cursor: pointer;
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-pager-text-secondary-color
+  );
+  background-color: var(
+    --offensive-security-scan-results-goal-verdict-view-pager-background-main
+  );
+
+  &:hover:not(:disabled) {
+    color: var(
+      --offensive-security-scan-results-goal-verdict-view-pager-text-primary-color
+    );
+    border-color: var(
+      --offensive-security-scan-results-goal-verdict-view-pager-border-color-2
+    );
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.pager-label {
+  min-width: 46px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-pager-text-secondary-color
+  );
+}
+
+.pager-single {
+  font-size: 13px;
+  color: var(
+    --offensive-security-scan-results-goal-verdict-view-pager-text-secondary-color
+  );
+}

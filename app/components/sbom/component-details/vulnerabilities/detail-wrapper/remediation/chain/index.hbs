@@ -1,0 +1,12 @@
+<div local-class='chain' data-test-sbomRemediation-chain>
+  {{#each this.links as |link index|}}
+    {{#if index}}
+      <AkIcon @iconName='arrow-right' @size='small' @color='textSecondary' />
+    {{/if}}
+
+    <span
+      local-class='chain-link {{if link.isLast "chain-link-last"}}'
+      data-test-sbomRemediation-chainLink
+    >{{link.name}}</span>
+  {{/each}}
+</div>

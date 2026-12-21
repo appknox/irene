@@ -22,6 +22,44 @@ class NotificationsStub extends Service {
   }
 }
 
+// ─── Selectors ───
+const SELECTORS = {
+  inline: '[data-test-uploadAppStatus-inline]',
+  inlineTitle: '[data-test-uploadAppStatus-inlineTitle]',
+  inlineState: (state) => `[data-test-uploadAppStatus-inline="${state}"]`,
+  isActive: '[data-test-isActive]',
+  loaderIcon: '[data-test-uploadAppStatus-icon]',
+  popover: '[data-test-uploadAppStatusPopover-container]',
+  anySubmission: '[data-test-uploadAppStatus-submission]',
+  submission: (id) => `[data-test-uploadAppStatus-submission="${id}"]`,
+  submissionCount: (status) =>
+    `[data-test-uploadAppStatus-submissionCount="${status}"]`,
+};
+
+// ─── Templates ───
+const VAPT_TEMPLATE = hbs`<UploadApp::Status />`;
+
+const OFFSEC_INLINE_TEMPLATE = hbs`
+  <UploadApp::Status @inline={{true}} @isOffsec={{true}} as |status|>
+    <span data-test-isActive>{{status.isActive}}</span>
+  </UploadApp::Status>
+`;
+
+// ─── Mirage handlers ───
+function submissionsIgnoringScope(schema, request) {
+  return schema.submissions
+    .all()
+    .models.filter((sub) => sub.status === Number(request.queryParams.status));
+}
+
+function submissionsByScope(schema, request) {
+  const isOffsec = request.queryParams.offsec === 'true';
+
+  return submissionsIgnoringScope(schema, request).filter(
+    (sub) => Boolean(sub.offsec) === isOffsec
+  );
+}
+
 module('Integration | Component | upload-app/status', function (hooks) {
   setupRenderingTest(hooks);
   setupMirage(hooks);
@@ -340,6 +378,158 @@ module('Integration | Component | upload-app/status', function (hooks) {
     assert
       .dom(`[data-test-uploadAppStatus-submission="${failedUrlUpload.id}"]`)
       .exists('the failed store/URL submission is rendered in the popover');
+  });
+
+  // ─── VAPT and offsec isolation ─────────────────────────────────────────────────
+
+  test('the offsec inline status lists only offsec uploads, never VAPT ones', async function (assert) {
+    this.server.get('/submissions', submissionsByScope);
+
+    const offsecUpload = this.server.create('submission', {
+      status: ENUMS.SUBMISSION_STATUS.VALIDATING,
+      offsec: true,
+    });
+
+    const failedVaptUpload = this.server.create('submission', {
+      status: ENUMS.SUBMISSION_STATUS.DOWNLOAD_FAILED,
+    });
+
+    const uploadApp = this.owner.lookup('service:upload-app');
+
+    this.store.push(
+      this.store.normalize('submission', failedVaptUpload.toJSON())
+    );
+
+    [...this.submissions, failedVaptUpload].forEach((sub) =>
+      uploadApp.trackSubmission(String(sub.id))
+    );
+
+    uploadApp.updateSystemFileQueue({
+      files: [{ name: 'vapt-build.apk', progress: 40 }],
+    });
+
+    await render(OFFSEC_INLINE_TEMPLATE);
+
+    assert.dom(SELECTORS.inlineTitle).hasText(t('uploadStatus'));
+    assert.dom(SELECTORS.anySubmission).exists({ count: 1 });
+    assert.dom(SELECTORS.submission(offsecUpload.id)).exists();
+    assert.dom(SELECTORS.inlineState('inProgress')).exists();
+    assert.dom(SELECTORS.isActive).hasText('true');
+
+    assert.true(uploadApp.offsecSubmissionIds.has(String(offsecUpload.id)));
+    assert.false(uploadApp.submissionSet.has(String(offsecUpload.id)));
+  });
+
+  test('the offsec inline status shows a failed offsec upload as failed', async function (assert) {
+    this.server.get('/submissions', submissionsByScope);
+
+    const failedOffsecUpload = this.server.create('submission', {
+      status: ENUMS.SUBMISSION_STATUS.VALIDATE_FAILED,
+      offsec: true,
+    });
+
+    this.store.push(
+      this.store.normalize('submission', failedOffsecUpload.toJSON())
+    );
+
+    this.owner
+      .lookup('service:upload-app')
+      .trackSubmission(String(failedOffsecUpload.id), true);
+
+    await render(OFFSEC_INLINE_TEMPLATE);
+
+    assert.dom(SELECTORS.anySubmission).exists({ count: 1 });
+    assert.dom(SELECTORS.submission(failedOffsecUpload.id)).exists();
+    assert.dom(SELECTORS.inlineState('failed')).exists();
+    assert.dom(SELECTORS.isActive).hasText('true');
+  });
+
+  test('the offsec inline status leaves out finished offsec uploads', async function (assert) {
+    this.server.get('/submissions', submissionsByScope);
+
+    const finishedOffsecUpload = this.server.create('submission', {
+      status: ENUMS.SUBMISSION_STATUS.ANALYZING,
+      offsec: true,
+    });
+
+    this.store.push(
+      this.store.normalize('submission', finishedOffsecUpload.toJSON())
+    );
+
+    this.owner
+      .lookup('service:upload-app')
+      .trackSubmission(String(finishedOffsecUpload.id), true);
+
+    await render(OFFSEC_INLINE_TEMPLATE);
+
+    assert.dom(SELECTORS.inline).doesNotExist();
+    assert.dom(SELECTORS.isActive).hasText('false');
+  });
+
+  test('the offsec inline status stays empty when only VAPT uploads exist', async function (assert) {
+    this.server.get('/submissions', submissionsByScope);
+
+    const uploadApp = this.owner.lookup('service:upload-app');
+
+    this.submissions.forEach((sub) =>
+      uploadApp.trackSubmission(String(sub.id))
+    );
+
+    uploadApp.updateSystemFileQueue({
+      files: [{ name: 'vapt-build.apk', progress: 40 }],
+    });
+
+    await render(OFFSEC_INLINE_TEMPLATE);
+
+    assert.dom(SELECTORS.inline).doesNotExist();
+    assert.dom(SELECTORS.isActive).hasText('false');
+  });
+
+  test('the VAPT status lists only VAPT uploads, never offsec ones', async function (assert) {
+    this.server.get('/submissions', submissionsIgnoringScope);
+
+    const runningOffsecUpload = this.server.create('submission', {
+      status: ENUMS.SUBMISSION_STATUS.VALIDATING,
+      offsec: true,
+    });
+
+    const failedOffsecUpload = this.server.create('submission', {
+      status: ENUMS.SUBMISSION_STATUS.DOWNLOAD_FAILED,
+      offsec: true,
+    });
+
+    const uploadApp = this.owner.lookup('service:upload-app');
+
+    this.store.push(
+      this.store.normalize('submission', failedOffsecUpload.toJSON())
+    );
+
+    [runningOffsecUpload, failedOffsecUpload].forEach((sub) =>
+      uploadApp.trackSubmission(String(sub.id), true)
+    );
+
+    uploadApp.trackSubmission(String(failedOffsecUpload.id));
+
+    await render(VAPT_TEMPLATE);
+
+    assert.dom(SELECTORS.popover).doesNotExist();
+
+    await click(SELECTORS.loaderIcon);
+
+    assert.dom(SELECTORS.popover).exists();
+    assert.dom(SELECTORS.anySubmission).exists({ count: 2 });
+
+    this.submissions.forEach((sub) =>
+      assert.dom(SELECTORS.submission(sub.id)).exists()
+    );
+
+    [runningOffsecUpload, failedOffsecUpload].forEach((sub) =>
+      assert.dom(SELECTORS.submission(sub.id)).doesNotExist()
+    );
+
+    assert.dom(SELECTORS.submissionCount('running')).hasText('02');
+    assert.dom(SELECTORS.submissionCount('failed')).hasText('00');
+    assert.false(uploadApp.submissionSet.has(String(failedOffsecUpload.id)));
   });
 
   test('test submission list popup status counts', async function (assert) {

@@ -215,10 +215,13 @@ Router.map(function () {
             });
 
             this.route('files');
+            this.route('autofix');
           }
         );
 
         this.route('file', { path: '/file/:fileid' }, function () {
+          this.route('autofix');
+
           this.route('api-scan', function () {
             this.route('index', { path: '/' });
             this.route('results');
@@ -306,6 +309,10 @@ Router.map(function () {
               this.route('vulnerabilities');
             }
           );
+
+          this.route('component-insights', {
+            path: 'apps/:sbom_project_id/scans/:sbom_file_id/components/:sbom_component_id/:sbom_component_parent_id/insights',
+          });
         });
 
         this.route(
@@ -336,6 +343,9 @@ Router.map(function () {
           function () {
             this.route('index', { path: '/' });
             this.route('integrations');
+            this.route('service-now', {
+              path: '/integrations/service-now',
+            });
             this.route('service-account');
             this.route('ai-powered-features');
           }
@@ -360,7 +370,9 @@ Router.map(function () {
         { path: '/dashboard/offensive-security' },
         function () {
           this.route('index', { path: '/' });
+          this.route('new-assessment');
           this.route('scan', { path: '/scans/:scan_id' });
+          this.route('results', { path: '/scans/:scan_id/results' });
           this.route('finding', {
             path: '/scans/:scan_id/findings/:finding_id',
           });

@@ -1,0 +1,54 @@
+<li
+  local-class='item-root'
+  data-test-offensiveSecurity-newAssessment-summaryItem={{@state}}
+  ...attributes
+>
+  <span local-class='state-icon state-{{@state}}'>
+    {{#if (eq @state 'done')}}
+      <AkIcon @iconName='check' @size='small' />
+    {{else if (eq @state 'active')}}
+      <AkIcon @iconName='autorenew' @size='small' local-class='spinner' />
+    {{else if (eq @state 'todo')}}
+      <span local-class='state-todo-mark' aria-hidden='true'>!</span>
+    {{else}}
+      <span local-class='state-glyph'></span>
+    {{/if}}
+  </span>
+
+  <div local-class='item-content'>
+    <AkStack @alignItems='center' @spacing='1'>
+      <AkTypography
+        @variant='body3'
+        @fontWeight='bold'
+        @color='textSecondary'
+        local-class='item-label'
+        data-test-offensiveSecurity-newAssessment-summaryItemLabel
+      >
+        {{@label}}
+      </AkTypography>
+
+      {{yield to='chip'}}
+    </AkStack>
+
+    <AkTypography
+      @fontWeight='bold'
+      @noWrap={{true}}
+      @color={{if (eq @state 'locked') 'textSecondary' 'textPrimary'}}
+      local-class='item-value'
+      title={{@value}}
+      data-test-offensiveSecurity-newAssessment-summaryItemValue
+    >
+      {{@value}}
+    </AkTypography>
+
+    <AkTypography
+      @variant='body3'
+      @color='textSecondary'
+      class='offsec-prose'
+      local-class='item-sub'
+      data-test-offensiveSecurity-newAssessment-summaryItemSub
+    >
+      {{@sub}}
+    </AkTypography>
+  </div>
+</li>

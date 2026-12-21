@@ -2,12 +2,18 @@ import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
+import { task } from 'ember-concurrency';
+import { waitForPromise } from '@ember/test-waiters';
 import type { EmberTableSort } from 'ember-table';
 import type IntlService from 'ember-intl/services/intl';
 
 import ENUMS from 'irene/enums';
 import type FileModel from 'irene/models/file';
 import type ApiScanService from 'irene/services/api-scan';
+import type KnoxiqScanModel from 'irene/models/knoxiq-scan';
+import type KnoxiqScanService from 'irene/services/knoxiq-scan';
+import type MeService from 'irene/services/me';
+import { KNOXIQ_VULNERABILITY_ANALYSIS_DEFAULT_SORTS } from 'irene/components/knox-iq/vulnerability-analysis';
 
 export interface FileDetailsApiScanResultsSignature {
   Args: { file: FileModel };
@@ -16,11 +22,18 @@ export interface FileDetailsApiScanResultsSignature {
 export default class FileDetailsApiScanResultsComponent extends Component<FileDetailsApiScanResultsSignature> {
   @service declare intl: IntlService;
   @service declare apiScan: ApiScanService;
+  @service('knoxiq-scan') declare knoxiqScanService: KnoxiqScanService;
+  @service declare me: MeService;
 
   @tracked filterVulnerabilityType: string | number =
     ENUMS.VULNERABILITY_TYPE.API;
 
   @tracked sorts = [{ isAscending: false, valuePath: 'computedRisk' }];
+
+  @tracked knoxiqSorts: EmberTableSort[] =
+    KNOXIQ_VULNERABILITY_ANALYSIS_DEFAULT_SORTS;
+
+  @tracked knoxiqScan: KnoxiqScanModel | null = null;
 
   constructor(
     owner: unknown,
@@ -29,7 +42,45 @@ export default class FileDetailsApiScanResultsComponent extends Component<FileDe
     super(owner, args);
 
     this.apiScan.setFooterComponent(null, {});
+
+    if (this.canFetchKnoxiqData) {
+      this.fetchKnoxiqScan.perform();
+    }
   }
+
+  /** Mirrors FileDetailsComponent#isKnoxiqEnabled — resolved from the file's own org. */
+  get isKnoxiqEnabled() {
+    if (this.args.file.isLegacyKnoxIQScan) {
+      return false;
+    }
+
+    return Boolean(
+      this.args.file.project?.get('organization')?.get('aiFeatures')?.knoxiq
+    );
+  }
+
+  /** Lets a superuser fetch results for a client file even though their own org has it off. */
+  get canFetchKnoxiqData() {
+    return (
+      this.isKnoxiqEnabled ||
+      (Boolean(this.me.org?.is_superuser) &&
+        Boolean(this.args.file.isKnoxiqEnabled))
+    );
+  }
+
+  get useKnoxiqVulnerabilityTable() {
+    return this.knoxiqScan?.apiStatus === ENUMS.KNOXIQ_SCAN_STATUS.COMPLETED;
+  }
+
+  fetchKnoxiqScan = task(async () => {
+    try {
+      this.knoxiqScan = await waitForPromise(
+        this.knoxiqScanService.fetch(this.args.file.id)
+      );
+    } catch {
+      this.knoxiqScan = null;
+    }
+  });
 
   get tabItems() {
     return [
@@ -63,6 +114,11 @@ export default class FileDetailsApiScanResultsComponent extends Component<FileDe
   @action
   updateAnalysesSorts(sorts: EmberTableSort[]) {
     this.sorts = sorts;
+  }
+
+  @action
+  updateKnoxiqSorts(sorts: EmberTableSort[]) {
+    this.knoxiqSorts = sorts;
   }
 }
 

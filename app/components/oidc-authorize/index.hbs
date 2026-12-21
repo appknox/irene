@@ -31,7 +31,12 @@
                   />
                 </li.leftIcon>
 
-                <li.text @primaryText={{sd}} />
+                <AkTypography
+                  data-test-oidcAuthorize-scopeText
+                  local-class='oidc-authorize-scope-text'
+                >
+                  {{sd}}
+                </AkTypography>
               </akl.listItem>
             {{/each}}
           </AkList>

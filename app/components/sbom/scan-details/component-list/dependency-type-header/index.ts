@@ -1,6 +1,4 @@
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
-import { action } from '@ember/object';
 import { service } from '@ember/service';
 
 import type IntlService from 'ember-intl/services/intl';
@@ -14,8 +12,6 @@ interface SbomScanDetailsComponentListDependencyTypeHeaderComponentSignature {
 
 export default class SbomScanDetailsComponentListDependencyTypeHeaderComponent extends Component<SbomScanDetailsComponentListDependencyTypeHeaderComponentSignature> {
   @service declare intl: IntlService;
-
-  @tracked anchorRef: HTMLElement | null = null;
 
   get typeOptions() {
     return [
@@ -32,33 +28,7 @@ export default class SbomScanDetailsComponentListDependencyTypeHeaderComponent e
   }
 
   get selectedDependencyType() {
-    const depType = this.args.selectedDependencyType;
-
-    return depType === null ? null : depType;
-  }
-
-  get filterApplied() {
-    return this.selectedDependencyType !== null;
-  }
-
-  @action handleClick(event: MouseEvent) {
-    this.anchorRef = event.currentTarget as HTMLElement;
-  }
-
-  @action handleOptionsClose() {
-    this.anchorRef = null;
-  }
-
-  @action selectDependencyType(value: boolean | null) {
-    this.anchorRef = null;
-
-    this.args.onDependencyTypeChange(value);
-  }
-
-  @action clearFilter() {
-    this.anchorRef = null;
-
-    this.args.onDependencyTypeChange(null);
+    return this.args.selectedDependencyType ?? null;
   }
 }
 

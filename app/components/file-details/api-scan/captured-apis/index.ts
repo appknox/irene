@@ -90,17 +90,21 @@ export default class FileDetailsApiScanCapturedApisComponent extends Component<F
     return `${this.fileEndpoint}/toggle_captured_apis`;
   }
 
+  get hasActiveFilters() {
+    return this.selectedAPIUrlDomain.length > 0;
+  }
+
   get hideCapturedApiHeader() {
     return (
       this.hasNoCapturedApi &&
-      this.selectedAPIUrlDomain.length === 0 &&
+      !this.hasActiveFilters &&
       !this.fetchCapturedApis.isRunning &&
       !this.selectAllCapturedApis.isRunning
     );
   }
 
   get noDomainFilterResults() {
-    return this.hasNoCapturedApi && this.selectedAPIUrlDomain.length > 0;
+    return this.hasNoCapturedApi && this.hasActiveFilters;
   }
 
   get isLoadingCapturedApiData() {
@@ -179,9 +183,13 @@ export default class FileDetailsApiScanCapturedApisComponent extends Component<F
   }
 
   initializeCapturedApiData = task(async () => {
-    await this.getAllAPIsSelectedStatus.perform();
-    await this.fetchAPIScanDomainfilters.perform();
-    await this.fetchCapturedApis.perform(this.limit, this.offset);
+    // The three requests do not depend on each other (each handles its own
+    // errors), so send them together instead of one after another.
+    await Promise.all([
+      this.getAllAPIsSelectedStatus.perform(),
+      this.fetchAPIScanDomainfilters.perform(),
+      this.fetchCapturedApis.perform(this.limit, this.offset),
+    ]);
   });
 
   refreshCapturedApiData = task(async () => {
@@ -228,8 +236,10 @@ export default class FileDetailsApiScanCapturedApisComponent extends Component<F
 
       this.showAPIListLoadingState = false;
 
-      await this.fetchAndSetSelectedApiCount.perform();
-      await this.getAllAPIsSelectedStatus.perform();
+      await Promise.all([
+        this.fetchAndSetSelectedApiCount.perform(),
+        this.getAllAPIsSelectedStatus.perform(),
+      ]);
     } catch (err) {
       // Necessary to prevent the checkbox's two-way binding to revert the captured API state after toggling
       // Two-way bindings try to keep the status in sync, but when the checkbox "checked" state changes state in the same event cycle that the DOM changed,

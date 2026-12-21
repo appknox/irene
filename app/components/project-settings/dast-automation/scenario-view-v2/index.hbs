@@ -69,6 +69,7 @@
                 @userRole={{role}}
                 @steps={{this.stepsForRole role}}
                 @scenarioDetail={{@scenarioDetail}}
+                @project={{@project}}
                 @stepErrors={{this.stepErrors}}
                 @clearStepError={{this.clearStepError}}
                 @canAddRole={{this.canAddRole}}
@@ -83,6 +84,7 @@
             <ProjectSettings::DastAutomation::ScenarioViewV2::StepsTable
               @steps={{this.allSteps}}
               @scenarioDetail={{@scenarioDetail}}
+              @project={{@project}}
               @stepErrors={{this.stepErrors}}
               @clearStepError={{this.clearStepError}}
               @canAddRole={{this.canAddRole}}

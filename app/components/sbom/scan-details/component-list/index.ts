@@ -13,6 +13,7 @@ import type SbomFileModel from 'irene/models/sbom-file';
 import type SbomComponentModel from 'irene/models/sbom-component';
 import type SbomScanSummaryModel from 'irene/models/sbom-scan-summary';
 import type SbomScanDetailsService from 'irene/services/sbom-scan-details';
+import type { SbomScanDetailsView } from 'irene/components/sbom/scan-details';
 
 export interface SbomScanDetailsComponentListSignature {
   Element: HTMLDivElement;
@@ -20,6 +21,9 @@ export interface SbomScanDetailsComponentListSignature {
     sbomProject: SbomProjectModel;
     sbomFile: SbomFileModel;
     sbomScanSummary: SbomScanSummaryModel | null;
+    view?: SbomScanDetailsView;
+    showReachability?: boolean;
+    onViewComplete?: () => void;
   };
 }
 
@@ -38,6 +42,14 @@ export default class SbomScanDetailsComponentListComponent extends Component<Sbo
 
   get tNoComponentsFound() {
     return this.intl.t('sbomModule.componentListEmptyText.title');
+  }
+
+  get tEmptyResultTitle() {
+    const query = this.searchQuery?.trim();
+
+    return query
+      ? this.intl.t('sbomModule.noComponentsMatch', { query })
+      : this.tNoComponentsFound;
   }
 
   get tNoComponentsFoundFilter() {
@@ -72,6 +84,10 @@ export default class SbomScanDetailsComponentListComponent extends Component<Sbo
     return this.sbomScanDetailsService.selectedComponentType;
   }
 
+  get selectedReachability() {
+    return this.sbomScanDetailsService.selectedReachability;
+  }
+
   get sbomComponentList() {
     return this.sbomScanDetailsService.sbomComponentList;
   }
@@ -85,11 +101,7 @@ export default class SbomScanDetailsComponentListComponent extends Component<Sbo
   }
 
   get isAnyFilterApplied() {
-    return (
-      this.searchQuery?.trim() !== '' ||
-      this.selectedDependencyType !== null ||
-      this.selectedComponentType > -1
-    );
+    return this.sbomScanDetailsService.isAnyFilterApplied;
   }
 
   get isEmptyAndFilterApplied() {
@@ -97,43 +109,140 @@ export default class SbomScanDetailsComponentListComponent extends Component<Sbo
   }
 
   get isEmptyAndNoFilterApplied() {
-    return this.hasNoSbomComponent && !this.isAnyFilterApplied;
+    return this.sbomScanDetailsService.isEmptyAndNoFilterApplied;
   }
 
-  get columns() {
+  get isInsightsEmpty() {
+    return (
+      this.isInsightsView &&
+      this.args.showReachability !== false &&
+      this.isEmptyAndNoFilterApplied
+    );
+  }
+
+  get insightsEmptyTitle() {
+    return this.intl.t(
+      this.args.sbomFile.isReachabilityRunning
+        ? 'sbomModule.reachabilityInsights.inProgressTitle'
+        : 'sbomModule.reachabilityInsights.emptyTitle'
+    );
+  }
+
+  get insightsEmptyDescription() {
+    return this.intl.t(
+      this.args.sbomFile.isReachabilityRunning
+        ? 'sbomModule.reachabilityInsights.inProgressDescription'
+        : 'sbomModule.reachabilityInsights.emptyDescription'
+    );
+  }
+
+  @action
+  viewCompleteAnalysis() {
+    this.args.onViewComplete?.();
+  }
+
+  get nameColumn() {
+    return {
+      name: this.intl.t('sbomModule.componentName'),
+      component: 'sbom/scan-details/component-list/name',
+      width: 150,
+    };
+  }
+
+  get typeColumn() {
+    return {
+      name: this.intl.t('sbomModule.componentType'),
+      component: 'sbom/scan-details/component-list/type',
+      headerComponent: 'sbom/scan-details/component-list/type-header',
+    };
+  }
+
+  get dependencyTypeColumn() {
+    return {
+      name: this.intl.t('dependencyType'),
+      component: 'sbom/scan-details/component-list/dependency-type',
+      headerComponent:
+        'sbom/scan-details/component-list/dependency-type-header',
+    };
+  }
+
+  get statusColumn() {
+    return {
+      name: this.intl.t('status'),
+      component: 'sbom/component-status',
+    };
+  }
+
+  /** Insights tab: every row is a vulnerable library, so the component-type column is dropped. */
+  get insightsColumns() {
     return [
       {
         name: this.intl.t('sbomModule.componentName'),
-        component: 'sbom/scan-details/component-list/name',
-        width: 150,
+        component: 'sbom/scan-details/component-list/purl',
+        width: 220,
       },
+      this.statusColumn,
       {
-        name: this.intl.t('sbomModule.componentType'),
-        component: 'sbom/scan-details/component-list/type',
-        headerComponent: 'sbom/scan-details/component-list/type-header',
+        name: this.intl.t('sbomModule.reachability.title'),
+        // Display-only: the insights list is already narrowed to reachability findings.
+        component: 'sbom/scan-details/component-list/reachability-counts',
       },
+      this.dependencyTypeColumn,
+    ];
+  }
+
+  get columns() {
+    const columns = [
+      this.nameColumn,
+      this.typeColumn,
+      this.dependencyTypeColumn,
+      this.statusColumn,
+    ];
+
+    // Without reachability every cell would read "-", so drop the column.
+    if (this.args.showReachability === false) {
+      return columns;
+    }
+
+    if (this.isInsightsView) {
+      return this.insightsColumns;
+    }
+
+    return [
+      ...columns,
       {
-        name: this.intl.t('dependencyType'),
-        component: 'sbom/scan-details/component-list/dependency-type',
-        headerComponent:
-          'sbom/scan-details/component-list/dependency-type-header',
-      },
-      {
-        name: this.intl.t('status'),
-        component: 'sbom/component-status',
+        name: this.intl.t('sbomModule.reachability.title'),
+        component: 'sbom/scan-details/component-list/reachability',
+        headerComponent: 'sbom/scan-details/component-list/reachability-header',
       },
     ];
   }
 
+  get isInsightsView() {
+    return this.args.view === 'insights';
+  }
+
   @action
   handleComponentClick({ rowValue }: { rowValue: SbomComponentModel }) {
-    this.router.transitionTo(
-      'authenticated.dashboard.sbom.component-details.overview',
+    const base = [
       this.args.sbomProject.id,
       this.args.sbomFile.id,
       rowValue.id,
-      0
-    );
+      0,
+    ] as const;
+
+    if (this.isInsightsView) {
+      this.router.transitionTo(
+        'authenticated.dashboard.sbom.component-insights',
+        ...base,
+        { queryParams: { vuln: null } }
+      );
+    } else {
+      this.router.transitionTo(
+        'authenticated.dashboard.sbom.component-details.overview',
+        ...base
+      );
+    }
   }
 
   @action
@@ -147,6 +256,21 @@ export default class SbomScanDetailsComponentListComponent extends Component<Sbo
 
     this.sbomScanDetailsService
       .setQueryData({ dependency_type: type === null ? null : String(type) })
+      .setLimitOffset({ offset: 0 })
+      .reload();
+  }
+
+  @action
+  onReachabilityChange(exposure: string | null) {
+    this.router.transitionTo({
+      queryParams: {
+        reachability: exposure,
+        component_offset: 0,
+      },
+    });
+
+    void this.sbomScanDetailsService
+      .setQueryData({ reachability: exposure })
       .setLimitOffset({ offset: 0 })
       .reload();
   }

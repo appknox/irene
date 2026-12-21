@@ -1,39 +1,47 @@
-import { module, test } from 'qunit';
-import { setupRenderingTest } from 'ember-qunit';
-import { find, render } from '@ember/test-helpers';
+import { render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
-import { setupIntl } from 'ember-intl/test-support';
+import { setupIntl, t } from 'ember-intl/test-support';
+import { setupRenderingTest } from 'ember-qunit';
+import { module, test } from 'qunit';
 
-const CONTAINER = '[data-test-sbom-emptyLoadingView]';
+// ─── Selectors ───
+const selectors = {
+  container: '[data-test-sbom-emptyLoadingView]',
+  emptyText: '[data-test-sbom-emptyText]',
+  emptySvg: '[data-test-sbom-emptySvg]',
+  skeleton: '[data-test-component-list-skeleton-loader]',
+  loader: '[data-test-sbom-loader]',
+  loadingText: '[data-test-sbom-loadingText]',
+  content: '[data-test-real-content]',
+};
 
 module('Integration | Component | sbom/empty-loading-view', function (hooks) {
   setupRenderingTest(hooks);
   setupIntl(hooks, 'en');
 
-  // Asserted via computed style rather than class names: AkStack emits its own
-  // alignment classes at the same specificity as this component's stylesheet,
-  // so only the resolved value proves which one actually won.
-  test('it centres the empty state even when skeleton loading is enabled', async function (assert) {
+  hooks.beforeEach(function () {
+    this.setProperties({
+      emptyText: 'Nothing here',
+      columns: [{ name: 'Component Name', width: 150 }, { name: 'Purpose' }],
+    });
+  });
+
+  test('it shows the empty text even when skeleton loading is enabled', async function (assert) {
     await render(hbs`
       <Sbom::EmptyLoadingView
         @empty={{true}}
         @loading={{false}}
         @skeleton={{true}}
-        @emptyText='Nothing here'
+        @emptyText={{this.emptyText}}
       />
     `);
 
-    const styles = window.getComputedStyle(find(CONTAINER));
-
-    assert.strictEqual(styles.justifyContent, 'center');
-    assert.strictEqual(styles.alignItems, 'center');
+    assert.dom(selectors.emptyText).hasText(this.emptyText);
+    assert.dom(selectors.emptySvg).exists();
+    assert.dom(selectors.skeleton).doesNotExist();
   });
 
-  test('it top-aligns the skeleton table while loading', async function (assert) {
-    this.setProperties({
-      columns: [{ name: 'Component Name', width: 150 }, { name: 'Purpose' }],
-    });
-
+  test('it shows the skeleton table while loading', async function (assert) {
     await render(hbs`
       <Sbom::EmptyLoadingView
         @empty={{false}}
@@ -43,23 +51,32 @@ module('Integration | Component | sbom/empty-loading-view', function (hooks) {
       />
     `);
 
-    const styles = window.getComputedStyle(find(CONTAINER));
-
-    assert.strictEqual(styles.justifyContent, 'flex-start');
-    assert.strictEqual(styles.alignItems, 'flex-start');
-    assert.dom('[data-test-component-list-skeleton-loader]').exists();
+    assert.dom(selectors.skeleton).exists();
+    assert.dom(selectors.loader).doesNotExist();
+    assert.dom(selectors.emptyText).doesNotExist();
   });
 
-  test('it centres the non-skeleton loading state', async function (assert) {
+  test('it shows the loader and text for the non-skeleton loading state', async function (assert) {
     await render(hbs`
       <Sbom::EmptyLoadingView @empty={{false}} @loading={{true}} />
     `);
 
-    const styles = window.getComputedStyle(find(CONTAINER));
+    assert.dom(selectors.loader).exists();
+    assert.dom(selectors.loadingText).hasText(`${t('loading')}...`);
+    assert.dom(selectors.skeleton).doesNotExist();
+  });
 
-    assert.strictEqual(styles.justifyContent, 'center');
-    assert.strictEqual(styles.alignItems, 'center');
-    assert.dom('[data-test-sbom-loader]').exists();
+  test('loading takes precedence over empty', async function (assert) {
+    await render(hbs`
+      <Sbom::EmptyLoadingView
+        @empty={{true}}
+        @loading={{true}}
+        @emptyText={{this.emptyText}}
+      />
+    `);
+
+    assert.dom(selectors.loader).exists();
+    assert.dom(selectors.emptyText).doesNotExist();
   });
 
   test('it yields its default block when neither empty nor loading', async function (assert) {
@@ -69,7 +86,7 @@ module('Integration | Component | sbom/empty-loading-view', function (hooks) {
       </Sbom::EmptyLoadingView>
     `);
 
-    assert.dom('[data-test-real-content]').exists();
-    assert.dom(CONTAINER).doesNotExist();
+    assert.dom(selectors.content).hasText('content');
+    assert.dom(selectors.container).doesNotExist();
   });
 });

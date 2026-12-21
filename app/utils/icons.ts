@@ -22,6 +22,7 @@ export const MaterialSymbolsSet = [
   'edit-outline',
   'note-add',
   'refresh',
+  'autorenew',
   'arrow-left',
   'arrow-right',
   'arrow-right-alt',
@@ -79,6 +80,12 @@ export const MaterialSymbolsSet = [
   'draft-outline',
   'compare-arrows',
   'format-list-bulleted',
+  'format-list-numbered',
+  'format-bold',
+  'format-italic',
+  'format-underlined',
+  'format-strikethrough',
+  'code',
   'play-arrow',
   'stop',
   'terminal',
@@ -203,6 +210,12 @@ export const MaterialSymbolsSet = [
   'cloud-outline',
   'key-outline',
   'token-outline',
+  'commit',
+  'target',
+  'swap-horiz',
+  'hexagon-outline',
+  'electric-bolt-outline',
+  'warning-outline',
 ] as const;
 
 export const MdiIconsSet = [
@@ -233,6 +246,8 @@ export const MdiIconsSet = [
   'frame',
   'file-outline',
   'clock-alert-outline',
+  'source-branch',
+  'chart-line',
 ] as const;
 
 export const HugeIconsSet = [
@@ -240,6 +255,7 @@ export const HugeIconsSet = [
   'ai-brain-04',
   'image-03',
   'ai-magic',
+  'git-branch',
 ] as const;
 
 export const FaBrandsIconsSet = ['apple'] as const;
@@ -258,13 +274,16 @@ export const SolarIconsSet = [
   'link-linear',
 ] as const;
 
-export const IconoirIconsSet = ['screenshot'] as const;
+export const IconoirIconsSet = ['screenshot', 'play'] as const;
 
 export const FluentIconsSet = [
   'app-recent-24-regular',
   'shield-task-24-regular',
   'shield-error-24-regular',
+  'arrow-expand-20-filled',
 ] as const;
+
+export const IconParkOutlineIconsSet = ['code-one'] as const;
 
 export const StreamlinePlumpIconsSet = ['threat-phone'] as const;
 
@@ -274,4 +293,7 @@ export const MajesticonsIconsSet = ['pulse'] as const;
 
 export const MiIconsSet = ['select'] as const;
 
-export const AntDesignIconsSet = ['security-scan-outlined'] as const;
+export const AntDesignIconsSet = [
+  'security-scan-outlined',
+  'fullscreen-exit-outlined',
+] as const;

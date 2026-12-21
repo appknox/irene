@@ -34,6 +34,13 @@
     border: 1px solid var(--oidc-authorize-card-border-color);
   }
 
+  .oidc-authorize-scope-text {
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .oidc-authorize-card-icon {
     color: var(--oidc-authorize-icon-color-success) !important;
   }

@@ -26,9 +26,11 @@ import type SamaModel from './sama';
 import type Pcidss4Model from './pcidss4';
 import type DoraModel from './dora';
 import type EucraModel from './eucra';
+import type PopiaModel from './popia';
 import type { KnoxiqValidatedFindingExploitability } from './knoxiq-validated-finding';
 
 irregular('asvs', 'asvses');
+irregular('popia', 'popias');
 
 export interface CvssMetricHumanized {
   key: string;
@@ -41,6 +43,32 @@ export interface LegacyCvss {
   base: number;
   risk: number;
   metrics_humanized: CvssMetricHumanized[];
+}
+
+export interface IgnoreIfUnchangedVersion {
+  version: number;
+  baseline_file: number | string;
+  created_by: string | null;
+  created_on: string | null;
+  comment: string | null;
+  findings: string[];
+  is_latest: boolean;
+}
+
+export interface IgnoreIfUnchanged {
+  baseline_file: number | string;
+  version: number;
+  new_findings: number;
+  passed: boolean;
+  pending: boolean;
+  waiting_for: ('static' | 'dynamic')[];
+  is_baseline_file: boolean;
+  baseline_versions: IgnoreIfUnchangedVersion[];
+  baseline_findings: string[];
+  new_finding_labels: string[];
+  comment: string | null;
+  created_by: string | null;
+  created_on: string | null;
 }
 
 export interface Finding {
@@ -99,6 +127,15 @@ export default class AnalysisModel extends Model {
 
   @attr('string', { defaultValue: null })
   declare overrideCriteria: string | null;
+
+  // set when an "All Future Analyses (Reopen if changed)" baseline applies
+  @attr({ defaultValue: null })
+  declare ignoreIfUnchanged: IgnoreIfUnchanged | null;
+
+  // scans (static/dynamic) still running for a vulnerability checked by both,
+  // "Reopen if changed" cannot be chosen until they complete
+  @attr({ defaultValue: () => [] })
+  declare ignoreIfUnchangedWaitingFor: string[];
 
   @attr('string', { defaultValue: null })
   declare overriddenBy: string | null;
@@ -162,6 +199,9 @@ export default class AnalysisModel extends Model {
 
   @hasMany('eucra', { async: true, inverse: null })
   declare eucra: AsyncHasMany<EucraModel>;
+
+  @hasMany('popia', { async: true, inverse: null })
+  declare popia: AsyncHasMany<PopiaModel>;
 
   @belongsTo('vulnerability', { async: true, inverse: null })
   declare vulnerability: AsyncBelongsTo<VulnerabilityModel>;
@@ -250,6 +290,40 @@ export default class AnalysisModel extends Model {
     return this.isOverriddenRisk && !this.isRiskPassedBySystem;
   }
 
+  /**
+   * Ignored only because findings are unchanged vs the baseline file
+   */
+  get isIgnoredIfUnchanged() {
+    return Boolean(this.ignoreIfUnchanged?.passed);
+  }
+
+  /**
+   * A "Reopen if changed" baseline applies to this analysis, whether it is
+   * still ignored or has reopened because of new findings
+   */
+  get hasIgnoreBaseline() {
+    return Boolean(this.ignoreIfUnchanged);
+  }
+
+  /**
+   * Show the overridden icon: risk overridden, or Passed because an "All Future
+   * Analyses (Reopen if changed)" baseline applies
+   */
+  get showOverriddenIcon() {
+    return this.isNonPassedRiskOverridden || this.isIgnoredIfUnchanged;
+  }
+
+  /**
+   * Risk the overridden tooltip points to: the override, or Passed for a baseline
+   */
+  get overriddenRiskForTag() {
+    if (this.overriddenRisk != null) {
+      return this.overriddenRisk;
+    }
+
+    return this.isIgnoredIfUnchanged ? ENUMS.RISK.NONE : null;
+  }
+
   get isRiskPassedBySystem() {
     return this.risk === ENUMS.RISK.NONE;
   }
@@ -273,6 +347,25 @@ export default class AnalysisModel extends Model {
     return (
       this.overriddenRisk === ENUMS.RISK.NONE && !this.isRiskPassedBySystem
     );
+  }
+
+  /**
+   * Overridden as Passed, or Passed because an "All Future Analyses (Reopen if
+   * changed)" baseline applies. Only the file-details pages use this; the KnoxIQ
+   * pages keep using isOverriddenAsPassed.
+   */
+  get isOverriddenOrIgnoredAsPassed() {
+    return this.isOverriddenAsPassed || this.isIgnoredIfUnchanged;
+  }
+
+  /**
+   * KnoxIQ marked every finding under this analysis as a false positive and
+   * no one has acted on it yet by overriding the risk as Passed. Mirrors the
+   * getter of the same name on AnalysisOverviewModel, so the details page and
+   * the table agree on which analyses still need review.
+   */
+  get needsKnoxiqReview() {
+    return Boolean(this.isKnoxiqAllFp) && !this.isOverriddenAsPassed;
   }
 
   get riskIconClass() {
@@ -322,6 +415,10 @@ export default class AnalysisModel extends Model {
 
   get showEucra() {
     return this.file.get('profile')?.get('reportPreference')?.show_eucra?.value;
+  }
+
+  get showPopia() {
+    return this.file.get('profile')?.get('reportPreference')?.show_popia?.value;
   }
 
   get vulnerabilityTypes() {

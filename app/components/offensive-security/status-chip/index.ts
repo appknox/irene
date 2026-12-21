@@ -3,8 +3,10 @@ import Component from '@glimmer/component';
 import type OffsecScanModel from 'irene/models/offsec-scan';
 
 export interface OffensiveSecurityStatusChipSignature {
+  Element: HTMLDivElement;
   Args: {
     scan?: OffsecScanModel | null;
+    bordered?: boolean;
   };
 }
 

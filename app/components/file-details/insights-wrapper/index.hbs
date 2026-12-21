@@ -1,4 +1,4 @@
-<div local-class='bordered-box'>
+<div local-class='bordered-box' data-test-fileDetails-insightsWrapper>
   <AkTabs local-class='tabs-container' as |akt|>
     {{#each this.tabItems as |item|}}
       <akt.tabItem
@@ -6,6 +6,7 @@
         @buttonVariant={{true}}
         @onTabClick={{this.handleTabClick}}
         @isActive={{eq item.id this.selectedTab}}
+        data-test-fileDetailsInsightsWrapper-tab={{item.id}}
       >
         {{item.label}}
       </akt.tabItem>

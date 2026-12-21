@@ -1,0 +1,28 @@
+<AkStack
+  @alignItems='center'
+  @spacing='3'
+  @flexWrap='wrap'
+  data-test-sbomScanDetails-componentDetails-reachabilityValue
+>
+  {{#each this.countItems as |item|}}
+    <AkStack
+      @alignItems='center'
+      @spacing='1'
+      local-class='{{unless item.count "count-muted"}}'
+      data-test-sbomScanDetails-componentDetails-reachabilityCount={{item.key}}
+    >
+      <Sbom::ReachabilityPill
+        data-test-sbomScanDetails-componentDetails-reachabilityCountLabel={{item.key}}
+        @label={{item.label}}
+        @tone={{item.tone}}
+      />
+
+      <AkTypography
+        @variant='subtitle1'
+        data-test-sbomScanDetails-componentDetails-reachabilityCountValue={{item.key}}
+      >
+        {{item.count}}
+      </AkTypography>
+    </AkStack>
+  {{/each}}
+</AkStack>
