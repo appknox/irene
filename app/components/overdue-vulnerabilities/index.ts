@@ -10,9 +10,14 @@ import type RouterService from '@ember/routing/router-service';
 import type { DS } from 'ember-data';
 
 import parseError from 'irene/utils/parse-error';
+import { isOverdueVulnerabilitiesOrdering } from 'irene/components/overdue-vulnerabilities/table';
+import { organizationVulnerabilitySlaUrl } from 'irene/utils/vulnerability-sla';
+import type IreneAjaxService from 'irene/services/ajax';
+import type OrganizationService from 'irene/services/organization';
 import type FileModel from 'irene/models/file';
 import type ProjectOverdueVulnerabilityModel from 'irene/models/project-overdue-vulnerability';
 import type { FileOverdueVulnerabilitiesQueryParams } from 'irene/routes/authenticated/dashboard/file/overdue-vulnerabilities';
+import type { OrganizationVulnerabilitySlaResponse } from 'irene/utils/vulnerability-sla';
 
 type OverdueVulnerabilitiesResponse =
   DS.AdapterPopulatedRecordArray<ProjectOverdueVulnerabilityModel> & {
@@ -32,6 +37,8 @@ export default class OverdueVulnerabilitiesComponent extends Component<OverdueVu
   @service declare intl: IntlService;
   @service declare store: Store;
   @service declare router: RouterService;
+  @service declare ajax: IreneAjaxService;
+  @service declare organization: OrganizationService;
   @service('notifications') declare notify: NotificationService;
 
   @tracked response: OverdueVulnerabilitiesResponse | null = null;
@@ -39,14 +46,21 @@ export default class OverdueVulnerabilitiesComponent extends Component<OverdueVu
   @tracked offset: number;
   @tracked ordering: string;
   @tracked showSlaPolicy = false;
+  @tracked hasLoadError = false;
+  @tracked isSlaEnabled: boolean | null = null;
 
   constructor(owner: unknown, args: OverdueVulnerabilitiesSignature['Args']) {
     super(owner, args);
 
+    const { ordering } = args.queryParams;
+
     this.limit = Number(args.queryParams.limit ?? 10);
     this.offset = Number(args.queryParams.offset ?? 0);
+
     this.ordering =
-      args.queryParams.ordering ?? DEFAULT_OVERDUE_VULNERABILITIES_ORDERING;
+      ordering && isOverdueVulnerabilitiesOrdering(ordering)
+        ? ordering
+        : DEFAULT_OVERDUE_VULNERABILITIES_ORDERING;
 
     this.fetchOverdueVulnerabilities.perform();
   }
@@ -61,6 +75,10 @@ export default class OverdueVulnerabilitiesComponent extends Component<OverdueVu
 
   get hasNoOverdueVulnerabilities() {
     return this.totalCount === 0;
+  }
+
+  get isSlaOff() {
+    return this.isSlaEnabled === false;
   }
 
   setRouteQueryParams() {
@@ -104,13 +122,33 @@ export default class OverdueVulnerabilitiesComponent extends Component<OverdueVu
     this.showSlaPolicy = false;
   }
 
+  @action
+  handleRetry() {
+    this.fetchOverdueVulnerabilities.perform();
+  }
+
   reload() {
     this.setRouteQueryParams();
     this.fetchOverdueVulnerabilities.perform();
   }
 
   fetchOverdueVulnerabilities = task({ restartable: true }, async () => {
+    this.hasLoadError = false;
+
     try {
+      if (this.isSlaEnabled === null) {
+        const sla =
+          await this.ajax.request<OrganizationVulnerabilitySlaResponse>(
+            organizationVulnerabilitySlaUrl(this.organization.selected?.id)
+          );
+
+        this.isSlaEnabled = sla.enabled;
+      }
+
+      if (this.isSlaOff) {
+        return;
+      }
+
       const project = await this.args.file.project;
 
       this.response = (await this.store.query('project-overdue-vulnerability', {
@@ -120,6 +158,9 @@ export default class OverdueVulnerabilitiesComponent extends Component<OverdueVu
         ordering: this.ordering,
       })) as OverdueVulnerabilitiesResponse;
     } catch (error) {
+      this.response = null;
+      this.hasLoadError = true;
+
       this.notify.error(parseError(error, this.intl.t('pleaseTryAgain')));
     }
   });

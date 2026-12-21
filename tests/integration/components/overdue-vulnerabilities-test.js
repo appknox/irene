@@ -57,6 +57,11 @@ const selectors = {
   headerCells: '[data-test-overdueVulnerabilities-table-headerCell]',
   drawer: '[data-test-overdueVulnerabilities-slaPolicyDrawer]',
   drawerTitle: '[data-test-overdueVulnerabilities-slaPolicyDrawer-title]',
+  errorTitle: '[data-test-overdueVulnerabilities-errorTitle]',
+  errorDescription: '[data-test-overdueVulnerabilities-errorDescription]',
+  retryBtn: '[data-test-overdueVulnerabilities-retryBtn]',
+  slaOffTitle: '[data-test-overdueVulnerabilities-slaOffTitle]',
+  slaOffDescription: '[data-test-overdueVulnerabilities-slaOffDescription]',
 };
 
 // ─── Template ──────────────────────────────────────────────────────────────────
@@ -92,6 +97,10 @@ module('Integration | Component | overdue-vulnerabilities', function (hooks) {
 
     this.server.create('project', { id: '1', last_file: file });
     this.server.createList('project-overdue-vulnerability', 3);
+
+    this.server.create('organization-vulnerability-sla', 'withEnabled', {
+      id: '1',
+    });
 
     this.server.get('/v3/projects/:id', (schema, req) =>
       schema.projects.find(req.params.id).toJSON()
@@ -180,6 +189,140 @@ module('Integration | Component | overdue-vulnerabilities', function (hooks) {
     assert.dom(selectors.table).doesNotExist();
   });
 
+  test('a failed load shows the error state, not the empty state', async function (assert) {
+    this.server.get(
+      LIST_URL,
+      () => new Response(400, {}, { detail: 'Bad request.' })
+    );
+
+    await render(TEMPLATE);
+
+    assert
+      .dom(selectors.errorTitle)
+      .hasText(t('overdueVulnerabilities.errorTitle'));
+
+    assert
+      .dom(selectors.errorDescription)
+      .hasText(t('overdueVulnerabilities.errorDescription'));
+
+    assert
+      .dom(selectors.retryBtn)
+      .hasText(t('overdueVulnerabilities.retry'))
+      .isNotDisabled();
+    assert.dom(selectors.empty).doesNotExist();
+    assert.dom(selectors.countChip).doesNotExist();
+  });
+
+  test('retrying after a failed load renders the list', async function (assert) {
+    let fail = true;
+
+    this.server.get(LIST_URL, (schema, request) => {
+      this.requests.push(request);
+
+      if (fail) {
+        return new Response(500, {}, { detail: 'Server error.' });
+      }
+
+      const results = schema.projectOverdueVulnerabilities
+        .all()
+        .models.map((m) => m.toJSON());
+
+      return { count: results.length, next: null, previous: null, results };
+    });
+
+    await render(TEMPLATE);
+
+    assert
+      .dom(selectors.errorTitle)
+      .hasText(t('overdueVulnerabilities.errorTitle'));
+
+    assert.strictEqual(this.requests.length, 1);
+    assert.dom(selectors.table).doesNotExist();
+
+    fail = false;
+
+    await click(selectors.retryBtn);
+
+    assert.strictEqual(this.requests.length, 2);
+    assert.dom(selectors.errorTitle).doesNotExist();
+    assert.strictEqual(findAll(selectors.rows).length, 3);
+    assert.dom(selectors.count).hasText('3');
+  });
+
+  // ─── SLA off ───────────────────────────────────────────────────────────────
+  test('it shows the SLA is off instead of the list while the SLA is off', async function (assert) {
+    this.server.db.organizationVulnerabilitySlas.update('1', {
+      enabled: false,
+    });
+
+    await render(TEMPLATE);
+
+    assert
+      .dom(selectors.slaOffTitle)
+      .hasText(t('overdueVulnerabilities.slaOffTitle'));
+
+    assert
+      .dom(selectors.slaOffDescription)
+      .hasText(t('overdueVulnerabilities.slaOffDescription'));
+
+    assert.strictEqual(this.requests.length, 0);
+    assert.dom(selectors.empty).doesNotExist();
+    assert.dom(selectors.countChip).doesNotExist();
+    assert.dom(selectors.table).doesNotExist();
+  });
+
+  test('it renders the list without the SLA off state while the SLA is on', async function (assert) {
+    await render(TEMPLATE);
+
+    assert.dom(selectors.slaOffTitle).doesNotExist();
+    assert.strictEqual(findAll(selectors.rows).length, 3);
+  });
+
+  test('a failed SLA lookup shows the error state and retrying loads the list', async function (assert) {
+    let slaRequests = 0;
+
+    this.server.get('/organizations/:id/vulnerability-sla', (schema) => {
+      slaRequests += 1;
+
+      return slaRequests === 1
+        ? new Response(500, {}, { detail: 'Server error.' })
+        : schema.organizationVulnerabilitySlas.find('1').toJSON();
+    });
+
+    await render(TEMPLATE);
+
+    assert
+      .dom(selectors.errorTitle)
+      .hasText(t('overdueVulnerabilities.errorTitle'));
+
+    assert.strictEqual(this.requests.length, 0);
+
+    await click(selectors.retryBtn);
+
+    assert.strictEqual(slaRequests, 2);
+    assert.strictEqual(this.requests.length, 1);
+    assert.strictEqual(findAll(selectors.rows).length, 3);
+  });
+
+  test('changing the page does not look up the SLA again', async function (assert) {
+    let slaRequests = 0;
+
+    this.server.get('/organizations/:id/vulnerability-sla', (schema) => {
+      slaRequests += 1;
+
+      return schema.organizationVulnerabilitySlas.find('1').toJSON();
+    });
+
+    await render(TEMPLATE);
+
+    assert.strictEqual(slaRequests, 1);
+
+    await click(findAll(selectors.headerCells)[2]);
+
+    assert.strictEqual(this.requests.length, 2);
+    assert.strictEqual(slaRequests, 1);
+  });
+
   // ─── Request ───────────────────────────────────────────────────────────────
   test('it requests the project list with the default page and ordering', async function (assert) {
     await render(TEMPLATE);
@@ -214,6 +357,15 @@ module('Integration | Component | overdue-vulnerabilities', function (hooks) {
     });
   });
 
+  test('an unsupported ordering in the URL falls back to the default', async function (assert) {
+    this.set('queryParams', { limit: 10, offset: 0, ordering: 'foo' });
+
+    await render(TEMPLATE);
+
+    assert.strictEqual(this.requests[0].queryParams.ordering, '-severity');
+    assert.strictEqual(findAll(selectors.rows).length, 3);
+  });
+
   test('changing the ordering reloads the first page and updates the URL', async function (assert) {
     this.set('queryParams', { limit: 10, offset: 10 });
 
@@ -236,10 +388,6 @@ module('Integration | Component | overdue-vulnerabilities', function (hooks) {
 
   // ─── SLA policy ────────────────────────────────────────────────────────────
   test('the SLA policy button opens the policy drawer', async function (assert) {
-    this.server.create('organization-vulnerability-sla', 'withEnabled', {
-      id: '1',
-    });
-
     this.server.create('profile', { id: '1' });
     this.server.db.projects.update('1', { active_profile_id: 1 });
 

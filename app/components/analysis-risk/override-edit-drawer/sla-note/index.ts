@@ -3,9 +3,9 @@ import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
 import { task } from 'ember-concurrency';
 
-import ENV from 'irene/config/environment';
 import type IreneAjaxService from 'irene/services/ajax';
 import type OrganizationService from 'irene/services/organization';
+import { organizationVulnerabilitySlaUrl } from 'irene/utils/vulnerability-sla';
 import type { OrganizationVulnerabilitySlaResponse } from 'irene/utils/vulnerability-sla';
 
 export default class AnalysisRiskOverrideEditDrawerSlaNoteComponent extends Component {
@@ -21,11 +21,7 @@ export default class AnalysisRiskOverrideEditDrawerSlaNoteComponent extends Comp
   }
 
   get organizationSlaUrl() {
-    return [
-      ENV.endpoints['organizations'],
-      this.organization.selected?.id,
-      ENV.endpoints['vulnerabilitySla'],
-    ].join('/');
+    return organizationVulnerabilitySlaUrl(this.organization.selected?.id);
   }
 
   fetchSla = task(async () => {

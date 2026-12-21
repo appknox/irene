@@ -45,6 +45,9 @@ const selectors = {
   rowWindow: '[data-test-vulnerabilitySla-severityRow-readonlyWindow]',
   rowTimeInput: '[data-test-vulnerabilitySla-severityRow-timeInput]',
   rowResetBtn: '[data-test-vulnerabilitySla-severityRow-resetBtn]',
+  slaOffTitle: '[data-test-overdueVulnerabilities-slaPolicyDrawer-slaOffTitle]',
+  slaOffDescription:
+    '[data-test-overdueVulnerabilities-slaPolicyDrawer-slaOffDescription]',
 };
 
 // ─── Template ──────────────────────────────────────────────────────────────────
@@ -56,16 +59,17 @@ const TEMPLATE = hbs`<OverdueVulnerabilities::SlaPolicyDrawer
 
 const SEVERITIES = ['critical', 'high', 'medium', 'low'];
 
-const TIME_TYPE_LABEL_KEYS = {
-  [ENUMS.SLA_REMEDIATION_TIME_TYPE.DAY]: 'days',
-  [ENUMS.SLA_REMEDIATION_TIME_TYPE.WEEK]: 'vulnerabilitySla.weeks',
-  [ENUMS.SLA_REMEDIATION_TIME_TYPE.MONTH]: 'vulnerabilitySla.months',
-  [ENUMS.SLA_REMEDIATION_TIME_TYPE.YEAR]: 'vulnerabilitySla.years',
+const TIME_TYPE_COUNT_KEYS = {
+  [ENUMS.SLA_REMEDIATION_TIME_TYPE.DAY]: 'vulnerabilitySla.dayCount',
+  [ENUMS.SLA_REMEDIATION_TIME_TYPE.WEEK]: 'vulnerabilitySla.weekCount',
+  [ENUMS.SLA_REMEDIATION_TIME_TYPE.MONTH]: 'vulnerabilitySla.monthCount',
+  [ENUMS.SLA_REMEDIATION_TIME_TYPE.YEAR]: 'vulnerabilitySla.yearCount',
 };
 
 const windowText = (slaWindow) =>
-  `${t('vulnerabilitySla.fixWithin')} ${slaWindow.remediation_time} ${t(
-    TIME_TYPE_LABEL_KEYS[slaWindow.remediation_time_type]
+  `${t('vulnerabilitySla.fixWithin')} ${t(
+    TIME_TYPE_COUNT_KEYS[slaWindow.remediation_time_type],
+    { count: slaWindow.remediation_time }
   )}`;
 
 // ─── Test suite ────────────────────────────────────────────────────────────────
@@ -224,6 +228,35 @@ module(
       assert
         .dom(`${selectors.project} ${selectors.rowResetBtn}`)
         .doesNotExist();
+    });
+
+    test('it shows the SLA is off instead of the policies while the SLA is off', async function (assert) {
+      this.server.db.organizationVulnerabilitySlas.update('1', {
+        enabled: false,
+      });
+
+      await render(TEMPLATE);
+
+      assert
+        .dom(selectors.slaOffTitle)
+        .hasText(t('overdueVulnerabilities.slaOffTitle'));
+
+      assert
+        .dom(selectors.slaOffDescription)
+        .hasText(t('overdueVulnerabilities.slaOffDescription'));
+
+      assert.dom(selectors.organization).doesNotExist();
+      assert.dom(selectors.project).doesNotExist();
+    });
+
+    test('it shows the policies without the SLA off notice while the SLA is on', async function (assert) {
+      await render(TEMPLATE);
+
+      assert.dom(selectors.slaOffTitle).doesNotExist();
+
+      assert
+        .dom(selectors.organizationTitle)
+        .hasText(t('overdueVulnerabilities.organizationConfiguredAs'));
     });
 
     test('a failed load notifies the error and shows no policy', async function (assert) {

@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
-import dayjs from 'dayjs';
 
+import { calendarDaysFromToday } from 'irene/utils/vulnerability-sla';
 import type ProjectOverdueVulnerabilityModel from 'irene/models/project-overdue-vulnerability';
 
 export interface OverdueVulnerabilitiesTableOverdueBySignature {
@@ -9,9 +9,8 @@ export interface OverdueVulnerabilitiesTableOverdueBySignature {
 
 export default class OverdueVulnerabilitiesTableOverdueByComponent extends Component<OverdueVulnerabilitiesTableOverdueBySignature> {
   get overdueDays() {
-    return Math.max(
-      dayjs().diff(this.args.overdueVulnerability.remediationDeadline, 'day'),
-      0
+    return calendarDaysFromToday(
+      this.args.overdueVulnerability.remediationDeadline
     );
   }
 }

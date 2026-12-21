@@ -36,6 +36,7 @@ export interface AnalysisRiskOverrideEditDrawerOverrideFormSignature {
     setActiveComponent: (component: ActiveContentComponent) => void;
     setAppBarData: (appBarData: OverrideEditDrawerAppBarData) => void;
     drawerCloseHandler?: () => void;
+    onActionComplete?: () => void;
   };
 }
 
@@ -269,6 +270,7 @@ export default class AnalysisRiskOverrideEditDrawerOverrideFormComponent extends
       this.showOverrideSuccess = true;
 
       this.args.setAppBarData({ title: this.intl.t('successMessage') });
+      this.args.onActionComplete?.();
     }
   }
 

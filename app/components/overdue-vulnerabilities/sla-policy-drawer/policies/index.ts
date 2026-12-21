@@ -5,9 +5,11 @@ import { task } from 'ember-concurrency';
 import type Store from 'ember-data/store';
 import type IntlService from 'ember-intl/services/intl';
 
-import ENV from 'irene/config/environment';
 import parseError from 'irene/utils/parse-error';
-import { VULNERABILITY_SLA_SEVERITIES } from 'irene/utils/vulnerability-sla';
+import {
+  organizationVulnerabilitySlaUrl,
+  VULNERABILITY_SLA_SEVERITIES,
+} from 'irene/utils/vulnerability-sla';
 import type IreneAjaxService from 'irene/services/ajax';
 import type OrganizationService from 'irene/services/organization';
 import type FileModel from 'irene/models/file';
@@ -30,6 +32,7 @@ export default class OverdueVulnerabilitiesSlaPolicyDrawerPoliciesComponent exte
   @service declare organization: OrganizationService;
   @service('notifications') declare notify: NotificationService;
 
+  @tracked isSlaEnabled = true;
   @tracked organizationPolicy: VulnerabilitySlaPolicy | null = null;
   @tracked projectPolicy: ProfileSlaPolicy | null = null;
 
@@ -43,11 +46,7 @@ export default class OverdueVulnerabilitiesSlaPolicyDrawerPoliciesComponent exte
   }
 
   get organizationSlaUrl() {
-    return [
-      ENV.endpoints['organizations'],
-      this.organization.selected?.id,
-      ENV.endpoints['vulnerabilitySla'],
-    ].join('/');
+    return organizationVulnerabilitySlaUrl(this.organization.selected?.id);
   }
 
   get organizationRows() {
@@ -84,6 +83,7 @@ export default class OverdueVulnerabilitiesSlaPolicyDrawerPoliciesComponent exte
         this.store.findRecord('profile', project.activeProfileId),
       ]);
 
+      this.isSlaEnabled = organizationSla.enabled;
       this.organizationPolicy = organizationSla.sla_policy;
       this.projectPolicy = await profile.getSlaPolicy();
     } catch (error) {

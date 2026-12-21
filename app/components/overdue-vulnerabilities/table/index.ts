@@ -23,6 +23,12 @@ const SORT_FIELD_BY_VALUE_PATH: Record<string, string> = {
   remediationDeadline: 'overdue_by',
 };
 
+export function isOverdueVulnerabilitiesOrdering(ordering: string) {
+  return Object.values(SORT_FIELD_BY_VALUE_PATH).includes(
+    ordering.replace(/^-/, '')
+  );
+}
+
 export default class OverdueVulnerabilitiesTableComponent extends Component<OverdueVulnerabilitiesTableSignature> {
   @service declare intl: IntlService;
   @service declare router: RouterService;

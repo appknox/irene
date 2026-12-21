@@ -54,6 +54,55 @@
   >
     {{#if this.fetchOverdueVulnerabilities.isRunning}}
       <OverdueVulnerabilities::Table @loading={{true}} />
+    {{else if this.hasLoadError}}
+      <AkStack
+        @direction='column'
+        @alignItems='center'
+        @spacing='1.5'
+        local-class='empty'
+        data-test-overdueVulnerabilities-error
+      >
+        <AkTypography @variant='h6' data-test-overdueVulnerabilities-errorTitle>
+          {{t 'overdueVulnerabilities.errorTitle'}}
+        </AkTypography>
+
+        <AkTypography
+          @color='textSecondary'
+          data-test-overdueVulnerabilities-errorDescription
+        >
+          {{t 'overdueVulnerabilities.errorDescription'}}
+        </AkTypography>
+
+        <AkButton
+          @variant='outlined'
+          {{on 'click' this.handleRetry}}
+          data-test-overdueVulnerabilities-retryBtn
+        >
+          {{t 'overdueVulnerabilities.retry'}}
+        </AkButton>
+      </AkStack>
+    {{else if this.isSlaOff}}
+      <AkStack
+        @direction='column'
+        @alignItems='center'
+        @spacing='1'
+        local-class='empty'
+        data-test-overdueVulnerabilities-slaOff
+      >
+        <AkTypography
+          @variant='h6'
+          data-test-overdueVulnerabilities-slaOffTitle
+        >
+          {{t 'overdueVulnerabilities.slaOffTitle'}}
+        </AkTypography>
+
+        <AkTypography
+          @color='textSecondary'
+          data-test-overdueVulnerabilities-slaOffDescription
+        >
+          {{t 'overdueVulnerabilities.slaOffDescription'}}
+        </AkTypography>
+      </AkStack>
     {{else if this.hasNoOverdueVulnerabilities}}
       <AkStack
         @direction='column'

@@ -2,10 +2,12 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
-import { render } from '@ember/test-helpers';
+import { click, fillIn, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
 import ENUMS from 'irene/enums';
+import { riskText } from 'irene/helpers/risk-text';
+import { chooseAkSelectOption } from 'irene/tests/helpers/mirage-utils';
 
 // ─── Selectors ─────────────────────────────────────────────────────────────────
 const selectors = {
@@ -22,6 +24,20 @@ const selectors = {
   formSaveBtn:
     '[data-test-analysisRisk-overrideEditDrawer-overrideForm-saveBtn]',
   slaNote: '[data-test-analysisRisk-overrideEditDrawer-slaNote]',
+  formOverrideToSelect:
+    '[data-test-analysisRisk-overrideEditDrawer-overrideForm-overrideToSelect]',
+  formCommentInput:
+    '[data-test-analysisRisk-overrideEditDrawer-overrideForm-commentInput]',
+  formSuccessMsg:
+    '[data-test-analysisRisk-overrideEditDrawer-overrideForm-successMsg]',
+  detailsResetBtn:
+    '[data-test-analysisRisk-overrideEditDrawer-overrideDetails-resetBtn]',
+  resetConfirmTitle:
+    '[data-test-analysisDetails-editAnalysis-resetConfirm-confirmTitle]',
+  resetSuccessMsg:
+    '[data-test-analysisDetails-editAnalysis-resetConfirm-successMsg]',
+  resetAction: (label) =>
+    `[data-test-analysisDetails-editAnalysis-resetConfirm-resetAction="${label}"]`,
 };
 
 // ─── Template ──────────────────────────────────────────────────────────────────
@@ -30,6 +46,9 @@ const TEMPLATE = hbs`<AnalysisRisk::OverrideEditDrawer::Content
   @setAppBarData={{this.setAppBarData}}
   @drawerCloseHandler={{this.drawerCloseHandler}}
 />`;
+
+const RESET_CONFIRM_COMPONENT =
+  'file-details/vulnerability-analysis-details/edit-analysis-button/reset-confirm';
 
 module(
   'Integration | Component | analysis-risk/override-edit-drawer/content',
@@ -87,6 +106,8 @@ module(
         buildDataModel,
         setAppBarData: () => {},
         drawerCloseHandler: () => {},
+        saveCalledWith: null,
+        resetCalledWith: null,
       });
     });
 
@@ -197,7 +218,7 @@ module(
       assert.true(
         Boolean(
           saveBtn.compareDocumentPosition(note) &
-            Node.DOCUMENT_POSITION_FOLLOWING
+          Node.DOCUMENT_POSITION_FOLLOWING
         ),
         'the note is rendered after the form actions'
       );
@@ -216,6 +237,93 @@ module(
       assert
         .dom(selectors.detailsOverriddenAsTitle)
         .hasText(t('editOverrideVulnerability.overriddenAs'));
+
+      assert.dom(selectors.slaNote).doesNotExist();
+    });
+
+    test('the SLA note is hidden on the override success screen', async function (assert) {
+      this.dataModel = this.buildDataModel({
+        isOverridden: false,
+        overrideSuccessMessage: 'Severity overridden',
+        editSaveOverrideHandler: (...args) => this.set('saveCalledWith', args),
+      });
+
+      await render(TEMPLATE);
+
+      assert
+        .dom(selectors.slaNote)
+        .hasText(`${t('note')} - ${t('editOverrideVulnerability.slaNote')}`);
+
+      assert.strictEqual(this.saveCalledWith, null);
+
+      await chooseAkSelectOption({
+        selectTriggerClass: selectors.formOverrideToSelect,
+        labelToSelect: t(riskText([ENUMS.RISK.LOW])),
+      });
+
+      await fillIn(selectors.formCommentInput, 'Accepted risk');
+      await click(selectors.formSaveBtn);
+
+      assert.deepEqual(this.saveCalledWith, [
+        ENUMS.RISK.LOW,
+        'Accepted risk',
+        false,
+        false,
+      ]);
+
+      assert.dom(selectors.formSuccessMsg).hasText('Severity overridden');
+      assert.dom(selectors.slaNote).doesNotExist();
+    });
+
+    test('the SLA note warns on the reset override confirmation, not after it', async function (assert) {
+      const store = this.owner.lookup('service:store');
+      const vulnerabilityRecord = this.server.create('vulnerability');
+
+      const vulnerability = store.push(
+        store.normalize('vulnerability', {
+          attributes: vulnerabilityRecord.toJSON(),
+          id: vulnerabilityRecord.id,
+          type: 'vulnerability',
+        })
+      );
+
+      const analysisRecord = this.server.create('analysis', {
+        vulnerability: vulnerability.id,
+      });
+
+      this.dataModel = this.buildDataModel({
+        isOverridden: true,
+        overriddenRisk: ENUMS.RISK.LOW,
+        overriddenRiskComment: 'Accepted risk',
+        overrideCriteria: 'current_file',
+        model: store.push(store.normalize('analysis', analysisRecord.toJSON())),
+        resetConfirmComponent: RESET_CONFIRM_COMPONENT,
+        resetOverrideHandler: (all) => this.set('resetCalledWith', all),
+      });
+
+      await render(TEMPLATE);
+
+      assert.dom(selectors.slaNote).doesNotExist();
+
+      await click(selectors.detailsResetBtn);
+
+      assert
+        .dom(selectors.resetConfirmTitle)
+        .hasText(t('fileAnalysisDetails.currentFileResetConfirmTitle'));
+
+      assert
+        .dom(selectors.slaNote)
+        .hasText(`${t('note')} - ${t('editOverrideVulnerability.slaNote')}`);
+
+      assert.strictEqual(this.resetCalledWith, null);
+
+      await click(selectors.resetAction(t('yes')));
+
+      assert.false(this.resetCalledWith);
+
+      assert
+        .dom(selectors.resetSuccessMsg)
+        .hasText(t('fileAnalysisDetails.currentFileResetSuccessMessage'));
 
       assert.dom(selectors.slaNote).doesNotExist();
     });

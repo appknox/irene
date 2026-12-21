@@ -64,7 +64,9 @@ const HEADER_KEYS = [
 ];
 
 const overdueDays = (row) =>
-  Math.max(dayjs().diff(row.remediationDeadline, 'day'), 0);
+  dayjs()
+    .startOf('day')
+    .diff(dayjs(row.remediationDeadline).startOf('day'), 'day');
 
 // ─── Test suite ────────────────────────────────────────────────────────────────
 module(
