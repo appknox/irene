@@ -422,6 +422,19 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
       : null;
   };
 
+  // A step's record as the run wrote it, without the proof screen's base64 text.
+  stepRecord = (item: OffsecFindingEvidence): string => {
+    if (item.content) {
+      return this.formatPayload(item.content);
+    }
+
+    const rest = { ...(item.metadata ?? {}) };
+
+    delete rest['proof_image'];
+
+    return Object.keys(rest).length > 0 ? this.formatPayload(rest) : '';
+  };
+
   get detectionBacktrace(): DetectionTriggerView[] {
     const raw = this.finding?.detail?.['detection_backtrace'];
 
@@ -738,7 +751,6 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     this.downloadPatchedApk.perform();
   }
 
-  @action
   formatPayload(content: unknown): string {
     if (!content) {
       return '';

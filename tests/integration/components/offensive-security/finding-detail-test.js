@@ -832,6 +832,42 @@ module(
       assert.dom(SELECTORS.eviShot).doesNotExist();
     });
 
+    test('it keeps the proof image out of the step record', async function (assert) {
+      const image = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: { presentation: { proof_evidence_id: 'E1' } },
+        evidence: [
+          {
+            evidence_id: 'E1',
+            tool: 'hold_kill_site',
+            ok: true,
+            summary: 'cleared',
+            content: '',
+            metadata: { check: 'hold_kill_site:Guard#1', proof_image: image },
+          },
+          {
+            evidence_id: 'E2',
+            tool: 'frida_hook',
+            ok: true,
+            summary: 'cleared',
+            content: '',
+            metadata: { proof_image: image },
+          },
+        ],
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      const codes = findAll(SELECTORS.eviCode);
+
+      assert.strictEqual(codes.length, 1);
+      assert.dom(codes[0]).containsText('hold_kill_site:Guard#1');
+      assert.dom(codes[0]).doesNotContainText('base64');
+    });
+
     test('it shows the proof screen only on the step the finding names', async function (assert) {
       const shot = (id) => ({
         evidence_id: id,
