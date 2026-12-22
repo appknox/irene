@@ -105,6 +105,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  min-width: 0;
+  // Class and method names have no spaces to break at.
+  overflow-wrap: anywhere;
   padding: 1rem;
   border: 1px solid var(--offensive-security-finding-detail-border-color-1);
   border-radius: 8px;

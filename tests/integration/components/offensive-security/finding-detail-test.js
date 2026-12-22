@@ -832,6 +832,33 @@ module(
       assert.dom(SELECTORS.eviShot).doesNotExist();
     });
 
+    test('it wraps a long class name inside its techniques panel', async function (assert) {
+      const name = `reaction-activity ${'com.example.app.ui.common.overlays.'.repeat(6)}ErrorActivity`;
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: {
+          presentation: {
+            detected: {
+              title: 'Runtime protection',
+              subtitle: `Watched running at ${name}.`,
+              techniques: [{ name, description: name }],
+            },
+          },
+        },
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      const [panel] = findAll(SELECTORS.techPanel);
+
+      assert.ok(
+        panel.scrollWidth <= panel.clientWidth,
+        `the panel's content (${panel.scrollWidth}px) fits its width (${panel.clientWidth}px)`
+      );
+    });
+
     test('it keeps the proof image out of the step record', async function (assert) {
       const image = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
       const finding = this.server.create('offsec-finding', {
