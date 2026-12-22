@@ -43,7 +43,10 @@
       {{#if @run}}
         <div local-class='drawer-summary'>
           <AkStack @alignItems='center' @spacing='0.5'>
-            <AkIcon @iconName='mdi:source-branch' local-class='meta-icon meta-icon-strong' />
+            <AkIcon
+              @iconName='mdi:source-branch'
+              local-class='meta-icon meta-icon-strong'
+            />
             <AkTypography
               @variant='h5'
               @tag='h2'
@@ -60,7 +63,10 @@
             local-class='drawer-meta'
           >
             <AkStack @alignItems='center' @spacing='0.5'>
-              <AkIcon @iconName='hugeicons:git-branch' local-class='meta-icon' />
+              <AkIcon
+                @iconName='hugeicons:git-branch'
+                local-class='meta-icon'
+              />
               <AkTypography
                 @tag='span'
                 @breakWord={{true}}
@@ -75,7 +81,10 @@
     </div>
 
     {{#if @run}}
-      <div local-class='drawer-body' data-test-knoxIqAutofixHistoryRunDrawer-body>
+      <div
+        local-class='drawer-body'
+        data-test-knoxIqAutofixHistoryRunDrawer-body
+      >
         <ul local-class='commit-list'>
           {{#each @run.commits as |commit|}}
             <li
@@ -112,35 +121,52 @@
                 </AkTypography>
               </AkStack>
 
-              <div
-                local-class='patched-files'
-                data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesLabel
-              >
-                {{t 'autofix.patchedFiles'}}
-                <ul local-class='nested-list'>
-                  {{#each commit.patchedFiles as |patchedFile|}}
-                    <li local-class='nested-list-item'>
-                      <span
-                        local-class='code-pill'
-                        data-test-knoxIqAutofixHistoryRunDrawer-patchedFile
+              {{#if commit.hasNewChanges}}
+                <div
+                  local-class='patched-files'
+                  data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesLabel
+                >
+                  {{t 'autofix.patchedFiles'}}
+                  <ul local-class='nested-list'>
+                    {{#each commit.patchedFiles as |patchedFile|}}
+                      <li local-class='nested-list-item'>
+                        <span
+                          local-class='code-pill'
+                          data-test-knoxIqAutofixHistoryRunDrawer-patchedFile
+                        >
+                          {{patchedFile}}
+                        </span>
+                      </li>
+                    {{else}}
+                      <li
+                        local-class='nested-list-item'
+                        data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesInCommit
                       >
-                        {{patchedFile}}
-                      </span>
-                    </li>
-                  {{else}}
-                    <li
-                      local-class='nested-list-item'
-                      data-test-knoxIqAutofixHistoryRunDrawer-patchedFilesInCommit
-                    >
-                      {{if
-                        commit.sha
-                        (t 'autofix.patchedFilesInCommit' sha=commit.shortSha)
-                        (t 'autofix.patchedFilesInPullRequest')
-                      }}
-                    </li>
-                  {{/each}}
-                </ul>
-              </div>
+                        {{if
+                          commit.sha
+                          (t 'autofix.patchedFilesInCommit' sha=commit.shortSha)
+                          (t 'autofix.patchedFilesInPullRequest')
+                        }}
+                      </li>
+                    {{/each}}
+                  </ul>
+                </div>
+              {{else}}
+                <AkTypography
+                  @variant='body2'
+                  @color='textSecondary'
+                  local-class='patched-files'
+                  data-test-knoxIqAutofixHistoryRunDrawer-noNewChanges
+                >
+                  {{t 'autofix.noNewChanges'}}
+
+                  {{if
+                    commit.sha
+                    (t 'autofix.referToCommit' sha=commit.shortSha)
+                    ''
+                  }}
+                </AkTypography>
+              {{/if}}
             </li>
           {{/each}}
         </ul>

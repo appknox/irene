@@ -6,6 +6,7 @@ import {
   waitFor,
   waitUntil,
 } from '@ember/test-helpers';
+import { faker } from '@faker-js/faker';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
@@ -48,6 +49,8 @@ const selectors = {
   drawer: '[data-test-knoxIqAutofixHistoryRunDrawer-root]',
   drawerBaseBranch: '[data-test-knoxIqAutofixHistoryRunDrawer-baseBranch]',
   drawerCommitLink: '[data-test-knoxIqAutofixHistoryRunDrawer-commitLink]',
+  drawerNoNewChanges: '[data-test-knoxIqAutofixHistoryRunDrawer-noNewChanges]',
+  drawerPatchedFile: '[data-test-knoxIqAutofixHistoryRunDrawer-patchedFile]',
 };
 
 // ─── Template ─────────────────────────────────────────────────────────────────
@@ -283,5 +286,33 @@ module('Integration | Component | knox-iq/autofix-history', function (hooks) {
 
     assert.dom(selectors.drawer).exists();
     assert.dom(selectors.drawerCommitLink).hasAttribute('href', '');
+  });
+
+  test('shows the referenced commit instead of patched files for a session with no new changes', async function (assert) {
+    const sha = faker.git.commitSha();
+
+    this.server.create('autofix-pr', {
+      project: 1,
+      commits: [
+        {
+          id: 1,
+          file: 1,
+          commit_sha: sha,
+          patched_files: ['app/src/main/AndroidManifest.xml'],
+          has_new_changes: false,
+          created_on: new Date().toISOString(),
+        },
+      ],
+    });
+
+    await render(TEMPLATE);
+    await waitFor(selectors.row);
+    await click(selectors.baseBranch);
+
+    assert.dom(selectors.drawerPatchedFile).doesNotExist();
+    assert
+      .dom(selectors.drawerNoNewChanges)
+      .includesText(t('autofix.noNewChanges'))
+      .includesText(t('autofix.referToCommit', { sha: sha.slice(0, 7) }));
   });
 });
