@@ -787,27 +787,30 @@ module(
     });
 
     test('it shows an inline proof image and refuses any other source', async function (assert) {
-      const finding = this.server.create('offsec-finding', {
+      const evidence = [
+        {
+          evidence_id: 'E1',
+          tool: 'hold_kill_site',
+          ok: true,
+          summary: 'cleared',
+          metadata: { proof_image: 'data:image/png;base64,iVBORw0KGgo=' },
+        },
+        {
+          evidence_id: 'E2',
+          tool: 'frida_script',
+          ok: true,
+          summary: 'cleared',
+          metadata: { proof_image: 'javascript:alert(1)' },
+        },
+      ];
+
+      const inline = this.server.create('offsec-finding', {
         outcome: 'bypassed',
-        evidence: [
-          {
-            evidence_id: 'E1',
-            tool: 'hold_kill_site',
-            ok: true,
-            summary: 'cleared',
-            metadata: { proof_image: 'data:image/png;base64,iVBORw0KGgo=' },
-          },
-          {
-            evidence_id: 'E2',
-            tool: 'frida_script',
-            ok: true,
-            summary: 'cleared',
-            metadata: { proof_image: 'javascript:alert(1)' },
-          },
-        ],
+        detail: { presentation: { proof_evidence_id: 'E1' } },
+        evidence,
       });
 
-      this.set('findingId', String(finding.id));
+      this.set('findingId', String(inline.id));
 
       await render(TEMPLATE);
 
@@ -815,6 +818,61 @@ module(
       assert
         .dom(`${SELECTORS.eviShot} img`)
         .hasAttribute('src', 'data:image/png;base64,iVBORw0KGgo=');
+
+      const other = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: { presentation: { proof_evidence_id: 'E2' } },
+        evidence,
+      });
+
+      this.set('findingId', String(other.id));
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.eviShot).doesNotExist();
+    });
+
+    test('it shows the proof screen only on the step the finding names', async function (assert) {
+      const shot = (id) => ({
+        evidence_id: id,
+        tool: 'hold_kill_site',
+        ok: true,
+        summary: 'cleared',
+        metadata: { proof_image: `data:image/png;base64,${id}AAAA` },
+      });
+
+      const named = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: { presentation: { proof_evidence_id: 'E2' } },
+        evidence: [shot('E1'), shot('E2')],
+      });
+
+      this.set('findingId', String(named.id));
+
+      await render(TEMPLATE);
+
+      const shots = findAll(SELECTORS.eviShot);
+
+      assert.strictEqual(shots.length, 1);
+      assert
+        .dom(
+          SELECTORS.eviId,
+          shots[0].closest('[data-test-offensiveSecurity-findingDetail-evi]')
+        )
+        .hasText('E2');
+
+      // A finding that names no proof, such as a check the app ignored, shows none.
+      const unnamed = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: { presentation: { summary: 'The check ran.' } },
+        evidence: [shot('E1')],
+      });
+
+      this.set('findingId', String(unnamed.id));
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.eviShot).doesNotExist();
     });
   }
 );

@@ -408,11 +408,12 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     return this.presentation?.section_notes?.[key] ?? '';
   };
 
-  // The screen a cleared check left the app on; only an inline PNG or JPEG is shown.
+  // The proof screen, only on the step the finding names, and only as an inline PNG or JPEG.
   proofImage = (item: OffsecFindingEvidence): string | null => {
     const raw = item.metadata?.['proof_image'];
+    const named = this.presentation?.proof_evidence_id;
 
-    if (typeof raw !== 'string') {
+    if (typeof raw !== 'string' || !named || item.evidence_id !== named) {
       return null;
     }
 
