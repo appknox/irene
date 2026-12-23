@@ -18,9 +18,15 @@ export type ActiveContentComponent =
   | 'analysis-risk/override-edit-drawer/reject-confirm'
   | 'analysis-risk/override-edit-drawer/pending-request-details';
 
+const SLA_NOTE_COMPONENTS: ActiveContentComponent[] = [
+  'analysis-risk/override-edit-drawer/override-form',
+  'analysis-risk/override-edit-drawer/reset-confirm',
+];
+
 export default class AnalysisRiskOverrideEditDrawerContentComponent extends Component<AnalysisRiskOverrideEditDrawerContentSignature> {
   @tracked showOverrideFormToEdit = false;
   @tracked activeComponent: ActiveContentComponent;
+  @tracked isActionComplete = false;
 
   constructor(
     owner: unknown,
@@ -53,6 +59,13 @@ export default class AnalysisRiskOverrideEditDrawerContentComponent extends Comp
     );
   }
 
+  get showsSlaNote() {
+    return (
+      !this.isActionComplete &&
+      SLA_NOTE_COMPONENTS.includes(this.activeComponent)
+    );
+  }
+
   @action
   handleShowOverrideFormToEdit(value: boolean) {
     this.showOverrideFormToEdit = value;
@@ -60,7 +73,13 @@ export default class AnalysisRiskOverrideEditDrawerContentComponent extends Comp
 
   @action
   setActiveComponent(component: ActiveContentComponent) {
+    this.isActionComplete = false;
     this.activeComponent = component;
+  }
+
+  @action
+  handleActionComplete() {
+    this.isActionComplete = true;
   }
 
   getDefaultOverrideComponent() {
