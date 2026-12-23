@@ -1,4 +1,6 @@
 import Component from '@glimmer/component';
+import { service } from '@ember/service';
+import type IntlService from 'ember-intl/services/intl';
 
 import { OffsecResilienceOutcomeEnum } from 'irene/models/offsec-scan';
 import type OffsecScanModel from 'irene/models/offsec-scan';
@@ -17,16 +19,14 @@ const RESILIENCE_TONE: Record<OffsecResilienceOutcomeEnum, OutcomeTone> = {
 };
 
 export default class OffensiveSecurityAttackRunsTableOutcomeComponent extends Component<OffensiveSecurityAttackRunsTableOutcomeSignature> {
+  @service declare intl: IntlService;
+
   get businessRisksTotal(): number {
     return this.args.scan.businessRisksTotal ?? 0;
   }
 
   get businessRisksExploited(): number {
     return this.args.scan.businessRisksExploited ?? 0;
-  }
-
-  get protectionsDetected(): number {
-    return this.args.scan.protectionsDetected ?? 0;
   }
 
   get protectionsBypassed(): number {
@@ -72,6 +72,32 @@ export default class OffensiveSecurityAttackRunsTableOutcomeComponent extends Co
     return this.resilienceOutcome === OffsecResilienceOutcomeEnum.BREACHED
       ? this.protectionsBypassed
       : undefined;
+  }
+
+  get businessRisksTooltip(): string {
+    return this.isAppExploited
+      ? this.intl.t('offensiveSecurity.runOutcome.labelWithCount', {
+          label: this.intl.t('offensiveSecurity.runOutcome.appExploited'),
+          count: this.businessRisksExploited,
+        })
+      : this.intl.t('offensiveSecurity.runOutcome.notExploited');
+  }
+
+  get resilienceTooltip(): string {
+    if (!this.resilienceOutcome) {
+      return '';
+    }
+
+    const label = this.intl.t(
+      `offensiveSecurity.runOutcome.resilience.${this.resilienceOutcome}`
+    );
+
+    return this.resilienceCount === undefined
+      ? label
+      : this.intl.t('offensiveSecurity.runOutcome.labelWithCount', {
+          label,
+          count: this.resilienceCount,
+        });
   }
 
   get hasOutcome(): boolean {

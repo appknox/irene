@@ -1152,6 +1152,7 @@
       "appExploited": "App exploited",
       "businessRisksSummary": "{exploited} of {total, plural, one {# business risk} other {# business risks}} exploited",
       "comprehensiveTitle": "Comprehensive Assessment Outcome",
+      "labelWithCount": "{label} | {count}",
       "legend": {
         "count": "Number = how many were exploited or bypassed",
         "title": "Outcome key"
@@ -1160,7 +1161,7 @@
       "notExploited": "Not exploited",
       "pending": "Outcome pending. It appears here when the assessment completes.",
       "resilience": {
-        "breached": "Resilience breached",
+        "breached": "Resilience bypassed",
         "held": "Resilience held",
         "untested": "Resilience untested"
       },

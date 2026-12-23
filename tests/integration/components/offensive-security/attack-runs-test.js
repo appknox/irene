@@ -407,9 +407,9 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
       .hasAttribute('icon', /target$/);
     assert.dom(SELECTORS.outcomeBusinessRisksOf('exploited')).hasAttribute(
       'title',
-      t('offensiveSecurity.runOutcome.businessRisksSummary', {
-        exploited: 2,
-        total: 3,
+      t('offensiveSecurity.runOutcome.labelWithCount', {
+        label: t('offensiveSecurity.runOutcome.appExploited'),
+        count: 2,
       })
     );
     assert.dom(SELECTORS.outcomeBusinessRisksCount).hasText('2');
@@ -422,9 +422,9 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
     assert.dom(SELECTORS.outcomeResilienceIcon).hasAttribute('icon', /shield$/);
     assert.dom(SELECTORS.outcomeResilienceOf('breached')).hasAttribute(
       'title',
-      t('offensiveSecurity.runOutcome.resilienceSummary.breached', {
-        bypassed: 3,
-        total: 5,
+      t('offensiveSecurity.runOutcome.labelWithCount', {
+        label: t('offensiveSecurity.runOutcome.resilience.breached'),
+        count: 3,
       })
     );
     assert.dom(SELECTORS.outcomeResilienceCount).hasText('3');
@@ -453,13 +453,9 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
     assert
       .dom(SELECTORS.outcomeBusinessRisksIcon)
       .hasAttribute('icon', /target$/);
-    assert.dom(SELECTORS.outcomeBusinessRisksOf('notExploited')).hasAttribute(
-      'title',
-      t('offensiveSecurity.runOutcome.businessRisksSummary', {
-        exploited: 0,
-        total: 3,
-      })
-    );
+    assert
+      .dom(SELECTORS.outcomeBusinessRisksOf('notExploited'))
+      .hasAttribute('title', t('offensiveSecurity.runOutcome.notExploited'));
     assert.dom(SELECTORS.outcomeBusinessRisksCount).doesNotExist();
 
     assert
@@ -470,10 +466,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
     assert.dom(SELECTORS.outcomeResilienceIcon).hasAttribute('icon', /shield$/);
     assert
       .dom(SELECTORS.outcomeResilienceOf('held'))
-      .hasAttribute(
-        'title',
-        t('offensiveSecurity.runOutcome.resilienceSummary.held', { total: 4 })
-      );
+      .hasAttribute('title', t('offensiveSecurity.runOutcome.resilience.held'));
     assert.dom(SELECTORS.outcomeResilienceCount).doesNotExist();
   });
 
@@ -530,12 +523,12 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
     assert
       .dom(SELECTORS.outcomeResilienceIcon)
       .hasAttribute('icon', /shield-outline$/);
-    assert.dom(SELECTORS.outcomeResilienceOf('untested')).hasAttribute(
-      'title',
-      t('offensiveSecurity.runOutcome.resilienceSummary.untested', {
-        total: 3,
-      })
-    );
+    assert
+      .dom(SELECTORS.outcomeResilienceOf('untested'))
+      .hasAttribute(
+        'title',
+        t('offensiveSecurity.runOutcome.resilience.untested')
+      );
     assert.dom(SELECTORS.outcomeResilienceCount).doesNotExist();
   });
 

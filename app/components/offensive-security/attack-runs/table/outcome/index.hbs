@@ -11,22 +11,14 @@
         @tone='bad'
         @iconName='target'
         @count={{this.businessRisksExploited}}
-        @label={{t
-          'offensiveSecurity.runOutcome.businessRisksSummary'
-          exploited=this.businessRisksExploited
-          total=this.businessRisksTotal
-        }}
+        @label={{this.businessRisksTooltip}}
         data-test-offensiveSecurity-attackRuns-outcome-businessRisks='exploited'
       />
     {{else if this.isAppNotExploited}}
       <OffensiveSecurity::AttackRuns::OutcomeChip
         @tone='ok'
         @iconName='target'
-        @label={{t
-          'offensiveSecurity.runOutcome.businessRisksSummary'
-          exploited=this.businessRisksExploited
-          total=this.businessRisksTotal
-        }}
+        @label={{this.businessRisksTooltip}}
         data-test-offensiveSecurity-attackRuns-outcome-businessRisks='notExploited'
       />
     {{/if}}
@@ -36,14 +28,7 @@
         @tone={{this.resilienceTone}}
         @iconName={{this.resilienceIcon}}
         @count={{this.resilienceCount}}
-        @label={{t
-          (concat
-            'offensiveSecurity.runOutcome.resilienceSummary.'
-            this.resilienceOutcome
-          )
-          bypassed=this.protectionsBypassed
-          total=this.protectionsDetected
-        }}
+        @label={{this.resilienceTooltip}}
         data-test-offensiveSecurity-attackRuns-outcome-resilience={{this.resilienceOutcome}}
       />
     {{/if}}

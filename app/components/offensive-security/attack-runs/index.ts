@@ -224,7 +224,7 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
         name: this.intl.t('offensiveSecurity.runOutcome.title'),
         component: 'offensive-security/attack-runs/table/outcome',
         textAlign: 'center',
-        minWidth: 210,
+        minWidth: 130,
         isSortable: false,
       },
       {
