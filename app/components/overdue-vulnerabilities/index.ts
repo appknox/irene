@@ -32,6 +32,7 @@ export interface OverdueVulnerabilitiesSignature {
 }
 
 export const DEFAULT_OVERDUE_VULNERABILITIES_ORDERING = '-severity';
+export const OVERDUE_VULNERABILITIES_PAGE_SIZES = [10, 25, 50];
 
 export default class OverdueVulnerabilitiesComponent extends Component<OverdueVulnerabilitiesSignature> {
   @service declare intl: IntlService;
@@ -53,9 +54,14 @@ export default class OverdueVulnerabilitiesComponent extends Component<OverdueVu
     super(owner, args);
 
     const { ordering } = args.queryParams;
+    const limit = Number(args.queryParams.limit);
+    const offset = Number(args.queryParams.offset);
 
-    this.limit = Number(args.queryParams.limit ?? 10);
-    this.offset = Number(args.queryParams.offset ?? 0);
+    this.limit = OVERDUE_VULNERABILITIES_PAGE_SIZES.includes(limit)
+      ? limit
+      : (OVERDUE_VULNERABILITIES_PAGE_SIZES[0] as number);
+
+    this.offset = Number.isInteger(offset) && offset >= 0 ? offset : 0;
 
     this.ordering =
       ordering && isOverdueVulnerabilitiesOrdering(ordering)
@@ -79,6 +85,19 @@ export default class OverdueVulnerabilitiesComponent extends Component<OverdueVu
 
   get isSlaOff() {
     return this.isSlaEnabled === false;
+  }
+
+  get itemPerPageOptions() {
+    return OVERDUE_VULNERABILITIES_PAGE_SIZES;
+  }
+
+  async queryOverdueVulnerabilities(projectId: string) {
+    return (await this.store.query('project-overdue-vulnerability', {
+      projectId,
+      limit: this.limit,
+      offset: this.offset,
+      ordering: this.ordering,
+    })) as OverdueVulnerabilitiesResponse;
   }
 
   setRouteQueryParams() {
@@ -151,12 +170,17 @@ export default class OverdueVulnerabilitiesComponent extends Component<OverdueVu
 
       const project = await this.args.file.project;
 
-      this.response = (await this.store.query('project-overdue-vulnerability', {
-        projectId: project.id,
-        limit: this.limit,
-        offset: this.offset,
-        ordering: this.ordering,
-      })) as OverdueVulnerabilitiesResponse;
+      let response = await this.queryOverdueVulnerabilities(project.id);
+
+      // An offset past the last row (outdated link) falls back to the first page
+      if (response.length === 0 && this.offset > 0) {
+        this.offset = 0;
+        this.setRouteQueryParams();
+
+        response = await this.queryOverdueVulnerabilities(project.id);
+      }
+
+      this.response = response;
     } catch (error) {
       this.response = null;
       this.hasLoadError = true;

@@ -62,6 +62,7 @@ const selectors = {
   retryBtn: '[data-test-overdueVulnerabilities-retryBtn]',
   slaOffTitle: '[data-test-overdueVulnerabilities-slaOffTitle]',
   slaOffDescription: '[data-test-overdueVulnerabilities-slaOffDescription]',
+  pageRange: '[data-test-page-range]',
 };
 
 // ─── Template ──────────────────────────────────────────────────────────────────
@@ -364,6 +365,87 @@ module('Integration | Component | overdue-vulnerabilities', function (hooks) {
 
     assert.strictEqual(this.requests[0].queryParams.ordering, '-severity');
     assert.strictEqual(findAll(selectors.rows).length, 3);
+  });
+
+  test.each(
+    'an invalid limit or offset in the URL falls back to the first page of 10',
+    [
+      ['abc', 'xyz'],
+      [30, -10],
+      [0, 2.5],
+    ],
+    async function (assert, [limit, offset]) {
+      this.set('queryParams', { limit, offset, ordering: '-severity' });
+
+      await render(TEMPLATE);
+
+      assert.deepEqual(this.requests[0].queryParams, {
+        limit: '10',
+        offset: '0',
+        ordering: '-severity',
+      });
+
+      assert.strictEqual(findAll(selectors.rows).length, 3);
+
+      assert
+        .dom(selectors.pageRange)
+        .hasText(`1-3 of 3 ${t('overdueVulnerabilities.title')}`);
+    }
+  );
+
+  test('an offset past the last row reloads the first page and updates the URL', async function (assert) {
+    this.server.get(LIST_URL, (schema, request) => {
+      this.requests.push(request);
+
+      const { limit, offset } = request.queryParams;
+
+      const results = schema.projectOverdueVulnerabilities
+        .all()
+        .models.map((m) => m.toJSON());
+
+      return {
+        count: results.length,
+        next: null,
+        previous: null,
+        results: results.slice(Number(offset), Number(offset) + Number(limit)),
+      };
+    });
+
+    this.set('queryParams', { limit: 10, offset: 100, ordering: '-severity' });
+
+    await render(TEMPLATE);
+
+    assert.strictEqual(this.requests.length, 2);
+    assert.strictEqual(this.requests[0].queryParams.offset, '100');
+
+    assert.deepEqual(this.requests[1].queryParams, {
+      limit: '10',
+      offset: '0',
+      ordering: '-severity',
+    });
+
+    assert.deepEqual(this.router.transitionedTo, [
+      { queryParams: { limit: 10, offset: 0, ordering: '-severity' } },
+    ]);
+
+    assert.strictEqual(findAll(selectors.rows).length, 3);
+
+    assert
+      .dom(selectors.pageRange)
+      .hasText(`1-3 of 3 ${t('overdueVulnerabilities.title')}`);
+  });
+
+  test('an empty first page shows the empty state without reloading', async function (assert) {
+    this.server.db.projectOverdueVulnerabilities.remove();
+
+    await render(TEMPLATE);
+
+    assert.strictEqual(this.requests.length, 1);
+    assert.strictEqual(this.router.transitionedTo, null);
+
+    assert
+      .dom(selectors.emptyTitle)
+      .hasText(t('overdueVulnerabilities.emptyTitle'));
   });
 
   test('changing the ordering reloads the first page and updates the URL', async function (assert) {
