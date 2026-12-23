@@ -11,14 +11,20 @@
     as |pgc|
   >
     <Sbom::EmptyLoadingView
-      @empty={{this.isEmptyAndNoFilterApplied}}
+      @empty={{this.showEmptyView}}
       @loading={{this.isFetchingSbomComponentList}}
       @skeleton={{true}}
       @skeletonColumns={{this.columns}}
       @height='500px'
     >
       <:emptySvg>
-        <AkSvg::NoResult data-test-sbomComponent-emptySvg />
+        {{#if this.hasNoReachabilityFindings}}
+          <AkSvg::NoReachabilityFindings
+            data-test-sbomComponent-noReachabilityFindingsSvg
+          />
+        {{else}}
+          <AkSvg::NoResult data-test-sbomComponent-emptySvg />
+        {{/if}}
       </:emptySvg>
 
       <:emptyText>

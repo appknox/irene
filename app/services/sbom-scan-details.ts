@@ -205,7 +205,13 @@ export default class SbomScanDetailsService extends Service {
         ? { reachability: this.selectedReachability }
         : {}),
 
-      ...(this.onlyReachable ? { has_reachability: true } : {}),
+      // Insights order: reachable, then potentially reachable, then inconclusive.
+      ...(this.onlyReachable
+        ? {
+            has_reachability: true,
+            ordering: 'reachability_rank,-vulnerabilities_count',
+          }
+        : {}),
     };
 
     // Query Params

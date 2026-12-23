@@ -182,9 +182,7 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
   }
 
   viewForTab(tab?: string | null): SbomScanDetailsView {
-    return this.reachabilityCompleted && tab !== 'complete'
-      ? 'insights'
-      : 'complete';
+    return this.hasReachability && tab !== 'complete' ? 'insights' : 'complete';
   }
 
   /** The scan has a reachability record, whatever the org toggle says now. */
@@ -224,8 +222,8 @@ export default class SbomScanDetailsComponent extends Component<SbomScanDetailsS
 
     return (
       this.isInsightsView &&
-      !svc.isFetchingSbomComponentList &&
-      svc.isEmptyAndNoFilterApplied
+      (!this.reachabilityCompleted ||
+        (!svc.isFetchingSbomComponentList && svc.isEmptyAndNoFilterApplied))
     );
   }
 

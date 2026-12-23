@@ -356,7 +356,11 @@ module(
         .dom('[data-test-sbomComponent-insightsEmptyDescription]')
         .hasText(t('sbomModule.reachabilityInsights.emptyDescription'));
 
-      assert.dom('[data-test-sbomComponent-emptySvg]').exists();
+      assert
+        .dom('[data-test-sbomComponent-noReachabilityFindingsSvg]')
+        .exists();
+
+      assert.dom('[data-test-sbomComponent-emptySvg]').doesNotExist();
       assert.dom('[data-test-sbomComponent-emptyTextTitle]').doesNotExist();
 
       // one clean container: no table or pagination, a single empty view
