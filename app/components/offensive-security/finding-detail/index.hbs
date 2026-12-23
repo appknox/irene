@@ -26,58 +26,10 @@
     />
 
     <div local-class='content-grid'>
-      {{#if this.hasTechniques}}
-        <OffensiveSecurity::FindingDetail::Card
-          @title={{t 'offensiveSecurity.findingDetail.toolsTechniques'}}
-          @testKey='techniques'
-        >
-          <:glyph><AkIcon @iconName='hexagon-outline' @size='small' /></:glyph>
-          <:default>
-            <p
-              local-class='section-note'
-              data-test-offensiveSecurity-findingDetail-sectionNote
-            >{{t 'offensiveSecurity.findingDetail.toolsTechniquesIntro'}}</p>
-            <div local-class='tech-grid'>
-              {{#each
-                (array
-                  (hash
-                    panel=this.detectedPanel
-                    kicker='offensiveSecurity.findingDetail.detectedPanel'
-                    list='offensiveSecurity.findingDetail.techniquesImplemented'
-                  )
-                  (hash
-                    panel=this.bypassedPanel
-                    kicker='offensiveSecurity.findingDetail.bypassedPanel'
-                    list='offensiveSecurity.findingDetail.techniquesUsed'
-                  )
-                )
-                as |side|
-              }}
-                {{#if side.panel}}
-                  <div
-                    local-class='tech-panel'
-                    data-test-offensiveSecurity-findingDetail-techPanel
-                  >
-                    <p local-class='tech-kicker'>{{t side.kicker}}</p>
-                    <h3 local-class='tech-title'>{{side.panel.title}}</h3>
-                    {{#if side.panel.subtitle}}
-                      <p local-class='tech-sub'>{{side.panel.subtitle}}</p>
-                    {{/if}}
-                    <p local-class='tech-list-h'>{{t side.list}}</p>
-                    {{#each side.panel.techniques as |tech|}}
-                      <div local-class='tech-item'>
-                        <span local-class='tech-name'>{{tech.name}}</span>
-                        <span
-                          local-class='tech-desc'
-                        >{{tech.description}}</span>
-                      </div>
-                    {{/each}}
-                  </div>
-                {{/if}}
-              {{/each}}
-            </div>
-          </:default>
-        </OffensiveSecurity::FindingDetail::Card>
+      {{#if this.detectedPanel}}
+        <OffensiveSecurity::FindingDetail::Techniques
+          @panel={{this.detectedPanel}}
+        />
       {{/if}}
 
       {{#if this.hasExploit}}
@@ -109,8 +61,17 @@
                 this.presentationExploit.sha256
                 (concat 'sha256 ' this.presentationExploit.sha256)
               }}
-              @code={{this.exploitScript}}
-            />
+              @code={{this.exploitCode}}
+              @codeMaxHeight='480px'
+            >
+              {{#if this.loadExploitScript.isRunning}}
+                <AkSkeleton
+                  @width='100%'
+                  @height='120px'
+                  data-test-offensiveSecurity-findingDetail-exploitLoading
+                />
+              {{/if}}
+            </OffensiveSecurity::FindingDetail::EvidenceItem>
 
             <OffensiveSecurity::FindingDetail::ReproduceSteps
               @steps={{this.reproduceSteps}}
@@ -259,23 +220,10 @@
               data-test-offensiveSecurity-findingDetail-sectionNote
             >{{this.sectionNote 'evidence'}}</p>
           {{/if}}
-          {{#each this.evidence as |item|}}
-            <OffensiveSecurity::FindingDetail::EvidenceItem
-              @identifier={{item.evidence_id}}
-              @name={{or item.tool item.evidence_id}}
-              @surface={{item.source}}
-              @ok={{item.ok}}
-              @caption={{item.summary}}
-              @image={{this.proofImage item}}
-              @code={{this.stepRecord item}}
-            />
-          {{else}}
-            <div
-              class='offsec-prose'
-              local-class='empty-msg'
-              data-test-offensiveSecurity-findingDetail-noEvidence
-            >{{t 'offensiveSecurity.findingDetail.noVerifierRuns'}}</div>
-          {{/each}}
+          <OffensiveSecurity::FindingDetail::EvidenceSteps
+            @evidence={{this.evidence}}
+            @proofEvidenceId={{this.presentation.proof_evidence_id}}
+          />
         </:default>
       </OffensiveSecurity::FindingDetail::Card>
 

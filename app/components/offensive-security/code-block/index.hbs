@@ -1,0 +1,28 @@
+<div local-class='code-block' ...attributes>
+  {{! The code sits flush against the pre tags: any whitespace there would show as an indent }}
+  <pre
+    id={{this.copyTargetId}}
+    local-class='code-content'
+    {{style maxHeight=@maxHeight overflowY=(if @maxHeight 'auto' undefined)}}
+    data-test-offensiveSecurity-codeBlock-content
+  >{{@code}}</pre>
+
+  <AkClipboard @onSuccess={{this.handleCopySuccess}} as |ac|>
+    <AkButton
+      id={{ac.triggerId}}
+      data-clipboard-target='#{{this.copyTargetId}}'
+      local-class='copy-button'
+      @variant='outlined'
+      @color='neutral'
+      data-test-offensiveSecurity-codeBlock-copy
+    >
+      <:leftIcon>
+        <AkIcon @iconName='content-copy-outline' @size='small' />
+      </:leftIcon>
+
+      <:default>
+        {{if this.copied (t 'copied') (t 'copy')}}
+      </:default>
+    </AkButton>
+  </AkClipboard>
+</div>

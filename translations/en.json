@@ -879,11 +879,11 @@
       "toolsTechniques": "Tools & techniques",
       "toolsTechniquesIntro": "What the app implements, and what beat it.",
       "detectedPanel": "Detected — implemented in the app",
-      "bypassedPanel": "Bypassed — used by the agent",
       "techniquesImplemented": "Techniques implemented",
-      "techniquesUsed": "Techniques used",
       "whatThisDoes": "What this does",
-      "proofScreenCaption": "Screen after the check was cleared"
+      "proofScreenCaption": "Screen after the check was cleared",
+      "previousStep": "Previous step",
+      "nextStep": "Next step"
     },
     "all": "All Runs",
     "allPlatforms": "All platforms",

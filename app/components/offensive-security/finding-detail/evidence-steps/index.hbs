@@ -1,0 +1,67 @@
+{{#if this.hasEvidence}}
+  <div
+    local-class='steps-layout'
+    {{did-update this.resetPosition @evidence}}
+    data-test-offensiveSecurity-findingDetail-evidenceSteps
+  >
+    <div local-class='steps-main'>
+      {{#if this.currentStep}}
+        <OffensiveSecurity::FindingDetail::EvidenceItem
+          @identifier={{this.currentStep.evidence_id}}
+          @name={{or this.currentStep.tool this.currentStep.evidence_id}}
+          @surface={{this.currentStep.source}}
+          @ok={{this.currentStep.ok}}
+          @caption={{this.currentStep.summary}}
+          @code={{this.currentRecord}}
+          @codeMaxHeight='480px'
+        >
+          <:actions>
+            {{#if this.hasManySteps}}
+              <div data-test-offensiveSecurity-findingDetail-evidenceSteps-nav>
+                <OffensiveSecurity::ScanResults::GoalVerdictView::Pager
+                  @current={{this.currentPosition}}
+                  @total={{this.total}}
+                  @previousLabel={{t
+                    'offensiveSecurity.findingDetail.previousStep'
+                  }}
+                  @nextLabel={{t 'offensiveSecurity.findingDetail.nextStep'}}
+                  @singleLabel=''
+                  @onPrevious={{this.goToPrevious}}
+                  @onNext={{this.goToNext}}
+                />
+              </div>
+            {{/if}}
+          </:actions>
+        </OffensiveSecurity::FindingDetail::EvidenceItem>
+      {{/if}}
+    </div>
+
+    {{#if this.proofImage}}
+      <figure
+        local-class='proof'
+        data-test-offensiveSecurity-findingDetail-evidenceSteps-proof
+      >
+        <figcaption
+          data-test-offensiveSecurity-findingDetail-evidenceSteps-proofCaption
+        >
+          {{t 'offensiveSecurity.findingDetail.proofScreenCaption'}}
+          <span local-class='proof-step'>{{this.proofStep.evidence_id}}</span>
+        </figcaption>
+
+        <div local-class='proof-frame'>
+          <img
+            src={{this.proofImage}}
+            alt={{t 'offensiveSecurity.findingDetail.proofScreenCaption'}}
+            data-test-offensiveSecurity-findingDetail-evidenceSteps-proofImage
+          />
+        </div>
+      </figure>
+    {{/if}}
+  </div>
+{{else}}
+  <p
+    class='offsec-prose'
+    local-class='empty'
+    data-test-offensiveSecurity-findingDetail-evidenceSteps-empty
+  >{{t 'offensiveSecurity.findingDetail.noVerifierRuns'}}</p>
+{{/if}}

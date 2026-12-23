@@ -1,0 +1,43 @@
+.code-block {
+  display: flex;
+  align-items: start;
+  gap: 1em;
+  width: 100%;
+  padding: 0.875em 1em;
+  box-sizing: border-box;
+  background-color: var(--offensive-security-code-block-background-color);
+  border-radius: var(--offensive-security-code-block-border-radius);
+}
+
+.code-content {
+  flex: 1;
+  max-height: 250px;
+  margin: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  font-family: var(--offensive-security-code-block-font-family);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--offensive-security-code-block-content-color);
+  background: transparent;
+}
+
+// !important beats the AkButton outlined variant's own colours and sizing
+.copy-button {
+  flex-shrink: 0;
+  min-height: 0 !important;
+  padding: 0.14286em 0.57143em !important;
+  font-size: 0.75rem !important;
+  line-height: 1.5 !important;
+  color: var(--offensive-security-code-block-content-color) !important;
+  border: 1px solid var(--offensive-security-code-block-copy-button-border) !important;
+  border-radius: var(
+    --offensive-security-code-block-copy-button-radius
+  ) !important;
+
+  &:hover {
+    background-color: var(
+      --offensive-security-code-block-copy-button-hover-color
+    ) !important;
+  }
+}

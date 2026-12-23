@@ -8,10 +8,13 @@ export interface OffensiveSecurityFindingDetailEvidenceItemSignature {
     ok?: boolean;
     caption?: string | null;
     code?: string | null;
-    image?: string | null;
+    /** Caps the code block's height so a long script scrolls inside it. */
+    codeMaxHeight?: string;
   };
   Blocks: {
     default: [];
+    /** Controls at the end of the header row, such as a pager. */
+    actions: [];
   };
 }
 

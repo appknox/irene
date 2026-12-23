@@ -85,10 +85,7 @@
           <div local-class='finding-body'>
             {{#if (this.secret finding)}}
               <div data-test-offensiveSecurity-goalView-finding-secret>
-                <KnoxIq::CodeBlock
-                  @compact={{true}}
-                  @code={{this.secret finding}}
-                />
+                <OffensiveSecurity::CodeBlock @code={{this.secret finding}} />
               </div>
             {{/if}}
 
@@ -215,8 +212,7 @@
                 </div>
 
                 {{#if (this.places finding)}}
-                  <KnoxIq::CodeBlock
-                    @compact={{true}}
+                  <OffensiveSecurity::CodeBlock
                     @code={{this.places finding}}
                     data-test-offensiveSecurity-goalView-finding-place
                   />

@@ -23,9 +23,8 @@
           data-test-offensiveSecurity-goalView-cvss-because
         >{{@cvss.because}}</p>
       {{/if}}
-      <KnoxIq::CodeBlock
+      <OffensiveSecurity::CodeBlock
         local-class='vector'
-        @compact={{true}}
         @code={{@cvss.vector}}
         data-test-offensiveSecurity-goalView-cvss-vector
       />

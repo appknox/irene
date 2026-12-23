@@ -6221,6 +6221,21 @@ body {
     --offensive-security-color-f44336
   );
 
+  // variables for offensive-security/code-block
+  --offensive-security-code-block-background-color: var(--common-black);
+  --offensive-security-code-block-border-radius: var(--border-radius-8);
+  --offensive-security-code-block-font-family: var(--font-family-mono);
+  --offensive-security-code-block-content-color: var(
+    --knoxiq-code-block-content-color
+  );
+  --offensive-security-code-block-copy-button-border: var(
+    --knoxiq-code-block-copy-button-border
+  );
+  --offensive-security-code-block-copy-button-hover-color: var(
+    --knoxiq-code-block-copy-button-hover-color
+  );
+  --offensive-security-code-block-copy-button-radius: var(--border-radius-6);
+
   // variables for offensive-security/finding-detail
   --offensive-security-finding-detail-exploited-color: var(--error-main);
   --offensive-security-finding-detail-exploited-bg-color: var(--error-bg);
@@ -6421,6 +6436,46 @@ body {
   );
   --offensive-security-finding-detail-reproduce-steps-step-code-border: var(
     --offensive-security-finding-detail-slate-300
+  );
+
+  // variables for offensive-security/finding-detail/evidence-steps
+  --offensive-security-finding-detail-evidence-steps-border-color-1: var(
+    --border-color-1
+  );
+  --offensive-security-finding-detail-evidence-steps-border-radius-8: var(
+    --border-radius-8
+  );
+  --offensive-security-finding-detail-evidence-steps-border-radius-12: var(
+    --border-radius-12
+  );
+  --offensive-security-finding-detail-evidence-steps-background-light: var(
+    --background-light
+  );
+  --offensive-security-finding-detail-evidence-steps-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-finding-detail-evidence-steps-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-finding-detail-evidence-steps-text-disabled-color: var(
+    --text-disabled
+  );
+
+  // variables for offensive-security/finding-detail/techniques
+  --offensive-security-finding-detail-techniques-border-color-1: var(
+    --border-color-1
+  );
+  --offensive-security-finding-detail-techniques-border-radius-8: var(
+    --border-radius-8
+  );
+  --offensive-security-finding-detail-techniques-header-bg-color: var(
+    --background-light
+  );
+  --offensive-security-finding-detail-techniques-text-primary-color: var(
+    --text-primary
+  );
+  --offensive-security-finding-detail-techniques-text-secondary-color: var(
+    --text-secondary
   );
 
   // variables for upload-app/status

@@ -19,6 +19,7 @@ import type { OffsecStackFrame } from 'irene/utils/offsec-backtrace';
 import type OffsecScanAdapter from 'irene/adapters/offsec-scan';
 
 import type { ReproduceStep } from './reproduce-steps';
+import type { PresentationPanel } from './techniques';
 
 /** A `detection_backtrace` entry with its `stack` parsed into frames. */
 export interface DetectionTriggerView extends OffsecDetectionTrigger {
@@ -33,17 +34,6 @@ export interface OffsecStaticEvidence {
   detail?: string;
 }
 
-interface PresentationTechnique {
-  name: string;
-  description?: string;
-}
-
-interface PresentationPanel {
-  title: string;
-  subtitle?: string;
-  techniques?: PresentationTechnique[];
-}
-
 interface PresentationExploit {
   what_it_does?: string;
   artifact?: string;
@@ -55,7 +45,6 @@ interface FindingPresentation {
   summary?: string;
   explanation?: string;
   detected?: PresentationPanel | null;
-  bypassed?: PresentationPanel | null;
   exploit?: PresentationExploit | null;
   reproduce?: string[];
   section_notes?: Record<string, string>;
@@ -80,6 +69,8 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
 
   @tracked finding: OffsecFindingModel | null = null;
   @tracked scan: OffsecScanModel | null = null;
+  // The exploit script read from the scan artifact the exploit names.
+  @tracked artifactScript = '';
 
   constructor(
     owner: unknown,
@@ -388,16 +379,16 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     return this.presentation?.exploit ?? null;
   }
 
+  get exploitArtifactName(): string {
+    return this.presentationExploit?.artifact ?? '';
+  }
+
+  get exploitCode(): string {
+    return this.exploitScript || this.artifactScript;
+  }
+
   get detectedPanel(): PresentationPanel | null {
     return this.presentation?.detected ?? null;
-  }
-
-  get bypassedPanel(): PresentationPanel | null {
-    return this.presentation?.bypassed ?? null;
-  }
-
-  get hasTechniques() {
-    return this.detectedPanel !== null || this.bypassedPanel !== null;
   }
 
   get explanation(): string {
@@ -406,33 +397,6 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
 
   sectionNote = (key: string): string => {
     return this.presentation?.section_notes?.[key] ?? '';
-  };
-
-  // The proof screen, only on the step the finding names, and only as an inline PNG or JPEG.
-  proofImage = (item: OffsecFindingEvidence): string | null => {
-    const raw = item.metadata?.['proof_image'];
-    const named = this.presentation?.proof_evidence_id;
-
-    if (typeof raw !== 'string' || !named || item.evidence_id !== named) {
-      return null;
-    }
-
-    return /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(raw)
-      ? raw
-      : null;
-  };
-
-  // A step's record as the run wrote it, without the proof screen's base64 text.
-  stepRecord = (item: OffsecFindingEvidence): string => {
-    if (item.content) {
-      return this.formatPayload(item.content);
-    }
-
-    const rest = { ...(item.metadata ?? {}) };
-
-    delete rest['proof_image'];
-
-    return Object.keys(rest).length > 0 ? this.formatPayload(rest) : '';
   };
 
   get detectionBacktrace(): DetectionTriggerView[] {
@@ -751,32 +715,6 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     this.downloadPatchedApk.perform();
   }
 
-  formatPayload(content: unknown): string {
-    if (!content) {
-      return '';
-    }
-
-    if (typeof content === 'string') {
-      try {
-        const parsed = JSON.parse(content);
-
-        return JSON.stringify(parsed, null, 2);
-      } catch {
-        return content;
-      }
-    }
-
-    try {
-      return JSON.stringify(content, null, 2);
-    } catch {
-      if (typeof content === 'number' || typeof content === 'boolean') {
-        return String(content);
-      }
-
-      return '';
-    }
-  }
-
   @action
   handleNavigate(findingId: string): void {
     this.loadFinding.perform(findingId);
@@ -855,6 +793,49 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     }
   });
 
+  // A finding can name its script (`frida-bypass.js`) without carrying it; the text is a run artifact.
+  loadExploitScript = task({ restartable: true }, async () => {
+    this.artifactScript = '';
+
+    const name = this.exploitArtifactName;
+    const scanId = this.scanId;
+
+    if (this.exploitScript || !name || !scanId) {
+      return;
+    }
+
+    try {
+      const adapter = this.store.adapterFor(
+        'offsec-scan'
+      ) as unknown as OffsecScanAdapter;
+
+      const details = await adapter.fetchArtifactDownloadUrl(
+        'offsec-scan',
+        scanId,
+        name
+      );
+
+      const url = details?.download_url || details?.url;
+
+      if (!url) {
+        return;
+      }
+
+      const response = await this.window.fetch(url);
+
+      // The storage server's status text is not for the user; show the app's own message.
+      if (!response.ok) {
+        this.notify.error(this.intl.t('pleaseTryAgain'));
+
+        return;
+      }
+
+      this.artifactScript = await response.text();
+    } catch (error) {
+      this.notify.error(parseError(error, this.intl.t('pleaseTryAgain')));
+    }
+  });
+
   loadFinding = task(
     { drop: true },
     async (findingId: string, options?: { reload?: boolean }) => {
@@ -887,6 +868,8 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
               this.scanId
             )) as OffsecScanModel);
         }
+
+        this.loadExploitScript.perform();
       } catch (error) {
         this.notify?.error?.(parseError(error, this.intl.t('pleaseTryAgain')));
         this.goBackToScan();

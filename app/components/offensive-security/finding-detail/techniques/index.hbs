@@ -1,0 +1,69 @@
+<OffensiveSecurity::FindingDetail::Card
+  @title={{t 'offensiveSecurity.findingDetail.toolsTechniques'}}
+  @testKey='techniques'
+>
+  <:glyph><AkIcon @iconName='hexagon-outline' @size='small' /></:glyph>
+  <:default>
+    <p
+      class='offsec-prose'
+      local-class='intro'
+      data-test-offensiveSecurity-findingDetail-techniques-intro
+    >{{t 'offensiveSecurity.findingDetail.toolsTechniquesIntro'}}</p>
+
+    <div
+      local-class='panel'
+      data-test-offensiveSecurity-findingDetail-techniques-panel
+    >
+      <div local-class='panel-h'>
+        <span
+          local-class='kicker'
+          data-test-offensiveSecurity-findingDetail-techniques-kicker
+        >{{t 'offensiveSecurity.findingDetail.detectedPanel'}}</span>
+
+        <h3
+          local-class='panel-title'
+          data-test-offensiveSecurity-findingDetail-techniques-title
+        >{{@panel.title}}</h3>
+
+        {{#if @panel.subtitle}}
+          <p
+            class='offsec-prose'
+            local-class='panel-sub'
+            data-test-offensiveSecurity-findingDetail-techniques-subtitle
+          >{{@panel.subtitle}}</p>
+        {{/if}}
+      </div>
+
+      {{#if this.hasTechniques}}
+        <div local-class='panel-b'>
+          <span
+            local-class='field-label'
+            data-test-offensiveSecurity-findingDetail-techniques-listLabel
+          >{{t 'offensiveSecurity.findingDetail.techniquesImplemented'}}</span>
+
+          <ul local-class='tech-list'>
+            {{#each this.techniques as |tech|}}
+              <li
+                local-class='tech-item'
+                data-test-offensiveSecurity-findingDetail-techniques-item
+              >
+                <span
+                  local-class='tech-name'
+                  data-test-offensiveSecurity-findingDetail-techniques-itemName
+                >{{tech.name}}</span>
+
+                {{#if tech.description}}
+                  <p
+                    class='offsec-prose'
+                    local-class='tech-desc'
+                    data-test-offensiveSecurity-findingDetail-techniques-itemDescription
+                  >{{tech.description}}</p>
+                {{/if}}
+              </li>
+            {{/each}}
+          </ul>
+        </div>
+      {{/if}}
+    </div>
+  </:default>
+</OffensiveSecurity::FindingDetail::Card>

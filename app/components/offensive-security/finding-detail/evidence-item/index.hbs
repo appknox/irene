@@ -29,6 +29,11 @@
         data-test-offensiveSecurity-findingDetail-eviFail
       >{{t 'offensiveSecurity.findingDetail.evidenceFail'}}</span>
     {{/if}}
+    {{#if (has-block 'actions')}}
+      <span local-class='evi-actions'>
+        {{yield to='actions'}}
+      </span>
+    {{/if}}
   </div>
   {{#if @caption}}
     <p
@@ -36,28 +41,12 @@
       data-test-offensiveSecurity-findingDetail-eviCaption
     >{{@caption}}</p>
   {{/if}}
-  {{#if @image}}
-    <figure
-      local-class='evi-shot'
-      data-test-offensiveSecurity-findingDetail-eviShot
-    >
-      <figcaption>{{t
-          'offensiveSecurity.findingDetail.proofScreenCaption'
-        }}</figcaption>
-      <div local-class='evi-shot-frame'>
-        <img
-          src={{@image}}
-          alt={{t 'offensiveSecurity.findingDetail.proofScreenCaption'}}
-        />
-      </div>
-    </figure>
-  {{/if}}
   {{yield}}
   {{#if @code}}
     <div local-class='evi-code-wrapper'>
-      <KnoxIq::CodeBlock
-        @compact={{true}}
+      <OffensiveSecurity::CodeBlock
         @code={{@code}}
+        @maxHeight={{@codeMaxHeight}}
         data-test-offensiveSecurity-findingDetail-eviCode
       />
     </div>

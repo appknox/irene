@@ -1,0 +1,105 @@
+.intro {
+  margin: 0 0 1.14286em;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(
+    --offensive-security-finding-detail-techniques-text-secondary-color
+  );
+}
+
+.panel {
+  min-width: 0;
+  overflow: hidden;
+  // Class and method names have no spaces to break at.
+  overflow-wrap: anywhere;
+  border: 1px solid
+    var(--offensive-security-finding-detail-techniques-border-color-1);
+  border-radius: var(
+    --offensive-security-finding-detail-techniques-border-radius-8
+  );
+}
+
+.panel-h {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28571em;
+  padding: 0.85714em 1.07143em;
+  background-color: var(
+    --offensive-security-finding-detail-techniques-header-bg-color
+  );
+
+  &:not(:last-child) {
+    border-bottom: 1px solid
+      var(--offensive-security-finding-detail-techniques-border-color-1);
+  }
+}
+
+.kicker,
+.field-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(
+    --offensive-security-finding-detail-techniques-text-secondary-color
+  );
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--offensive-security-finding-detail-techniques-text-primary-color);
+}
+
+.panel-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(
+    --offensive-security-finding-detail-techniques-text-secondary-color
+  );
+}
+
+.panel-b {
+  padding: 1.07143em;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.42857em;
+}
+
+.tech-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tech-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28571em;
+  padding: 0.85714em 0;
+  border-top: 1px solid
+    var(--offensive-security-finding-detail-techniques-border-color-1);
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.tech-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--offensive-security-finding-detail-techniques-text-primary-color);
+}
+
+.tech-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(
+    --offensive-security-finding-detail-techniques-text-secondary-color
+  );
+}
