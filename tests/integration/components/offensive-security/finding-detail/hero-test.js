@@ -17,6 +17,7 @@ const SELECTORS = {
   exploitAttached:
     '[data-test-offensiveSecurity-findingDetail-exploitAttached]',
   lede: '[data-test-offensiveSecurity-findingDetail-lede]',
+  explanation: '[data-test-offensiveSecurity-findingDetail-explanation]',
 };
 
 // ─── Template ──────────────────────────────────────────────────────────────────
@@ -27,6 +28,7 @@ const TEMPLATE = hbs`
     @isVerified={{this.isVerified}}
     @isExploitAttached={{this.isExploitAttached}}
     @ledeDescription={{this.ledeDescription}}
+    @explanation={{this.explanation}}
   />
 `;
 
@@ -186,6 +188,22 @@ module(
       assert.dom(SELECTORS.exploitAttached).doesNotExist();
       assert.dom(SELECTORS.lede).doesNotExist();
       assert.dom(SELECTORS.inferred).doesNotExist();
+    });
+
+    test('it explains the protection under the lede when told what it does', async function (assert) {
+      this.setProperties({
+        finding: this.server.create('offsec-finding', { outcome: 'bypassed' }),
+        isVerified: false,
+        isExploitAttached: false,
+        ledeDescription: 'Bypassed by a hardware-breakpoint hold.',
+        explanation: 'The protection ends the app itself when a check fails.',
+      });
+
+      await render(TEMPLATE);
+
+      assert
+        .dom(SELECTORS.explanation)
+        .hasText('The protection ends the app itself when a check fails.');
     });
   }
 );

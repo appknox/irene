@@ -22,9 +22,64 @@
       @isVerified={{this.isVerified}}
       @isExploitAttached={{this.isExploitAttached}}
       @ledeDescription={{this.ledeDescription}}
+      @explanation={{this.explanation}}
     />
 
     <div local-class='content-grid'>
+      {{#if this.hasTechniques}}
+        <OffensiveSecurity::FindingDetail::Card
+          @title={{t 'offensiveSecurity.findingDetail.toolsTechniques'}}
+          @testKey='techniques'
+        >
+          <:glyph><AkIcon @iconName='hexagon-outline' @size='small' /></:glyph>
+          <:default>
+            <p
+              local-class='section-note'
+              data-test-offensiveSecurity-findingDetail-sectionNote
+            >{{t 'offensiveSecurity.findingDetail.toolsTechniquesIntro'}}</p>
+            <div local-class='tech-grid'>
+              {{#each
+                (array
+                  (hash
+                    panel=this.detectedPanel
+                    kicker='offensiveSecurity.findingDetail.detectedPanel'
+                    list='offensiveSecurity.findingDetail.techniquesImplemented'
+                  )
+                  (hash
+                    panel=this.bypassedPanel
+                    kicker='offensiveSecurity.findingDetail.bypassedPanel'
+                    list='offensiveSecurity.findingDetail.techniquesUsed'
+                  )
+                )
+                as |side|
+              }}
+                {{#if side.panel}}
+                  <div
+                    local-class='tech-panel'
+                    data-test-offensiveSecurity-findingDetail-techPanel
+                  >
+                    <p local-class='tech-kicker'>{{t side.kicker}}</p>
+                    <h3 local-class='tech-title'>{{side.panel.title}}</h3>
+                    {{#if side.panel.subtitle}}
+                      <p local-class='tech-sub'>{{side.panel.subtitle}}</p>
+                    {{/if}}
+                    <p local-class='tech-list-h'>{{t side.list}}</p>
+                    {{#each side.panel.techniques as |tech|}}
+                      <div local-class='tech-item'>
+                        <span local-class='tech-name'>{{tech.name}}</span>
+                        <span
+                          local-class='tech-desc'
+                        >{{tech.description}}</span>
+                      </div>
+                    {{/each}}
+                  </div>
+                {{/if}}
+              {{/each}}
+            </div>
+          </:default>
+        </OffensiveSecurity::FindingDetail::Card>
+      {{/if}}
+
       {{#if this.hasExploit}}
         <OffensiveSecurity::FindingDetail::Card
           @title={{t 'offensiveSecurity.findingDetail.workingExploit'}}
@@ -32,9 +87,28 @@
         >
           <:glyph><AkIcon @iconName='terminal-2' @size='small' /></:glyph>
           <:default>
+            {{#if this.presentationExploit.what_it_does}}
+              <div
+                local-class='explain'
+                data-test-offensiveSecurity-findingDetail-exploitWhat
+              >
+                <h3>{{t 'offensiveSecurity.findingDetail.whatThisDoes'}}</h3>
+                <p>{{this.presentationExploit.what_it_does}}</p>
+              </div>
+            {{/if}}
             <OffensiveSecurity::FindingDetail::EvidenceItem
-              @name={{this.exploitFileName}}
-              @surface={{t 'offensiveSecurity.findingDetail.fridaJavascript'}}
+              @name={{or
+                this.presentationExploit.artifact
+                this.exploitFileName
+              }}
+              @surface={{or
+                this.presentationExploit.language
+                (t 'offensiveSecurity.findingDetail.fridaJavascript')
+              }}
+              @caption={{if
+                this.presentationExploit.sha256
+                (concat 'sha256 ' this.presentationExploit.sha256)
+              }}
               @code={{this.exploitScript}}
             />
 
@@ -55,6 +129,12 @@
       >
         <:glyph><AkIcon @iconName='mdi:chart-line' @size='small' /></:glyph>
         <:default>
+          {{#if (this.sectionNote 'backtrace')}}
+            <p
+              local-class='section-note'
+              data-test-offensiveSecurity-findingDetail-sectionNote
+            >{{this.sectionNote 'backtrace'}}</p>
+          {{/if}}
           <div local-class='backtrace-scroll'>
             {{#unless this.hasBacktrace}}
               <p
@@ -173,6 +253,12 @@
       >
         <:glyph><AkIcon @iconName='check' @size='small' /></:glyph>
         <:default>
+          {{#if (this.sectionNote 'evidence')}}
+            <p
+              local-class='section-note'
+              data-test-offensiveSecurity-findingDetail-sectionNote
+            >{{this.sectionNote 'evidence'}}</p>
+          {{/if}}
           {{#each this.evidence as |item|}}
             <OffensiveSecurity::FindingDetail::EvidenceItem
               @identifier={{item.evidence_id}}
@@ -180,7 +266,8 @@
               @surface={{item.source}}
               @ok={{item.ok}}
               @caption={{item.summary}}
-              @code={{this.formatPayload (or item.content item.metadata)}}
+              @image={{this.proofImage item}}
+              @code={{this.stepRecord item}}
             />
           {{else}}
             <div

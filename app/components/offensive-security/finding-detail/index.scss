@@ -87,3 +87,93 @@
   font-size: 13px;
   color: var(--offensive-security-finding-detail-text-secondary-color);
 }
+
+.section-note {
+  margin: 0 0 0.75rem;
+  color: var(--offensive-security-finding-detail-text-secondary-color);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.tech-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  // Class and method names have no spaces to break at.
+  overflow-wrap: anywhere;
+  padding: 1rem;
+  border: 1px solid var(--offensive-security-finding-detail-border-color-1);
+  border-radius: 8px;
+  background-color: var(--offensive-security-finding-detail-background-light);
+}
+
+.tech-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--offensive-security-finding-detail-text-secondary-color);
+}
+
+.tech-title {
+  margin: 0;
+  font-size: 16px;
+  color: var(--offensive-security-finding-detail-text-primary-color);
+}
+
+.tech-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--offensive-security-finding-detail-text-secondary-color);
+}
+
+.tech-list-h {
+  margin: 0.5rem 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--offensive-security-finding-detail-text-secondary-color);
+}
+
+.tech-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--offensive-security-finding-detail-border-color-1);
+}
+
+.tech-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--offensive-security-finding-detail-text-primary-color);
+}
+
+.tech-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--offensive-security-finding-detail-text-secondary-color);
+}
+
+.explain {
+  margin-bottom: 1rem;
+
+  h3 {
+    margin: 0 0 0.25rem;
+    font-size: 14px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--offensive-security-finding-detail-text-secondary-color);
+  }
+}

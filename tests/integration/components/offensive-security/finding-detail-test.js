@@ -68,6 +68,11 @@ const SELECTORS = {
   mitreCode: '[data-test-offensiveSecurity-findingDetail-mitreCode]',
   mitreName: '[data-test-offensiveSecurity-findingDetail-mitreName]',
   businessRisk: '[data-test-offensiveSecurity-findingDetail-businessRisk]',
+  techPanel: '[data-test-offensiveSecurity-findingDetail-techPanel]',
+  sectionNote: '[data-test-offensiveSecurity-findingDetail-sectionNote]',
+  exploitWhat: '[data-test-offensiveSecurity-findingDetail-exploitWhat]',
+  explanation: '[data-test-offensiveSecurity-findingDetail-explanation]',
+  eviShot: '[data-test-offensiveSecurity-findingDetail-eviShot]',
 };
 
 // ─── Template ──────────────────────────────────────────────────────────────────
@@ -698,6 +703,239 @@ module(
       assert
         .dom(SELECTORS.noEvidence, card)
         .hasText(t('offensiveSecurity.findingDetail.noVerifierRuns'));
+    });
+
+    // ─── Presentation from the run ─────────────────────────────────────────────
+
+    test('it renders the finding as the run explained it', async function (assert) {
+      const finding = this.server.create('offsec-finding', {
+        signature_id: 'ios-self-termination-kill',
+        outcome: 'bypassed',
+        detail: {
+          presentation: {
+            summary: 'Bypassed by a hardware-breakpoint hold.',
+            explanation: 'The protection ends the app itself.',
+            detected: {
+              title: 'Acme Shield',
+              subtitle: 'Named by the agent.',
+              techniques: [
+                { name: 'Self-termination', description: 'Ends the app.' },
+              ],
+            },
+            bypassed: {
+              title: 'Frida gadget',
+              subtitle: 'This check fell to hold_kill_site:Guard#1.',
+              techniques: [
+                {
+                  name: 'Hardware-breakpoint hold',
+                  description: 'Returns early.',
+                },
+              ],
+            },
+            exploit: {
+              what_it_does: 'The script holds the kill routine in Guard.',
+              artifact: 'frida-bypass.js',
+              language: 'Frida · JavaScript',
+              sha256: 'ab12',
+            },
+            reproduce: [
+              'Install the app.',
+              'Load frida-bypass.js.',
+              'Cold-launch the app.',
+            ],
+            section_notes: {
+              backtrace: 'No call stack: held by breakpoint.',
+              evidence: 'One step per entry.',
+            },
+          },
+        },
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      assert
+        .dom(SELECTORS.lede)
+        .hasText('Bypassed by a hardware-breakpoint hold.');
+      assert
+        .dom(SELECTORS.explanation)
+        .hasText('The protection ends the app itself.');
+
+      const panels = findAll(SELECTORS.techPanel);
+      assert.strictEqual(panels.length, 2);
+      assert.dom(panels[0]).containsText('Acme Shield');
+      assert.dom(panels[1]).containsText('hold_kill_site:Guard#1');
+
+      const exploit = find(SELECTORS.card('exploit'));
+      assert
+        .dom(SELECTORS.exploitWhat, exploit)
+        .containsText('holds the kill routine in Guard');
+      assert.dom(SELECTORS.eviName, exploit).hasText('frida-bypass.js');
+      assert.dom(SELECTORS.eviCaption, exploit).hasText('sha256 ab12');
+
+      const steps = findAll(SELECTORS.reproduceStep);
+      assert.strictEqual(steps.length, 3);
+      assert.dom(steps[2]).containsText('Cold-launch the app.');
+      assert.dom(SELECTORS.reproduceStepCode).doesNotExist();
+
+      const notes = findAll(SELECTORS.sectionNote).map((n) =>
+        n.textContent.trim()
+      );
+      assert.ok(notes.includes('No call stack: held by breakpoint.'));
+      assert.ok(notes.includes('One step per entry.'));
+    });
+
+    test('it shows an inline proof image and refuses any other source', async function (assert) {
+      const evidence = [
+        {
+          evidence_id: 'E1',
+          tool: 'hold_kill_site',
+          ok: true,
+          summary: 'cleared',
+          metadata: { proof_image: 'data:image/png;base64,iVBORw0KGgo=' },
+        },
+        {
+          evidence_id: 'E2',
+          tool: 'frida_script',
+          ok: true,
+          summary: 'cleared',
+          metadata: { proof_image: 'javascript:alert(1)' },
+        },
+      ];
+
+      const inline = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: { presentation: { proof_evidence_id: 'E1' } },
+        evidence,
+      });
+
+      this.set('findingId', String(inline.id));
+
+      await render(TEMPLATE);
+
+      assert.strictEqual(findAll(SELECTORS.eviShot).length, 1);
+      assert
+        .dom(`${SELECTORS.eviShot} img`)
+        .hasAttribute('src', 'data:image/png;base64,iVBORw0KGgo=');
+
+      const other = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: { presentation: { proof_evidence_id: 'E2' } },
+        evidence,
+      });
+
+      this.set('findingId', String(other.id));
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.eviShot).doesNotExist();
+    });
+
+    test('it wraps a long class name inside its techniques panel', async function (assert) {
+      const name = `reaction-activity ${'com.example.app.ui.common.overlays.'.repeat(6)}ErrorActivity`;
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: {
+          presentation: {
+            detected: {
+              title: 'Runtime protection',
+              subtitle: `Watched running at ${name}.`,
+              techniques: [{ name, description: name }],
+            },
+          },
+        },
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      const [panel] = findAll(SELECTORS.techPanel);
+
+      assert.ok(
+        panel.scrollWidth <= panel.clientWidth,
+        `the panel's content (${panel.scrollWidth}px) fits its width (${panel.clientWidth}px)`
+      );
+    });
+
+    test('it keeps the proof image out of the step record', async function (assert) {
+      const image = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+      const finding = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: { presentation: { proof_evidence_id: 'E1' } },
+        evidence: [
+          {
+            evidence_id: 'E1',
+            tool: 'hold_kill_site',
+            ok: true,
+            summary: 'cleared',
+            content: '',
+            metadata: { check: 'hold_kill_site:Guard#1', proof_image: image },
+          },
+          {
+            evidence_id: 'E2',
+            tool: 'frida_hook',
+            ok: true,
+            summary: 'cleared',
+            content: '',
+            metadata: { proof_image: image },
+          },
+        ],
+      });
+
+      this.set('findingId', String(finding.id));
+
+      await render(TEMPLATE);
+
+      const codes = findAll(SELECTORS.eviCode);
+
+      assert.strictEqual(codes.length, 1);
+      assert.dom(codes[0]).containsText('hold_kill_site:Guard#1');
+      assert.dom(codes[0]).doesNotContainText('base64');
+    });
+
+    test('it shows the proof screen only on the step the finding names', async function (assert) {
+      const shot = (id) => ({
+        evidence_id: id,
+        tool: 'hold_kill_site',
+        ok: true,
+        summary: 'cleared',
+        metadata: { proof_image: `data:image/png;base64,${id}AAAA` },
+      });
+
+      const named = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: { presentation: { proof_evidence_id: 'E2' } },
+        evidence: [shot('E1'), shot('E2')],
+      });
+
+      this.set('findingId', String(named.id));
+
+      await render(TEMPLATE);
+
+      const shots = findAll(SELECTORS.eviShot);
+
+      assert.strictEqual(shots.length, 1);
+      assert
+        .dom(
+          SELECTORS.eviId,
+          shots[0].closest('[data-test-offensiveSecurity-findingDetail-evi]')
+        )
+        .hasText('E2');
+
+      // A finding that names no proof, such as a check the app ignored, shows none.
+      const unnamed = this.server.create('offsec-finding', {
+        outcome: 'bypassed',
+        detail: { presentation: { summary: 'The check ran.' } },
+        evidence: [shot('E1')],
+      });
+
+      this.set('findingId', String(unnamed.id));
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.eviShot).doesNotExist();
     });
   }
 );

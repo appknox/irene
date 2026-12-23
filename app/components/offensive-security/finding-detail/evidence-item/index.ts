@@ -8,6 +8,7 @@ export interface OffensiveSecurityFindingDetailEvidenceItemSignature {
     ok?: boolean;
     caption?: string | null;
     code?: string | null;
+    image?: string | null;
   };
   Blocks: {
     default: [];

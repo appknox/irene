@@ -8,6 +8,7 @@ export interface OffensiveSecurityFindingDetailHeroSignature {
     isVerified: boolean;
     isExploitAttached: boolean;
     ledeDescription: string;
+    explanation?: string;
   };
 }
 
