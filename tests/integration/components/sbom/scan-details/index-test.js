@@ -853,21 +853,6 @@ module('Integration | Component | sbom/scan-details', function (hooks) {
       }
     );
 
-    test('insights asks for reachable components first, Complete keeps the default order', async function (assert) {
-      this.queryParams = { ...this.queryParams, view_type: 'list' };
-
-      await render(TEMPLATE);
-
-      assert.strictEqual(
-        this.requests.at(-1).ordering,
-        'reachability_rank,-vulnerabilities_count'
-      );
-
-      await clickTab(selectors.completeTab);
-
-      assert.strictEqual(this.requests.at(-1).ordering, undefined);
-    });
-
     test('it hides the tabs when reachability did not run', async function (assert) {
       this.sbomFile.reachabilityStatus = null;
       this.queryParams = { ...this.queryParams, tab: 'complete' };
