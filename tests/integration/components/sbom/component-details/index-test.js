@@ -51,4 +51,32 @@ module('Integration | Component | sbom/component-details', function (hooks) {
 
     assert.dom('[data-test-sbomComponentDetails-tab="overview"]').exists();
   });
+
+  test.each(
+    'it shows a readable title',
+    [
+      ['cocoapods::Zip', 'Zip', 'cocoapods : Zip'],
+      [
+        'swift::github.com/apollographql/apollo-ios',
+        'apollo-ios',
+        'swift::github.com/apollographql : apollo-ios',
+      ],
+      [
+        'maven::com.google.guava:guava',
+        'guava',
+        'maven::com.google.guava : guava',
+      ],
+    ],
+    async function (assert, [bomRef, name, title]) {
+      this.sbomComponent.setProperties({ bomRef, name });
+
+      await render(hbs`
+        <Sbom::ComponentDetails @sbomComponent={{this.sbomComponent}} />
+      `);
+
+      assert
+        .dom('[data-test-sbomComponentDetails-headerTitleValue]')
+        .hasText(title);
+    }
+  );
 });

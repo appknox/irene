@@ -11,6 +11,7 @@ import type RouterService from '@ember/routing/router-service';
 import type { DS } from 'ember-data';
 import type IntlService from 'ember-intl/services/intl';
 
+import { purlLabel } from 'irene/utils/bom-ref';
 import type SbomProjectModel from 'irene/models/sbom-project';
 import type SbomComponentModel from 'irene/models/sbom-component';
 import type SbomFileModel from 'irene/models/sbom-file';
@@ -366,21 +367,11 @@ export default class SbomScanDetailsComponentTreeComponent extends Component<Sbo
     parentKey?: string
   ) {
     return components.map((item: SbomComponentModel, index) => {
-      // Extract parts from bomRef
-      const bomRefParts = item.bomRef.split(':').filter(Boolean);
-      const ecosystem = bomRefParts[0] || 'generic';
-      const group = bomRefParts.length === 3 ? bomRefParts[1] : ''; // Present only in 3-part bomRef
-
-      // Construct PURL
-      const groupPrefix = group ? `${group}/` : '';
-      const versionSuffix = item.version ? `@${item.version}` : '';
-      const purl = `pkg:${ecosystem}/${groupPrefix}${item.name}${versionSuffix}`;
-
       return {
         // For root components, use just the ID
         // For children, chain the new ID to the parent's full path
         key: parentKey ? `${parentKey}:${item.id}` : item.id.toString(),
-        label: purl,
+        label: purlLabel(item),
         dataObject: {
           name: item.name,
           bomRef: item.bomRef,

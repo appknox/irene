@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { service } from '@ember/service';
 import type IntlService from 'ember-intl/services/intl';
 
+import { componentTitle } from 'irene/utils/bom-ref';
 import type SbomComponentModel from 'irene/models/sbom-component';
 
 export interface SbomComponentDetailsSignature {
@@ -32,11 +33,9 @@ export default class SbomComponentDetailsComponent extends Component<SbomCompone
   }
 
   get componentName() {
-    const bomRef = this.args.sbomComponent?.bomRef;
+    const component = this.args.sbomComponent;
 
-    const truncatedBomRef = bomRef?.substring(0, bomRef.lastIndexOf(':'));
-
-    return `${truncatedBomRef}  :  ${this.args.sbomComponent?.name}`;
+    return component ? componentTitle(component) : '';
   }
 
   get tabs() {

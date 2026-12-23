@@ -7,6 +7,7 @@ import type Store from 'ember-data/store';
 import type IntlService from 'ember-intl/services/intl';
 import type RouterService from '@ember/routing/router-service';
 
+import { purlLabel } from 'irene/utils/bom-ref';
 import type SbomComponentModel from 'irene/models/sbom-component';
 import type { AkTreeNodeProps } from '../../scan-details';
 
@@ -140,14 +141,7 @@ export default class SbomComponentDetailsOverviewComponent extends Component<Sbo
 
   @action
   getLabel(item: SbomComponentModel) {
-    const bomRefParts = item.bomRef.split(':').filter(Boolean);
-    const ecosystem = bomRefParts[0] || 'generic';
-    const group = bomRefParts.length === 3 ? bomRefParts[1] : '';
-    const groupPrefix = group ? `${group}/` : '';
-    const versionSuffix = item.version ? `@${item.version}` : '';
-    const purl = `pkg:${ecosystem}/${groupPrefix}${item.name}${versionSuffix}`;
-
-    return purl;
+    return purlLabel(item);
   }
 
   verifyParentId = task(async () => {
