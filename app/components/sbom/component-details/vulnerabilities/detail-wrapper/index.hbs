@@ -120,31 +120,36 @@
           </AkTypography>
 
           <AkList local-class='vulnerability-reference-list' as |akl|>
-            <akl.listItem @noGutters={{true}}>
-              <AkStack
-                data-test-sbomComponentVulnerabilities-detailSourceText
-                @alignItems='center'
-                @spacing='0.5'
-              >
-                <AkTypography @tag='span'>
-                  {{@sbomVulnerabilityAudit.sbVulnerability.sourceName}}
-                  -
-                </AkTypography>
-
-                <AkButton
-                  data-test-sbomComponentVulnerabilities-detailSourceLink
-                  @tag='a'
-                  @variant='text'
-                  @color='primary'
-                  @underline='always'
-                  href={{@sbomVulnerabilityAudit.sbVulnerability.sourceUrl}}
-                  target='_blank'
-                  rel='noopener noreferrer'
+            {{#each
+              @sbomVulnerabilityAudit.sbVulnerability.advisoryLinks
+              as |link|
+            }}
+              <akl.listItem @noGutters={{true}}>
+                <AkStack
+                  data-test-sbomComponentVulnerabilities-detailSourceText
+                  @alignItems='center'
+                  @spacing='0.5'
                 >
-                  {{@sbomVulnerabilityAudit.sbVulnerability.sourceUrl}}
-                </AkButton>
-              </AkStack>
-            </akl.listItem>
+                  <AkTypography @tag='span'>
+                    {{link.name}}
+                    -
+                  </AkTypography>
+
+                  <AkButton
+                    data-test-sbomComponentVulnerabilities-detailSourceLink
+                    @tag='a'
+                    @variant='text'
+                    @color='primary'
+                    @underline='always'
+                    href={{link.url}}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
+                    {{link.label}}
+                  </AkButton>
+                </AkStack>
+              </akl.listItem>
+            {{/each}}
           </AkList>
         </AkStack>
       {{/if}}

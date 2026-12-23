@@ -16,6 +16,8 @@ const selectors = {
   versions:
     '[data-test-sbomComponentVulnerabilities-affectedFixedVersionTitle]',
   source: '[data-test-sbomComponentVulnerabilities-detailSourceTitle]',
+  sourceText: '[data-test-sbomComponentVulnerabilities-detailSourceText]',
+  sourceLink: '[data-test-sbomComponentVulnerabilities-detailSourceLink]',
 };
 
 const sectionsTemplate = hbs`
@@ -258,6 +260,85 @@ module(
         assert.dom(selectors.versions).doesNotExist();
         assert.dom(selectors.source).doesNotExist();
         assert.dom(selectors.reachability).exists();
+      });
+    });
+
+    module('source links', function (nestedHooks) {
+      nestedHooks.beforeEach(function () {
+        const store = this.owner.lookup('service:store');
+
+        this.showReachability = false;
+
+        this.pushVulnerability = (overrides) => {
+          const audit = this.server.create('sbom-vulnerability-audit');
+
+          audit.update({
+            sb_vulnerability: { ...audit.sb_vulnerability, ...overrides },
+          });
+
+          this.sbomVulnerabilityAudit = store.push(
+            store.normalize('sbom-vulnerability-audit', audit.toJSON())
+          );
+        };
+      });
+
+      test('it links to both GitHub and NVD when the advisory is in both', async function (assert) {
+        this.pushVulnerability({
+          vulnerability_id: 'GHSA-qr3x-v97p-42xw',
+          source_name: 'GitHub Security Advisory',
+          source_url: 'https://github.com/advisories',
+          advisories: [
+            { title: 'CVE: CVE-2013-4437', url: 'CVE: CVE-2013-4437' },
+          ],
+        });
+
+        await render(sectionsTemplate);
+
+        assert.dom(selectors.sourceLink).exists({ count: 2 });
+
+        const texts = this.element.querySelectorAll(selectors.sourceText);
+        const links = this.element.querySelectorAll(selectors.sourceLink);
+
+        assert
+          .dom(texts[0])
+          .hasText('GitHub Security Advisory - GHSA-qr3x-v97p-42xw');
+
+        assert
+          .dom(links[0])
+          .hasAttribute(
+            'href',
+            'https://github.com/advisories/GHSA-qr3x-v97p-42xw'
+          );
+
+        assert.dom(texts[1]).hasText('NVD - CVE-2013-4437');
+
+        assert
+          .dom(links[1])
+          .hasAttribute(
+            'href',
+            'https://nvd.nist.gov/vuln/detail/CVE-2013-4437'
+          );
+      });
+
+      test('it links only to NVD for an NVD-only advisory', async function (assert) {
+        this.pushVulnerability({
+          vulnerability_id: 'CVE-2012-2969',
+          source_name: 'NVD',
+          source_url: 'https://nvd.nist.gov',
+          advisories: [],
+        });
+
+        await render(sectionsTemplate);
+
+        assert.dom(selectors.sourceLink).exists({ count: 1 });
+        assert.dom(selectors.sourceText).hasText('NVD - CVE-2012-2969');
+
+        assert
+          .dom(selectors.sourceLink)
+          .hasAttribute(
+            'href',
+            'https://nvd.nist.gov/vuln/detail/CVE-2012-2969'
+          );
       });
     });
   }
