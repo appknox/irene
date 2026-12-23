@@ -1,0 +1,47 @@
+<OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup
+  @kind='businessRisks'
+  @verdict={{if
+    this.isAppExploited
+    (t 'offensiveSecurity.runOutcome.appExploited')
+    (t 'offensiveSecurity.runOutcome.notExploited')
+  }}
+  @summary={{t
+    'offensiveSecurity.runOutcome.businessRisksSummary'
+    exploited=this.exploited
+    total=this.total
+  }}
+  @linkLabel={{if
+    this.isAppExploited
+    (t 'offensiveSecurity.runOutcome.seeDetails.exploited')
+    (t 'offensiveSecurity.runOutcome.seeDetails.tested')
+  }}
+  @onLinkClick={{@onSeeDetails}}
+>
+  <:bar>
+    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::BarSegment
+      @key='exploited'
+      @tone='bad'
+      @count={{this.exploited}}
+    />
+    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::BarSegment
+      @key='notExploited'
+      @tone='ok'
+      @count={{this.notExploited}}
+    />
+  </:bar>
+
+  <:legend>
+    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::LegendItem
+      @key='exploited'
+      @tone='bad'
+      @label={{t 'offensiveSecurity.verdict.exploited'}}
+      @count={{this.exploited}}
+    />
+    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::LegendItem
+      @key='notExploited'
+      @tone='ok'
+      @label={{t 'offensiveSecurity.runOutcome.notExploited'}}
+      @count={{this.notExploited}}
+    />
+  </:legend>
+</OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup>

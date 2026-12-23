@@ -21,9 +21,6 @@ export default class AuthenticatedOffensiveSecurityIndexController extends Contr
       scan_platform: { type: 'string' as const },
     },
     {
-      scan_resilience: { type: 'string' as const },
-    },
-    {
       scan_status: { type: 'string' as const },
     },
     {
@@ -41,7 +38,6 @@ export default class AuthenticatedOffensiveSecurityIndexController extends Contr
   scan_offset = 0;
   scan_query = '';
   scan_platform = 'all';
-  scan_resilience = 'all';
   scan_status = 'all';
   scan_type = 'all';
   scan_sort = 'desc';

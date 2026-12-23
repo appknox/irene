@@ -1,0 +1,26 @@
+.outcome-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.57143em 1.14286em;
+  padding: 0.71429em 1.14286em;
+  border-bottom: 1px solid
+    var(--offensive-security-attack-runs-outcome-legend-border-color);
+  font-size: 13px;
+  color: var(--offensive-security-attack-runs-outcome-legend-text-color);
+}
+
+.legend-title {
+  font-weight: 600;
+  color: var(--offensive-security-attack-runs-outcome-legend-title-color);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42857em;
+}
+
+.legend-count {
+  margin-left: auto;
+}

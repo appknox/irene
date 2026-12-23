@@ -1,12 +1,13 @@
 import { module, test } from 'qunit';
 import { setupTest } from 'ember-qunit';
+import { setupMirage } from 'ember-cli-mirage/test-support';
 
 import ENUMS from 'irene/enums';
-
-const SCAN_STATUS = ENUMS.OFFSEC_SCAN_STATUS;
+import { OffsecResilienceOutcomeEnum } from 'irene/models/offsec-scan';
 
 module('Unit | Model | offsec-scan', function (hooks) {
   setupTest(hooks);
+  setupMirage(hooks);
 
   hooks.beforeEach(function () {
     this.store = this.owner.lookup('service:store');
@@ -38,55 +39,53 @@ module('Unit | Model | offsec-scan', function (hooks) {
     assert.strictEqual(scan.displayName, 'scan 42');
   });
 
-  // ─── resilienceClass boundaries ────────────────────────────────────────────
+  // ─── resilienceOutcome ─────────────────────────────────────────────────────
 
-  test('resilienceClass buckets the score at each boundary', function (assert) {
-    const cases = [
-      { score: 0, expected: 'weak' },
-      { score: 39, expected: 'weak' },
-      { score: 40, expected: 'medium' },
-      { score: 67, expected: 'medium' },
-      { score: 79, expected: 'medium' },
-      { score: 80, expected: 'strong' },
-      { score: 91, expected: 'strong' },
-      { score: 94, expected: 'strong' },
-      { score: 95, expected: 'very-strong' },
-      { score: 100, expected: 'very-strong' },
-    ];
-
-    assert.expect(cases.length);
-
-    cases.forEach(({ score, expected }) => {
-      const scan = this.store.createRecord('offsec-scan', {
-        overallResilience: score,
-      });
-
-      assert.strictEqual(
-        scan.resilienceClass,
-        expected,
-        `${score} is ${expected}`
+  test.each(
+    'resilienceOutcome follows the protection counters',
+    [
+      [
+        {
+          protections_detected: 4,
+          protections_bypassed: 1,
+          findings_assessed: 2,
+        },
+        OffsecResilienceOutcomeEnum.BREACHED,
+      ],
+      [
+        {
+          protections_detected: 4,
+          protections_bypassed: 0,
+          findings_assessed: 4,
+        },
+        OffsecResilienceOutcomeEnum.HELD,
+      ],
+      [
+        {
+          protections_detected: 3,
+          protections_bypassed: 0,
+          findings_assessed: 0,
+        },
+        OffsecResilienceOutcomeEnum.UNTESTED,
+      ],
+      [
+        {
+          protections_detected: 0,
+          protections_bypassed: 0,
+          findings_assessed: 0,
+        },
+        null,
+      ],
+    ],
+    function (assert, [counters, expected]) {
+      const record = this.server.create('offsec-scan', counters);
+      const scan = this.store.push(
+        this.store.normalize('offsec-scan', record.toJSON())
       );
-    });
-  });
 
-  test('resilienceClass is unknown without a score', function (assert) {
-    const scan = this.store.createRecord('offsec-scan', {
-      overallResilience: null,
-    });
-
-    assert.strictEqual(scan.resilienceClass, 'unknown');
-  });
-
-  test('resilienceClass ignores the API band', function (assert) {
-    // The band vocabulary (very_strong) does not match the derived one, so the
-    // score must win or the pill's number and word could disagree.
-    const scan = this.store.createRecord('offsec-scan', {
-      overallResilience: 40,
-      resilienceBand: 'very_strong',
-    });
-
-    assert.strictEqual(scan.resilienceClass, 'medium');
-  });
+      assert.strictEqual(scan.resilienceOutcome, expected);
+    }
+  );
 
   // ─── protectionsResisted ───────────────────────────────────────────────────
 
@@ -124,29 +123,6 @@ module('Unit | Model | offsec-scan', function (hooks) {
     const scan = this.store.createRecord('offsec-scan', {});
 
     assert.strictEqual(scan.protectionsResisted, 0);
-  });
-
-  // ─── hasResilience ─────────────────────────────────────────────────────────
-
-  test('hasResilience is true only for a completed scoring run', function (assert) {
-    const completed = this.store.createRecord('offsec-scan', {
-      status: SCAN_STATUS.COMPLETED,
-      overallResilience: 67,
-    });
-
-    const running = this.store.createRecord('offsec-scan', {
-      status: SCAN_STATUS.RUNNING,
-      overallResilience: 67,
-    });
-
-    const unscored = this.store.createRecord('offsec-scan', {
-      status: SCAN_STATUS.COMPLETED,
-      overallResilience: null,
-    });
-
-    assert.true(completed.hasResilience);
-    assert.false(running.hasResilience);
-    assert.false(unscored.hasResilience);
   });
 
   // ─── Date ──────────────────────────────────────────────────────────────────
@@ -263,53 +239,6 @@ module('Unit | Model | offsec-scan', function (hooks) {
     });
 
     assert.strictEqual(scan.displayErrorMessage, null);
-  });
-
-  // ─── riskClass ─────────────────────────────────────────────────────────────
-
-  test('riskClass returns lowercase rating when valid', function (assert) {
-    const scan = this.store.createRecord('offsec-scan', {
-      status: SCAN_STATUS.COMPLETED,
-      riskRating: 'HIGH',
-    });
-
-    assert.strictEqual(scan.riskClass, 'high');
-  });
-
-  test('riskClass returns not_assessed for completed scan with empty riskRating', function (assert) {
-    const scan = this.store.createRecord('offsec-scan', {
-      status: SCAN_STATUS.COMPLETED,
-      riskRating: '',
-    });
-
-    assert.strictEqual(scan.riskClass, 'not_assessed');
-  });
-
-  test('riskClass returns not_assessed for failed scan with empty riskRating', function (assert) {
-    const scan = this.store.createRecord('offsec-scan', {
-      status: SCAN_STATUS.FAILED,
-      riskRating: '',
-    });
-
-    assert.strictEqual(scan.riskClass, 'not_assessed');
-  });
-
-  test('riskClass returns unknown for running scan with empty riskRating', function (assert) {
-    const scan = this.store.createRecord('offsec-scan', {
-      status: SCAN_STATUS.RUNNING,
-      riskRating: '',
-    });
-
-    assert.strictEqual(scan.riskClass, 'unknown');
-  });
-
-  test('riskClass returns rating for failed scan when riskRating is provided', function (assert) {
-    const scan = this.store.createRecord('offsec-scan', {
-      status: SCAN_STATUS.FAILED,
-      riskRating: 'LOW',
-    });
-
-    assert.strictEqual(scan.riskClass, 'low');
   });
 
   // ─── pentestGoals & hasPentestResult ──────────────────────────────────────

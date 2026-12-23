@@ -1,0 +1,7 @@
+{{#if this.isDrawn}}
+  <span
+    local-class='bar-segment tone-{{@tone}}'
+    {{style flexGrow=(concat @count)}}
+    data-test-offensiveSecurity-outcomeGroupBarSegment={{@key}}
+  ></span>
+{{/if}}

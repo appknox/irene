@@ -212,13 +212,6 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
     return VERDICTS.includes(verdict) ? verdict : 'none';
   }
 
-  /** Everything held, inferred holds included, for the totals line. */
-  get heldTotal(): number {
-    const { held, held_inferred } = this.postureCounts;
-
-    return held + held_inferred;
-  }
-
   /** Defenses that were present but never put to a bypass attempt, once the run is over. */
   get showBypassNote(): boolean {
     const { triggered, untested } = this.postureCounts;

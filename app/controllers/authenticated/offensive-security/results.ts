@@ -6,14 +6,16 @@ import type IntlService from 'ember-intl/services/intl';
 
 import type { AkBreadcrumbsItemProps } from 'irene/services/ak-breadcrumbs';
 import type OffsecScanModel from 'irene/models/offsec-scan';
+import type { RunResultsTabKey } from 'irene/components/offensive-security/run-results';
 
 export default class AuthenticatedOffensiveSecurityResultsController extends Controller {
   @service declare intl: IntlService;
 
-  queryParams = ['goal', 'view'];
+  queryParams = ['goal', 'view', 'tab'];
 
   @tracked goal: string | null = null;
   @tracked view: string | null = null;
+  @tracked tab: RunResultsTabKey | null = null;
 
   declare model: OffsecScanModel;
 
@@ -67,5 +69,10 @@ export default class AuthenticatedOffensiveSecurityResultsController extends Con
   @action
   handleViewParamChange(view: string | null): void {
     this.view = view;
+  }
+
+  @action
+  handleTabParamChange(tab: RunResultsTabKey): void {
+    this.tab = tab;
   }
 }

@@ -227,10 +227,13 @@
         </div>
 
         <div local-class='run-card-header-actions'>
-          <OffensiveSecurity::StatusChip
-            @scan={{this.scan}}
-            @bordered={{true}}
-          />
+          {{! The outcome card carries the status once it shows }}
+          {{#unless this.showSummary}}
+            <OffensiveSecurity::StatusChip
+              @scan={{this.scan}}
+              @bordered={{true}}
+            />
+          {{/unless}}
         </div>
       </div>
 

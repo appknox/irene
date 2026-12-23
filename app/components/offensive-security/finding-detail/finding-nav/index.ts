@@ -94,6 +94,10 @@ export default class OffensiveSecurityFindingDetailFindingNavComponent extends C
     return this.findingList.findIndex((f) => String(f.id) === currentId);
   }
 
+  get hasPosition(): boolean {
+    return this.currentFindingIndex >= 0;
+  }
+
   get isFirstFinding(): boolean {
     return this.currentFindingIndex <= 0;
   }
@@ -110,21 +114,8 @@ export default class OffensiveSecurityFindingDetailFindingNavComponent extends C
     return this.findingList.length;
   }
 
-  get findingPositionOptions(): { value: number; label: string }[] {
-    return this.findingList.map((_, index) => ({
-      value: index,
-      label: String(index + 1).padStart(2, '0'),
-    }));
-  }
-
-  get selectedFindingPosition() {
-    return this.findingPositionOptions.find(
-      (option) => option.value === this.currentFindingIndex
-    );
-  }
-
-  get totalFindingsLabel(): string {
-    return String(this.totalFindingsCount).padStart(2, '0');
+  get currentFindingPosition(): number {
+    return this.currentFindingIndex + 1;
   }
 
   goToFindingAt(index: number): void {
@@ -159,13 +150,6 @@ export default class OffensiveSecurityFindingDetailFindingNavComponent extends C
     }
 
     this.goToFindingAt(this.currentFindingIndex + 1);
-  }
-
-  @action
-  handleFindingJump(option: { value: number; label: string }): void {
-    if (option.value !== this.currentFindingIndex) {
-      this.goToFindingAt(option.value);
-    }
   }
 }
 

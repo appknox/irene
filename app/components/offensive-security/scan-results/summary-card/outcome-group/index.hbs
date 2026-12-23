@@ -1,0 +1,52 @@
+<div
+  local-class='outcome-group'
+  data-test-offensiveSecurity-outcomeGroup={{@kind}}
+>
+  <h4
+    local-class='outcome-verdict'
+    data-test-offensiveSecurity-outcomeGroup-verdict
+  >
+    {{@verdict}}
+  </h4>
+
+  <p
+    class='offsec-prose'
+    local-class='outcome-summary'
+    data-test-offensiveSecurity-outcomeGroup-summary
+  >
+    {{@summary}}
+  </p>
+
+  <div
+    local-class='outcome-bar'
+    aria-hidden='true'
+    data-test-offensiveSecurity-outcomeGroup-bar
+  >
+    {{yield to='bar'}}
+  </div>
+
+  <ul
+    class='offsec-prose'
+    local-class='outcome-legend'
+    data-test-offensiveSecurity-outcomeGroup-legend
+  >
+    {{yield to='legend'}}
+  </ul>
+
+  <AkButton
+    @variant='text'
+    @color='primary'
+    @underline='none'
+    @typographyVariant='body2'
+    @typographyFontWeight='bold'
+    local-class='outcome-link'
+    {{on 'click' @onLinkClick}}
+    data-test-offensiveSecurity-outcomeGroup-link
+  >
+    <:default>{{@linkLabel}}</:default>
+
+    <:rightIcon>
+      <AkIcon @iconName='arrow-forward' @size='small' />
+    </:rightIcon>
+  </AkButton>
+</div>

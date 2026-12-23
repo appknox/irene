@@ -1,0 +1,86 @@
+<div
+  class='offsec-prose'
+  local-class='outcome-legend'
+  data-test-offensiveSecurity-outcomeLegend
+  ...attributes
+>
+  <span
+    local-class='legend-title'
+    data-test-offensiveSecurity-outcomeLegend-title
+  >{{t 'offensiveSecurity.runOutcome.legend.title'}}</span>
+
+  <span
+    local-class='legend-item'
+    data-test-offensiveSecurity-outcomeLegend-item='appExploited'
+  >
+    <OffensiveSecurity::AttackRuns::OutcomeChip
+      @tone='bad'
+      @iconName='target'
+      aria-hidden='true'
+    />
+    <span data-test-offensiveSecurity-outcomeLegend-label>
+      {{t 'offensiveSecurity.runOutcome.appExploited'}}
+    </span>
+  </span>
+
+  <span
+    local-class='legend-item'
+    data-test-offensiveSecurity-outcomeLegend-item='notExploited'
+  >
+    <OffensiveSecurity::AttackRuns::OutcomeChip
+      @tone='ok'
+      @iconName='target'
+      aria-hidden='true'
+    />
+    <span data-test-offensiveSecurity-outcomeLegend-label>
+      {{t 'offensiveSecurity.runOutcome.notExploited'}}
+    </span>
+  </span>
+
+  <span
+    local-class='legend-item'
+    data-test-offensiveSecurity-outcomeLegend-item='breached'
+  >
+    <OffensiveSecurity::AttackRuns::OutcomeChip
+      @tone='bad'
+      @iconName='shield'
+      aria-hidden='true'
+    />
+    <span data-test-offensiveSecurity-outcomeLegend-label>
+      {{t 'offensiveSecurity.runOutcome.resilience.breached'}}
+    </span>
+  </span>
+
+  <span
+    local-class='legend-item'
+    data-test-offensiveSecurity-outcomeLegend-item='held'
+  >
+    <OffensiveSecurity::AttackRuns::OutcomeChip
+      @tone='ok'
+      @iconName='shield'
+      aria-hidden='true'
+    />
+    <span data-test-offensiveSecurity-outcomeLegend-label>
+      {{t 'offensiveSecurity.runOutcome.resilience.held'}}
+    </span>
+  </span>
+
+  <span
+    local-class='legend-item'
+    data-test-offensiveSecurity-outcomeLegend-item='untested'
+  >
+    <OffensiveSecurity::AttackRuns::OutcomeChip
+      @tone='neutral'
+      @iconName='shield-outline'
+      aria-hidden='true'
+    />
+    <span data-test-offensiveSecurity-outcomeLegend-label>
+      {{t 'offensiveSecurity.runOutcome.resilience.untested'}}
+    </span>
+  </span>
+
+  <span
+    local-class='legend-count'
+    data-test-offensiveSecurity-outcomeLegend-count
+  >{{t 'offensiveSecurity.runOutcome.legend.count'}}</span>
+</div>

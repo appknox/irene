@@ -2,30 +2,34 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
-import { click, find, findAll, render } from '@ember/test-helpers';
+import { click, findAll, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
 import ENUMS from 'irene/enums';
 
 const SCAN_STATUS = ENUMS.OFFSEC_SCAN_STATUS;
 
+// ─── Selectors ─────────────────────────────────────────────────────────────────
+
 const SELECTORS = {
-  card: '[data-test-offensiveSecurity-summaryCard]',
   title: '[data-test-offensiveSecurity-summaryCard-title]',
   live: '[data-test-offensiveSecurity-summaryCard-live]',
   artifactsBtn: '[data-test-offensiveSecurity-summaryCard-artifactsBtn]',
   artifactsDrawer: '[data-test-offensiveSecurity-summaryCard-artifactsDrawer]',
   artifactsClose: '[data-test-offensiveSecurity-summaryCard-artifactsClose]',
-  viewResultsBtn: '[data-test-offensiveSecurity-scanResults-viewResultsBtn]',
-  stat: '[data-test-offensiveSecurity-summaryCard-stat]',
-  statLabel: '[data-test-offensiveSecurity-summaryCard-statLabel]',
-  statValue: '[data-test-offensiveSecurity-summaryCard-statValue]',
-  breakdown: '[data-test-offensiveSecurity-summaryCard-breakdown]',
-  band: (band) => `[data-test-offensiveSecurity-summaryCard-band="${band}"]`,
-  anyBand: '[data-test-offensiveSecurity-summaryCard-band]',
-  caption: '[data-test-offensiveSecurity-summaryCard-caption]',
+  status: '[data-test-offensiveSecurity-summaryCard-status]',
+  statusChip: (status) =>
+    `[data-test-offensiveSecurity-summaryCard-status][data-test-offensiveSecurity-statusChip-${status}]`,
+  outcomeGroup: '[data-test-offensiveSecurity-outcomeGroup]',
+  outcomeGroupOf: (kind) =>
+    `[data-test-offensiveSecurity-outcomeGroup="${kind}"]`,
+  outcomeGroupLink: '[data-test-offensiveSecurity-outcomeGroup-link]',
+  pending: '[data-test-offensiveSecurity-summaryCard-pending]',
+  noOutcome: '[data-test-offensiveSecurity-summaryCard-noOutcome]',
   artifactRow: '[data-test-offensiveSecurity-artifactsCard-row]',
 };
+
+// ─── Template ──────────────────────────────────────────────────────────────────
 
 const TEMPLATE = hbs`<OffensiveSecurity::ScanResults::SummaryCard
   @scan={{this.scan}}
@@ -33,6 +37,13 @@ const TEMPLATE = hbs`<OffensiveSecurity::ScanResults::SummaryCard
   @onDownload={{this.onDownload}}
   @onViewResults={{this.onViewResults}}
 />`;
+
+const GOALS_ONE_EXPLOITED = [
+  { goal_id: 'login', goal_name: 'Login', verdict: 'exploited' },
+  { goal_id: 'leaks', goal_name: 'Leaks', verdict: 'held' },
+];
+
+// ─── Test suite ────────────────────────────────────────────────────────────────
 
 module(
   'Integration | Component | offensive-security/scan-results/summary-card',
@@ -44,9 +55,10 @@ module(
     hooks.beforeEach(function () {
       this.store = this.owner.lookup('service:store');
 
-      this.pushScan = (traits, overrides = {}) => {
-        const scan = this.server.create('offsec-scan', ...traits, {
+      this.pushScan = (overrides = {}) => {
+        const scan = this.server.create('offsec-scan', {
           status: SCAN_STATUS.COMPLETED,
+          assessment_type: 'resilience',
           protections_detected: 7,
           protections_bypassed: 2,
           findings_assessed: 5,
@@ -61,36 +73,54 @@ module(
       };
 
       this.setProperties({
-        scan: this.pushScan([]),
+        scan: this.pushScan(),
         artifacts: [],
-        viewResultsCalls: 0,
+        viewResultsCalls: [],
         onDownload: () => {},
-        onViewResults: () =>
-          this.set('viewResultsCalls', this.viewResultsCalls + 1),
+        onViewResults: (tab) =>
+          this.set('viewResultsCalls', [...this.viewResultsCalls, tab]),
       });
     });
 
-    // ─── Header ────────────────────────────────────────────────────────────────
+    // ─── Header ──────────────────────────────────────────────────────────────────
 
-    test('it renders the title and the view results button, which calls back once per click', async function (assert) {
+    test('a resilience-only run is titled Resilience Assessment Outcome', async function (assert) {
       await render(TEMPLATE);
 
-      assert.dom(SELECTORS.title).hasText(t('offensiveSecurity.scanSummary'));
       assert
-        .dom(SELECTORS.viewResultsBtn)
-        .hasText(t('offensiveSecurity.viewResults'));
-      assert.strictEqual(this.viewResultsCalls, 0);
-
-      await click(SELECTORS.viewResultsBtn);
-
-      assert.strictEqual(this.viewResultsCalls, 1);
+        .dom(SELECTORS.title)
+        .hasText(t('offensiveSecurity.runOutcome.resilienceTitle'));
     });
 
-    test('a running scan shows the live indicator and no artifacts button', async function (assert) {
-      this.set('scan', this.pushScan([], { status: SCAN_STATUS.RUNNING }));
+    test('a comprehensive run is titled Comprehensive Assessment Outcome', async function (assert) {
+      this.set('scan', this.pushScan({ assessment_type: 'comprehensive' }));
 
       await render(TEMPLATE);
 
+      assert
+        .dom(SELECTORS.title)
+        .hasText(t('offensiveSecurity.runOutcome.comprehensiveTitle'));
+    });
+
+    test('a completed scan shows its Completed chip and the artifacts button', async function (assert) {
+      await render(TEMPLATE);
+
+      assert
+        .dom(SELECTORS.statusChip('completed'))
+        .hasText(t('offensiveSecurity.status.completed'));
+      assert
+        .dom(SELECTORS.artifactsBtn)
+        .hasText(t('offensiveSecurity.artifactsCount', { count: 0 }));
+    });
+
+    test('a running scan shows its Running chip, the live indicator and no artifacts button', async function (assert) {
+      this.set('scan', this.pushScan({ status: SCAN_STATUS.RUNNING }));
+
+      await render(TEMPLATE);
+
+      assert
+        .dom(SELECTORS.statusChip('running'))
+        .hasText(t('offensiveSecurity.status.running'));
       assert.dom(SELECTORS.live).hasText(t('offensiveSecurity.live'));
       assert.dom(SELECTORS.artifactsBtn).doesNotExist();
     });
@@ -99,7 +129,7 @@ module(
       'a scan that is not running has no live indicator',
       [SCAN_STATUS.QUEUED, SCAN_STATUS.COMPLETED, SCAN_STATUS.FAILED],
       async function (assert, status) {
-        this.set('scan', this.pushScan([], { status }));
+        this.set('scan', this.pushScan({ status }));
 
         await render(TEMPLATE);
 
@@ -107,7 +137,7 @@ module(
       }
     );
 
-    // ─── Artifacts drawer ──────────────────────────────────────────────────────
+    // ─── Artifacts drawer ────────────────────────────────────────────────────────
 
     test('a completed scan opens and closes the artifacts drawer with its count', async function (assert) {
       const artifacts = this.server.create('offsec-scan').artifacts;
@@ -140,138 +170,130 @@ module(
       assert.dom(SELECTORS.artifactsDrawer).doesNotExist();
     });
 
-    test('a completed scan with no artifacts shows a zero count', async function (assert) {
-      await render(TEMPLATE);
+    // ─── Outcome ─────────────────────────────────────────────────────────────────
 
-      assert
-        .dom(SELECTORS.artifactsBtn)
-        .hasText(t('offensiveSecurity.artifactsCount', { count: 0 }));
-    });
-
-    // ─── Stats ─────────────────────────────────────────────────────────────────
-
-    test('an unscored scan shows detected, exploited, resisted and business risks counts', async function (assert) {
+    test('a completed comprehensive run with goals shows both outcome cards', async function (assert) {
       this.set(
         'scan',
-        this.pushScan([], {
-          pentest_goal_results: [
-            {
-              goal_id: 'a',
-              goal_name: 'A',
-              findings: [
-                { pattern: 'kept', kind: 'credential' },
-                {
-                  pattern: 'dropped',
-                  kind: 'credential',
-                  audit: { status: 'fp' },
-                },
-              ],
-            },
-            { goal_id: 'b', goal_name: 'B', findings_count: 3 },
-          ],
+        this.pushScan({
+          assessment_type: 'comprehensive',
+          pentest_goal_results: GOALS_ONE_EXPLOITED,
         })
       );
 
       await render(TEMPLATE);
 
-      const labels = findAll(SELECTORS.statLabel).map((el) =>
-        el.textContent.trim()
-      );
-      const values = findAll(SELECTORS.statValue).map((el) =>
-        el.textContent.trim()
+      assert.strictEqual(findAll(SELECTORS.outcomeGroup).length, 2);
+      assert.dom(SELECTORS.outcomeGroupOf('businessRisks')).exists();
+      assert.dom(SELECTORS.outcomeGroupOf('resilience')).exists();
+      assert.dom(SELECTORS.pending).doesNotExist();
+      assert.dom(SELECTORS.noOutcome).doesNotExist();
+    });
+
+    test('each card link opens the results on its own tab', async function (assert) {
+      this.set(
+        'scan',
+        this.pushScan({
+          assessment_type: 'comprehensive',
+          pentest_goal_results: GOALS_ONE_EXPLOITED,
+        })
       );
 
-      assert.deepEqual(labels, [
-        t('offensiveSecurity.summary.defensesDetected'),
-        t('offensiveSecurity.summary.defensesExploited'),
-        t('offensiveSecurity.summary.defensesResisted'),
-        t('offensiveSecurity.summary.businessRisksConfirmed'),
+      await render(TEMPLATE);
+
+      assert.deepEqual(this.viewResultsCalls, []);
+
+      await click(
+        `${SELECTORS.outcomeGroupOf('businessRisks')} ${SELECTORS.outcomeGroupLink}`
+      );
+
+      assert.deepEqual(this.viewResultsCalls, ['business-risks']);
+
+      await click(
+        `${SELECTORS.outcomeGroupOf('resilience')} ${SELECTORS.outcomeGroupLink}`
+      );
+
+      assert.deepEqual(this.viewResultsCalls, [
+        'business-risks',
+        'app-resilience',
       ]);
-      assert.deepEqual(values, ['7', '2', '3', '4']);
-      assert.dom(SELECTORS.breakdown).doesNotExist();
-      assert.dom(SELECTORS.caption).doesNotExist();
     });
 
-    test('a stat with no source value shows a dash instead of zero', async function (assert) {
+    test.each(
+      'only the resilience card shows when the run has no business risks to report',
+      [
+        ['a resilience-only run', { assessment_type: 'resilience' }],
+        [
+          'a comprehensive run whose goals never synced',
+          { assessment_type: 'comprehensive', pentest_goal_results: [] },
+        ],
+      ],
+      async function (assert, [, overrides]) {
+        this.set('scan', this.pushScan(overrides));
+
+        await render(TEMPLATE);
+
+        assert.strictEqual(findAll(SELECTORS.outcomeGroup).length, 1);
+        assert.dom(SELECTORS.outcomeGroupOf('resilience')).exists();
+      }
+    );
+
+    test('a completed comprehensive run with no protections found shows only the business-risk card', async function (assert) {
       this.set(
         'scan',
-        this.pushScan([], {
-          protections_detected: null,
-          protections_bypassed: null,
-          findings_assessed: null,
-        })
-      );
-
-      await render(TEMPLATE);
-
-      const [detected, exploited] = findAll(SELECTORS.statValue);
-
-      assert.dom(detected).hasText('—');
-      assert.dom(exploited).hasText('—');
-    });
-
-    test('a real zero stays zero', async function (assert) {
-      this.set(
-        'scan',
-        this.pushScan([], {
+        this.pushScan({
+          assessment_type: 'comprehensive',
+          pentest_goal_results: GOALS_ONE_EXPLOITED,
           protections_detected: 0,
           protections_bypassed: 0,
           findings_assessed: 0,
+          findings_unassessed: 0,
         })
       );
 
       await render(TEMPLATE);
 
-      const [detected, exploited, resisted] = findAll(SELECTORS.statValue);
-
-      assert.dom(detected).hasText('0');
-      assert.dom(exploited).hasText('0');
-      assert.dom(resisted).hasText('0');
+      assert.strictEqual(findAll(SELECTORS.outcomeGroup).length, 1);
+      assert.dom(SELECTORS.outcomeGroupOf('businessRisks')).exists();
     });
 
-    test('a scored scan shows the distinct finding count with a severity breakdown', async function (assert) {
-      this.set('scan', this.pushScan(['scored']));
-
-      await render(TEMPLATE);
-
-      const stats = findAll(SELECTORS.stat);
-      const findings = stats[3];
-
-      assert.strictEqual(stats.length, 4);
-      assert.dom(SELECTORS.statLabel, findings).hasText(t('findings'));
-      assert.dom(SELECTORS.statValue, findings).hasText('6');
-
-      assert
-        .dom(SELECTORS.band('critical'), findings)
-        .hasText(`1 ${t('critical')}`);
-      assert.dom(SELECTORS.band('high'), findings).hasText(`2 ${t('high')}`);
-      assert.dom(SELECTORS.band('low'), findings).hasText(`3 ${t('low')}`);
-      assert
-        .dom(SELECTORS.band('medium'))
-        .doesNotExist('empty bands are hidden');
-      assert.strictEqual(findAll(SELECTORS.anyBand).length, 3);
-      assert.dom(SELECTORS.caption).doesNotExist();
-    });
-
-    test('a scored scan whose findings were not all audited says so', async function (assert) {
+    test('a completed run with nothing to assess says so instead of showing cards', async function (assert) {
       this.set(
         'scan',
-        this.pushScan(['scored'], {
-          cvss_scoring: {
-            distinct_scored_findings: 4,
-            count_by_cvss_severity: { Critical: 0, High: 4, Medium: 0, Low: 0 },
-            all_findings_audited: false,
-          },
+        this.pushScan({
+          protections_detected: 0,
+          protections_bypassed: 0,
+          findings_assessed: 0,
+          findings_unassessed: 0,
         })
       );
 
       await render(TEMPLATE);
 
+      assert.dom(SELECTORS.outcomeGroup).doesNotExist();
       assert
-        .dom(SELECTORS.caption)
-        .hasText(t('offensiveSecurity.summary.auditIncomplete'));
-      assert.strictEqual(findAll(SELECTORS.anyBand).length, 1);
-      assert.ok(find(SELECTORS.band('high')));
+        .dom(SELECTORS.noOutcome)
+        .hasText(t('offensiveSecurity.runOutcome.noOutcome'));
+      assert.dom(SELECTORS.pending).doesNotExist();
+    });
+
+    test('a running scan shows the pending message instead of cards', async function (assert) {
+      this.set(
+        'scan',
+        this.pushScan({
+          status: SCAN_STATUS.RUNNING,
+          assessment_type: 'comprehensive',
+          pentest_goal_results: GOALS_ONE_EXPLOITED,
+        })
+      );
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.outcomeGroup).doesNotExist();
+      assert
+        .dom(SELECTORS.pending)
+        .hasText(t('offensiveSecurity.runOutcome.pending'));
+      assert.dom(SELECTORS.noOutcome).doesNotExist();
     });
   }
 );

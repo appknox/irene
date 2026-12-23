@@ -1,0 +1,21 @@
+.bar-segment {
+  min-width: 4px;
+}
+
+.tone-bad {
+  background-color: var(
+    --offensive-security-scan-results-summary-card-outcome-group-bar-segment-bad-color
+  );
+}
+
+.tone-ok {
+  background-color: var(
+    --offensive-security-scan-results-summary-card-outcome-group-bar-segment-ok-color
+  );
+}
+
+.tone-neutral {
+  background-color: var(
+    --offensive-security-scan-results-summary-card-outcome-group-bar-segment-neutral-color
+  );
+}

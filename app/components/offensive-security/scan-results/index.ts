@@ -14,6 +14,7 @@ import ENUMS from 'irene/enums';
 import parseError from 'irene/utils/parse-error';
 import type OffsecScanModel from 'irene/models/offsec-scan';
 import type { OffsecScanArtifact } from 'irene/models/offsec-scan';
+import type { RunResultsTabKey } from 'irene/components/offensive-security/run-results';
 import type OffsecScanAdapter from 'irene/adapters/offsec-scan';
 import type FileAdapter from 'irene/adapters/file';
 import type PollService from 'irene/services/poll';
@@ -787,10 +788,11 @@ export default class OffensiveSecurityScanResultsComponent extends Component<Off
   }
 
   @action
-  viewResults(): void {
+  viewResults(tab: RunResultsTabKey): void {
     this.router.transitionTo(
       'authenticated.offensive-security.results',
-      this.args.scanId
+      this.args.scanId,
+      { queryParams: { tab } }
     );
   }
 

@@ -24,18 +24,6 @@ export type PlatformFilter = 'all' | 'android' | 'ios';
 
 export type ScanTypeFilter = 'all' | 'comprehensive' | 'resilience';
 
-export type ResilienceFilter =
-  | 'all'
-  | 'critical'
-  | 'high'
-  | 'medium'
-  | 'low'
-  | 'weak'
-  | 'moderate'
-  | 'strong'
-  | 'very-strong'
-  | 'very_strong';
-
 export type StatusFilter =
   'all' | 'running' | 'queued' | 'completed' | 'failed' | 'not_started';
 
@@ -62,7 +50,6 @@ export interface OffensiveSecurityAttackRunsQueryParams {
   scan_offset?: number;
   scan_query?: string;
   scan_platform?: PlatformFilter;
-  scan_resilience?: ResilienceFilter;
   scan_status?: StatusFilter;
   scan_type?: ScanTypeFilter;
   scan_sort?: SortDirection;
@@ -80,25 +67,6 @@ const STATUS_QUERY: Record<Exclude<StatusFilter, 'all'>, string> = {
   failed: String(FAILED),
   not_started: String(NOT_STARTED),
 };
-
-/** The API's `risk_rating` for each risk header option; resilience bands map onto risk levels. */
-const RISK_RATING_FOR_FILTER: Record<string, string> = {
-  CRITICAL: 'CRITICAL',
-  HIGH: 'HIGH',
-  MEDIUM: 'MEDIUM',
-  LOW: 'LOW',
-  WEAK: 'CRITICAL',
-  MODERATE: 'HIGH',
-  STRONG: 'MEDIUM',
-  'VERY-STRONG': 'LOW',
-  VERY_STRONG: 'LOW',
-};
-
-function riskRatingFor(filter: ResilienceFilter): string {
-  const filterUpper = filter.toUpperCase();
-
-  return RISK_RATING_FOR_FILTER[filterUpper] ?? filterUpper;
-}
 
 const DEFAULT_LIMIT = 25;
 const SEARCH_DEBOUNCE_MS = 500;
@@ -132,7 +100,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
   @tracked totalRunningScansCount: number | null = null;
   @tracked totalCompletedScansCount: number | null = null;
   @tracked totalFailedScansCount: number | null = null;
-  @tracked selectedResilienceFilter: ResilienceFilter | null = null;
   @tracked selectedPlatformFilter: PlatformFilter | null = null;
 
   // AkTextField two-way binds @value, so search needs a settable copy of the query param
@@ -176,14 +143,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
     );
   }
 
-  get resilienceFilter(): ResilienceFilter {
-    return (
-      this.selectedResilienceFilter ??
-      this.args.queryParams?.scan_resilience ??
-      'all'
-    );
-  }
-
   get statusFilter(): StatusFilter {
     return (
       this.selectedStatusFilter ?? this.args.queryParams?.scan_status ?? 'all'
@@ -212,7 +171,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
     return (
       Boolean(this.searchQuery?.trim()) ||
       this.platformFilter !== 'all' ||
-      this.resilienceFilter !== 'all' ||
       this.statusFilter !== 'all' ||
       this.scanTypeFilter !== 'all'
     );
@@ -263,19 +221,10 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
         isSortable: false,
       },
       {
-        name: this.intl.t('offensiveSecurity.risk'),
-        component: 'offensive-security/attack-runs/table/resilience',
-        headerComponent:
-          'offensive-security/attack-runs/table/resilience-header',
+        name: this.intl.t('offensiveSecurity.runOutcome.title'),
+        component: 'offensive-security/attack-runs/table/outcome',
         textAlign: 'center',
-        width: 140,
-        isSortable: false,
-      },
-      {
-        name: this.intl.t('offensiveSecurity.bypassed'),
-        valuePath: 'protectionsBypassedLabel',
-        textAlign: 'center',
-        width: 120,
+        minWidth: 210,
         isSortable: false,
       },
       {
@@ -358,15 +307,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
       const matchesPlatform =
         this.platformFilter === 'all' || scan.platform === this.platformFilter;
 
-      let matchesResilience = true;
-      if (this.resilienceFilter !== 'all') {
-        matchesResilience =
-          scan.effectiveRiskRating === riskRatingFor(this.resilienceFilter) ||
-          scan.riskClass === this.resilienceFilter.toLowerCase() ||
-          (scan.hasResilience &&
-            scan.resilienceClass === this.resilienceFilter);
-      }
-
       // The API filters status and scan type too; this keeps the page right while it refetches
       const statusFilter = this.statusFilter;
       const matchesStatusHeader =
@@ -386,7 +326,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
       return (
         matchesSearch &&
         matchesPlatform &&
-        matchesResilience &&
         matchesStatusHeader &&
         matchesScanType
       );
@@ -578,13 +517,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
   }
 
   @action
-  handleResilienceFilterChange(value: ResilienceFilter): void {
-    this.selectedResilienceFilter = value;
-    this.setRouteQueryParams({ scan_resilience: value, scan_offset: 0 });
-    this.loadScans.perform(this.limit, 0, { resilience: value });
-  }
-
-  @action
   handleRowClick({ rowValue }: { rowValue: OffsecScanModel }): void {
     this.router.transitionTo(
       'authenticated.offensive-security.scan',
@@ -619,7 +551,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
       limit?: number,
       offset?: number,
       options?: {
-        resilience?: ResilienceFilter;
         platform?: PlatformFilter;
         status?: StatusFilter;
         scanType?: ScanTypeFilter;
@@ -631,7 +562,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
         const currentOffset = offset ?? this.offset;
         const currentSearch = options?.search ?? this.searchQuery;
         const currentPlatform = options?.platform ?? this.platformFilter;
-        const currentResilience = options?.resilience ?? this.resilienceFilter;
         const currentStatus = options?.status ?? this.statusFilter;
         const currentScanType = options?.scanType ?? this.scanTypeFilter;
 
@@ -645,9 +575,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
         }
         if (currentPlatform !== 'all') {
           queryParams['platform'] = currentPlatform;
-        }
-        if (currentResilience !== 'all') {
-          queryParams['risk_rating'] = riskRatingFor(currentResilience);
         }
         if (currentStatus !== 'all' && STATUS_QUERY[currentStatus]) {
           queryParams['status'] = STATUS_QUERY[currentStatus];
@@ -684,7 +611,6 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
         const hasActiveFilters =
           Boolean(currentSearch?.trim()) ||
           currentPlatform !== 'all' ||
-          currentResilience !== 'all' ||
           currentStatus !== 'all' ||
           currentScanType !== 'all';
 

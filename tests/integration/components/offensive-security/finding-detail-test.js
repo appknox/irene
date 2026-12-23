@@ -40,8 +40,10 @@ const SELECTORS = {
   exploitAttached:
     '[data-test-offensiveSecurity-findingDetail-exploitAttached]',
   nav: '[data-test-offensiveSecurity-findingNav]',
-  navCounter: '[data-test-offensiveSecurity-findingNav-counter]',
-  navNext: '[data-test-offensiveSecurity-findingNav-next]',
+  navCounter:
+    '[data-test-offensiveSecurity-findingNav] [data-test-offensiveSecurity-goalView-pager-label]',
+  navNext:
+    '[data-test-offensiveSecurity-findingNav] [data-test-offensiveSecurity-goalView-pager-next]',
   card: (key) => `[data-test-offensiveSecurity-findingDetail-card="${key}"]`,
   cardTitle: '[data-test-offensiveSecurity-findingDetail-cardTitle]',
   cardMeta: '[data-test-offensiveSecurity-findingDetail-cardMeta]',
@@ -164,7 +166,9 @@ module(
 
       assert
         .dom(SELECTORS.navCounter)
-        .hasText(t('offensiveSecurity.findingNavOf', { total: '02' }));
+        .hasText(
+          t('offensiveSecurity.goalView.pagerOf', { current: 1, total: 2 })
+        );
 
       assert.dom(SELECTORS.title).hasText(findings[0].name);
       assert.strictEqual(this.router.lastRoute, null);

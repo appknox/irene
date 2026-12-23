@@ -43,7 +43,8 @@ const SELECTORS = {
   tab: (key) => `[data-test-offensiveSecurity-runResults-tab="${key}"]`,
   tabs: '[data-test-offensiveSecurity-runResults-tab]',
   posture: '[data-test-offensiveSecurity-findingsList-posture]',
-  postureTotals: '[data-test-offensiveSecurity-findingsList-postureTotals]',
+  postureLegend: (key) =>
+    `[data-test-offensiveSecurity-findingsList-legend="${key}"]`,
   postureSegment: (key) =>
     `[data-test-offensiveSecurity-findingsList-postureSegment="${key}"]`,
   bypassNote: '[data-test-offensiveSecurity-findingsList-bypassNote]',
@@ -73,6 +74,8 @@ const TEMPLATE = hbs`<OffensiveSecurity::RunResults
   @scan={{this.scan}}
   @activeGoalParam={{this.goalParam}}
   @onGoalParamChange={{this.onGoalParamChange}}
+  @activeTabParam={{this.tabParam}}
+  @onTabParamChange={{this.onTabParamChange}}
 />`;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -138,6 +141,9 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
         this.goalParamChanges.push(goalId);
         this.set('goalParam', goalId);
       },
+      tabParam: null,
+      tabParamChanges: [],
+      onTabParamChange: (tab) => this.tabParamChanges.push(tab),
     });
   });
 
@@ -271,6 +277,60 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
     await click(SELECTORS.tab('business-risks'));
 
     assert.dom(SELECTORS.risksCard).exists();
+  });
+
+  test('it opens on the tab named in the URL', async function (assert) {
+    const scan = createScan(this, { pentest_results: GOALS });
+
+    this.setProperties({
+      scan: pushScan(this, scan),
+      tabParam: 'app-resilience',
+    });
+    await render(TEMPLATE);
+
+    assert
+      .dom(SELECTORS.tab('app-resilience'))
+      .hasAttribute('aria-selected', 'true');
+    assert
+      .dom(SELECTORS.tab('business-risks'))
+      .hasAttribute('aria-selected', 'false');
+    assert.dom(SELECTORS.findingsList).exists();
+    assert.dom(SELECTORS.risksCard).doesNotExist();
+  });
+
+  test('choosing a tab reports it so the URL keeps it', async function (assert) {
+    const scan = createScan(this, { pentest_results: GOALS });
+
+    this.set('scan', pushScan(this, scan));
+    await render(TEMPLATE);
+
+    assert.deepEqual(this.tabParamChanges, []);
+
+    await click(SELECTORS.tab('app-resilience'));
+    await click(SELECTORS.tab('business-risks'));
+
+    assert.deepEqual(this.tabParamChanges, [
+      'app-resilience',
+      'business-risks',
+    ]);
+  });
+
+  test('a tab the run does not have falls back to its first tab', async function (assert) {
+    const scan = createScan(this, {
+      assessment_type: 'resilience',
+      pentest_results: GOALS,
+    });
+
+    this.setProperties({
+      scan: pushScan(this, scan),
+      tabParam: 'business-risks',
+    });
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.tab('business-risks')).doesNotExist();
+    assert
+      .dom(SELECTORS.tab('app-resilience'))
+      .hasAttribute('aria-selected', 'true');
   });
 
   test('a resilience-only run only has the App Resilience tab', async function (assert) {
@@ -735,20 +795,22 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
     await renderResilienceTab();
 
     assert.dom(SELECTORS.posture).exists();
-    assert.dom(SELECTORS.postureSegment('bypassed')).hasText('1');
-    assert.dom(SELECTORS.postureSegment('held')).hasText('1');
-    assert.dom(SELECTORS.postureSegment('triggered')).hasText('1');
-    assert.dom(SELECTORS.postureSegment('untested')).hasText('2');
-    assert.dom(SELECTORS.postureTotals).hasText(
-      t('offensiveSecurity.postureTotals', {
-        active: 1,
-        bypassed: 1,
-        held: 1,
-        untested: 2,
-        reactionCut: 0,
-        notEnforced: 0,
-      })
-    );
+    assert.dom(SELECTORS.postureSegment('bypassed')).exists();
+    assert.dom(SELECTORS.postureSegment('held')).exists();
+    assert.dom(SELECTORS.postureSegment('triggered')).exists();
+    assert.dom(SELECTORS.postureSegment('untested')).exists();
+    assert
+      .dom(SELECTORS.postureLegend('bypassed'))
+      .hasText(`${t('offensiveSecurity.bypassedHeader')} 1`);
+    assert
+      .dom(SELECTORS.postureLegend('held'))
+      .hasText(`${t('offensiveSecurity.postureHeld')} 1`);
+    assert
+      .dom(SELECTORS.postureLegend('triggered'))
+      .hasText(`${t('offensiveSecurity.postureTriggered')} 1`);
+    assert
+      .dom(SELECTORS.postureLegend('untested'))
+      .hasText(`${t('untested')} 2`);
     assert.dom(SELECTORS.bypassNote).exists();
   });
 

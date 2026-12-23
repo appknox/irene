@@ -114,124 +114,38 @@
   }
 }
 
-.summary-btn-secondary {
-  background-color: var(
-    --offensive-security-scan-results-summary-card-background-main
-  );
-  border-color: var(
-    --offensive-security-scan-results-summary-card-primary-main-border-color
-  );
-  color: var(--offensive-security-scan-results-summary-card-primary-main-color);
-
-  &:hover {
-    background-color: var(
-      --offensive-security-scan-results-summary-card-primary-light-bg-color
-    );
-    box-shadow: var(
-      --offensive-security-scan-results-summary-card-box-shadow-3
-    );
-  }
-}
-
-.stats-grid {
+.outcome-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+
+  &.two-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.stat-tile {
+.outcome-cell + .outcome-cell {
+  border-left: 1px solid
+    var(--offensive-security-scan-results-summary-card-divider-color);
+}
+
+.outcome-message {
+  margin: 0;
   padding: 1.14286em 1.42857em;
-
-  & + & {
-    border-left: 1px solid
-      var(--offensive-security-scan-results-summary-card-divider-color);
-  }
-
-  &.exploited .stat-value {
-    color: var(
-      --offensive-security-scan-results-summary-card-stat-exploited-color
-    );
-  }
-}
-
-.stat-label {
-  font-size: 13px;
-  color: var(--offensive-security-scan-results-summary-card-label-color);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.stat-value {
-  margin: 0.14286em 0 0;
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 32px;
-  font-variant-numeric: tabular-nums;
-  color: var(--offensive-security-scan-results-summary-card-value-color);
-}
-
-.stat-caption {
-  margin: 0;
-  font-size: 12px;
-  color: var(--offensive-security-scan-results-summary-card-caption-color);
-}
-
-.band {
-  &.band-critical {
-    --band-color: var(
-      --offensive-security-scan-results-summary-card-critical-color
-    );
-  }
-
-  &.band-high {
-    --band-color: var(
-      --offensive-security-scan-results-summary-card-high-color
-    );
-  }
-
-  &.band-medium {
-    --band-color: var(
-      --offensive-security-scan-results-summary-card-medium-color
-    );
-  }
-
-  &.band-low {
-    --band-color: var(--offensive-security-scan-results-summary-card-low-color);
-  }
-}
-
-.stat-breakdown {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.28571em 0.85714em;
-  margin: 0.42857em 0 0;
-  font-size: 12px;
-  color: var(--offensive-security-scan-results-summary-card-caption-color);
-}
-
-.band {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28571em;
-  white-space: nowrap;
-}
-
-.band-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--band-color);
+  font-size: 14px;
+  color: var(
+    --offensive-security-scan-results-summary-card-text-secondary-color
+  );
 }
 
 @media (max-width: 768px) {
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .outcome-grid.two-columns {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .stat-tile:nth-child(odd) {
+  .outcome-cell + .outcome-cell {
     border-left: 0;
+    border-top: 1px solid
+      var(--offensive-security-scan-results-summary-card-divider-color);
   }
 }
 

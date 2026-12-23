@@ -1,0 +1,53 @@
+<OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup
+  @kind='resilience'
+  @verdict={{t (concat 'offensiveSecurity.runOutcome.resilience.' @outcome)}}
+  @summary={{t
+    (concat 'offensiveSecurity.runOutcome.resilienceSummary.' @outcome)
+    bypassed=this.bypassed
+    total=this.detected
+  }}
+  @linkLabel={{t (concat 'offensiveSecurity.runOutcome.seeDetails.' @outcome)}}
+  @onLinkClick={{@onSeeDetails}}
+>
+  <:bar>
+    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::BarSegment
+      @key='bypassed'
+      @tone='bad'
+      @count={{this.bypassed}}
+    />
+    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::BarSegment
+      @key='held'
+      @tone='ok'
+      @count={{this.held}}
+    />
+    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::BarSegment
+      @key='untested'
+      @tone='neutral'
+      @count={{this.untested}}
+    />
+  </:bar>
+
+  <:legend>
+    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::LegendItem
+      @key='bypassed'
+      @tone='bad'
+      @label={{t 'offensiveSecurity.bypassed'}}
+      @count={{this.bypassed}}
+    />
+    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::LegendItem
+      @key='held'
+      @tone='ok'
+      @label={{t 'offensiveSecurity.postureHeld'}}
+      @count={{this.held}}
+    />
+
+    {{#if this.hasUntested}}
+      <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::LegendItem
+        @key='untested'
+        @tone='neutral'
+        @label={{t 'untested'}}
+        @count={{this.untested}}
+      />
+    {{/if}}
+  </:legend>
+</OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup>

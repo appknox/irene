@@ -41,6 +41,9 @@ export default Factory.extend({
   protections_bypassed: (i) => assessedFor(i) % 4,
   findings_assessed: (i) => assessedFor(i),
   findings_unassessed: (i) => unassessedFor(i),
+  // Comprehensive runs assess three business-risk goals; exploited never exceeds them
+  business_risks_total: 3,
+  business_risks_exploited: (i) => i % 4,
   error_message: () => null,
   completed_at: () => faker.date.recent().toString(),
   created_at: () => faker.date.past().toString(),

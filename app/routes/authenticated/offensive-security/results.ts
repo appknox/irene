@@ -13,6 +13,7 @@ export default class AuthenticatedOffensiveSecurityResultsRoute extends ScrollTo
   queryParams = {
     goal: { replace: false },
     view: { replace: false },
+    tab: { replace: true },
   };
 
   // Coming from the scan page the finished scan's detail is already loaded; only a live or list-only record is refetched
@@ -33,6 +34,7 @@ export default class AuthenticatedOffensiveSecurityResultsRoute extends ScrollTo
     if (isExiting) {
       controller.set('goal', null);
       controller.set('view', null);
+      controller.set('tab', null);
     }
   }
 }

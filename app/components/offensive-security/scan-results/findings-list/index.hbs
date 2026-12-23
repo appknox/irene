@@ -44,20 +44,63 @@
           {{t 'offensiveSecurity.defensePosture'}}
         </h3>
 
-        <span
-          local-class='posture-totals'
-          data-test-offensiveSecurity-findingsList-postureTotals
-        >
-          {{t
-            'offensiveSecurity.postureTotals'
-            active=this.postureCounts.triggered
-            bypassed=this.postureCounts.bypassed
-            held=this.heldTotal
-            untested=this.postureCounts.untested
-            reactionCut=this.postureCounts.reaction_cut
-            notEnforced=this.postureCounts.not_enforced
-          }}
-        </span>
+        <ul local-class='posture-legend'>
+          <li data-test-offensiveSecurity-findingsList-legend='bypassed'>
+            <span local-class='legend-swatch segment-bypassed'></span>
+            {{t 'offensiveSecurity.bypassedHeader'}}
+            <strong
+              data-test-offensiveSecurity-findingsList-legendCount
+            >{{this.postureCounts.bypassed}}</strong>
+          </li>
+          {{#if this.postureCounts.reaction_cut}}
+            <li data-test-offensiveSecurity-findingsList-legend='reaction_cut'>
+              <span local-class='legend-swatch segment-reaction_cut'></span>
+              {{t 'offensiveSecurity.outcome.reaction_cut'}}
+              <strong
+                data-test-offensiveSecurity-findingsList-legendCount
+              >{{this.postureCounts.reaction_cut}}</strong>
+            </li>
+          {{/if}}
+          <li data-test-offensiveSecurity-findingsList-legend='held'>
+            <span local-class='legend-swatch segment-held'></span>
+            {{t 'offensiveSecurity.postureHeld'}}
+            <strong
+              data-test-offensiveSecurity-findingsList-legendCount
+            >{{this.postureCounts.held}}</strong>
+          </li>
+          {{#if this.postureCounts.held_inferred}}
+            <li data-test-offensiveSecurity-findingsList-legend='held_inferred'>
+              <span local-class='legend-swatch segment-held_inferred'></span>
+              {{t 'offensiveSecurity.outcome.held_inferred'}}
+              <strong
+                data-test-offensiveSecurity-findingsList-legendCount
+              >{{this.postureCounts.held_inferred}}</strong>
+            </li>
+          {{/if}}
+          <li data-test-offensiveSecurity-findingsList-legend='triggered'>
+            <span local-class='legend-swatch segment-triggered'></span>
+            {{t 'offensiveSecurity.postureTriggered'}}
+            <strong
+              data-test-offensiveSecurity-findingsList-legendCount
+            >{{this.postureCounts.triggered}}</strong>
+          </li>
+          {{#if this.postureCounts.not_enforced}}
+            <li data-test-offensiveSecurity-findingsList-legend='not_enforced'>
+              <span local-class='legend-swatch segment-not_enforced'></span>
+              {{t 'offensiveSecurity.outcome.not_enforced'}}
+              <strong
+                data-test-offensiveSecurity-findingsList-legendCount
+              >{{this.postureCounts.not_enforced}}</strong>
+            </li>
+          {{/if}}
+          <li data-test-offensiveSecurity-findingsList-legend='untested'>
+            <span local-class='legend-swatch segment-untested'></span>
+            {{t 'untested'}}
+            <strong
+              data-test-offensiveSecurity-findingsList-legendCount
+            >{{this.postureCounts.untested}}</strong>
+          </li>
+        </ul>
       </div>
 
       <div local-class='posture-bar'>
@@ -66,55 +109,9 @@
             local-class='posture-segment segment-{{segment.key}}'
             data-test-offensiveSecurity-findingsList-postureSegment={{segment.key}}
             {{style flex=(concat segment.count)}}
-          >
-            {{segment.count}}
-          </div>
+          ></div>
         {{/each}}
       </div>
-
-      <ul local-class='posture-legend'>
-        <li>
-          <span local-class='legend-swatch segment-bypassed'></span>
-          {{t 'offensiveSecurity.bypassedHeader'}}
-          <strong>{{this.postureCounts.bypassed}}</strong>
-        </li>
-        {{#if this.postureCounts.reaction_cut}}
-          <li data-test-offensiveSecurity-findingsList-legend='reaction_cut'>
-            <span local-class='legend-swatch segment-reaction_cut'></span>
-            {{t 'offensiveSecurity.outcome.reaction_cut'}}
-            <strong>{{this.postureCounts.reaction_cut}}</strong>
-          </li>
-        {{/if}}
-        <li>
-          <span local-class='legend-swatch segment-held'></span>
-          {{t 'offensiveSecurity.postureHeld'}}
-          <strong>{{this.postureCounts.held}}</strong>
-        </li>
-        {{#if this.postureCounts.held_inferred}}
-          <li data-test-offensiveSecurity-findingsList-legend='held_inferred'>
-            <span local-class='legend-swatch segment-held_inferred'></span>
-            {{t 'offensiveSecurity.outcome.held_inferred'}}
-            <strong>{{this.postureCounts.held_inferred}}</strong>
-          </li>
-        {{/if}}
-        <li>
-          <span local-class='legend-swatch segment-triggered'></span>
-          {{t 'offensiveSecurity.postureTriggered'}}
-          <strong>{{this.postureCounts.triggered}}</strong>
-        </li>
-        {{#if this.postureCounts.not_enforced}}
-          <li data-test-offensiveSecurity-findingsList-legend='not_enforced'>
-            <span local-class='legend-swatch segment-not_enforced'></span>
-            {{t 'offensiveSecurity.outcome.not_enforced'}}
-            <strong>{{this.postureCounts.not_enforced}}</strong>
-          </li>
-        {{/if}}
-        <li>
-          <span local-class='legend-swatch segment-untested'></span>
-          {{t 'untested'}}
-          <strong>{{this.postureCounts.untested}}</strong>
-        </li>
-      </ul>
     </section>
   {{/if}}
 
@@ -123,6 +120,10 @@
       <span>{{t 'offensiveSecurity.defensesAssessed'}}</span>
       <span>{{t 'offensiveSecurity.checksTriggeredHeader'}}</span>
       <span>{{t 'offensiveSecurity.bypassedHeader'}}</span>
+      <span
+        local-class='status-header'
+        data-test-offensiveSecurity-findingsList-statusHeader
+      >{{t 'status'}}</span>
       <span></span>
     </div>
 
@@ -160,15 +161,6 @@
                       {{group.summary}}
                     </span>
                   {{/if}}
-
-                  <span
-                    local-class='outcome-badge {{this.outcomeClass
-                      group.status
-                    }}'
-                    data-test-offensiveSecurity-findingsList-groupOutcome={{group.status}}
-                  >
-                    {{t (concat 'offensiveSecurity.outcome.' group.status)}}
-                  </span>
                 </span>
               </span>
 
@@ -189,6 +181,13 @@
                 data-test-offensiveSecurity-findingsList-groupBypassed
               >
                 {{if group.bypassedCount group.bypassedCount '—'}}
+              </span>
+
+              <span
+                local-class='outcome-badge {{this.outcomeClass group.status}}'
+                data-test-offensiveSecurity-findingsList-groupOutcome={{group.status}}
+              >
+                {{t (concat 'offensiveSecurity.outcome.' group.status)}}
               </span>
 
               <AkIcon

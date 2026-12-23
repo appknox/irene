@@ -1,0 +1,53 @@
+.outcome-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.14286em 1.42857em;
+}
+
+.outcome-verdict {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(
+    --offensive-security-scan-results-summary-card-outcome-group-verdict-color
+  );
+}
+
+.outcome-summary {
+  margin: 0.14286em 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(
+    --offensive-security-scan-results-summary-card-outcome-group-summary-color
+  );
+}
+
+.outcome-bar {
+  display: flex;
+  gap: 0.14286em;
+  height: 8px;
+  margin-top: 0.71429em;
+  overflow: hidden;
+  border-radius: var(
+    --offensive-security-scan-results-summary-card-outcome-group-border-radius-4
+  );
+  background-color: var(
+    --offensive-security-scan-results-summary-card-outcome-group-track-color
+  );
+}
+
+.outcome-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28571em 1.42857em;
+  margin: 0.57143em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outcome-link {
+  align-self: flex-start;
+  margin-top: 0.57143em;
+}

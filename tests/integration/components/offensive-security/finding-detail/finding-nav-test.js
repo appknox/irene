@@ -4,10 +4,7 @@ import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
 import { click, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
-import { selectChoose } from 'ember-power-select/test-support';
 import Service from '@ember/service';
-
-import { getAllAkSelectOptions } from 'irene/tests/helpers/mirage-utils';
 
 class RouterStub extends Service {
   lastRoute = null;
@@ -23,13 +20,10 @@ class RouterStub extends Service {
 
 const SELECTORS = {
   nav: '[data-test-offensiveSecurity-findingNav]',
-  prev: '[data-test-offensiveSecurity-findingNav-prev]',
-  next: '[data-test-offensiveSecurity-findingNav-next]',
-  label: '[data-test-offensiveSecurity-findingNav-label]',
-  select: '[data-test-offensiveSecurity-findingNav-select]',
-  option: (value) =>
-    `[data-test-offensiveSecurity-findingNav-option="${value}"]`,
-  counter: '[data-test-offensiveSecurity-findingNav-counter]',
+  prev: '[data-test-offensiveSecurity-findingNav] [data-test-offensiveSecurity-goalView-pager-prev]',
+  next: '[data-test-offensiveSecurity-findingNav] [data-test-offensiveSecurity-goalView-pager-next]',
+  counter:
+    '[data-test-offensiveSecurity-findingNav] [data-test-offensiveSecurity-goalView-pager-label]',
 };
 
 // ─── Template ──────────────────────────────────────────────────────────────────
@@ -113,13 +107,11 @@ module(
 
       await render(TEMPLATE);
 
-      assert.dom(SELECTORS.label).hasText(t('offensiveSecurity.finding'));
-
       assert
         .dom(SELECTORS.counter)
-        .hasText(t('offensiveSecurity.findingNavOf', { total: '03' }));
-
-      assert.dom(`${SELECTORS.select} ${SELECTORS.option(1)}`).hasText('02');
+        .hasText(
+          t('offensiveSecurity.goalView.pagerOf', { current: 2, total: 3 })
+        );
 
       assert
         .dom(SELECTORS.prev)
@@ -160,13 +152,15 @@ module(
 
       assert
         .dom(SELECTORS.counter)
-        .hasText(t('offensiveSecurity.findingNavOf', { total: '01' }));
+        .hasText(
+          t('offensiveSecurity.goalView.pagerOf', { current: 1, total: 1 })
+        );
 
       assert.dom(SELECTORS.prev).isDisabled();
       assert.dom(SELECTORS.next).isDisabled();
     });
 
-    test('it pages through every finding when the current group has none in the scan', async function (assert) {
+    test('it hides the pager when the finding is not in the scan', async function (assert) {
       const outside = this.server.create('offsec-finding', {
         check_type: 'debugger_detection',
       });
@@ -175,12 +169,7 @@ module(
 
       await render(TEMPLATE);
 
-      assert
-        .dom(SELECTORS.counter)
-        .hasText(t('offensiveSecurity.findingNavOf', { total: '04' }));
-
-      assert.dom(SELECTORS.prev).isDisabled();
-      assert.dom(SELECTORS.next).isDisabled();
+      assert.dom(SELECTORS.nav).doesNotExist();
     });
 
     // ─── Navigation ────────────────────────────────────────────────────────────
@@ -221,40 +210,6 @@ module(
       await render(TEMPLATE);
 
       await click(SELECTORS.next);
-
-      assert.strictEqual(this.navigatedTo, null);
-      assert.strictEqual(this.router.lastRoute, null);
-    });
-
-    test('the jump select lists every position and moves to the chosen one', async function (assert) {
-      this.useFinding(this.records[0]);
-
-      await render(TEMPLATE);
-
-      const options = await getAllAkSelectOptions(SELECTORS.select);
-
-      assert.strictEqual(options.length, this.records.length);
-
-      ['01', '02', '03'].forEach((label, i) => {
-        assert.dom(options[i]).hasText(label);
-      });
-
-      assert.strictEqual(this.navigatedTo, null);
-
-      await selectChoose(SELECTORS.select, '03');
-
-      const targetId = String(this.records[2].id);
-
-      assert.strictEqual(this.navigatedTo, targetId);
-      assert.deepEqual(this.router.lastModels, [this.scanId, targetId]);
-    });
-
-    test('choosing the current position does not navigate', async function (assert) {
-      this.useFinding(this.records[1]);
-
-      await render(TEMPLATE);
-
-      await selectChoose(SELECTORS.select, '02');
 
       assert.strictEqual(this.navigatedTo, null);
       assert.strictEqual(this.router.lastRoute, null);

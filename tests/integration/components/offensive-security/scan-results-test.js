@@ -43,18 +43,17 @@ const SELECTORS = {
   header: '[data-test-offensiveSecurity-scanResults-header]',
   failureBanner: '[data-test-offensiveSecurity-scanResults-failureBanner]',
   summaryCard: '[data-test-offensiveSecurity-summaryCard]',
-  summaryStat: '[data-test-offensiveSecurity-summaryCard-stat]',
-  summaryStatLabel: '[data-test-offensiveSecurity-summaryCard-statLabel]',
-  summaryStatValue: '[data-test-offensiveSecurity-summaryCard-statValue]',
-  summaryBreakdown: '[data-test-offensiveSecurity-summaryCard-breakdown]',
-  summaryBand: '[data-test-offensiveSecurity-summaryCard-band]',
-  summaryCaption: '[data-test-offensiveSecurity-summaryCard-caption]',
+  outcomeGroup: (kind) =>
+    `[data-test-offensiveSecurity-outcomeGroup="${kind}"]`,
+  outcomeGroupSummary: '[data-test-offensiveSecurity-outcomeGroup-summary]',
+  outcomeGroupLink: '[data-test-offensiveSecurity-outcomeGroup-link]',
   artifactsCard: '[data-test-offensiveSecurity-artifactsCard]',
   artifactRow: '[data-test-offensiveSecurity-artifactsCard-row]',
   artifactEmpty: '[data-test-offensiveSecurity-artifactsCard-empty]',
   statusRunning: '[data-test-offensiveSecurity-statusChip-running]',
   statusCompleted: '[data-test-offensiveSecurity-statusChip-completed]',
   statusFailed: '[data-test-offensiveSecurity-statusChip-failed]',
+  statusChip: (status) => `[data-test-offensiveSecurity-statusChip-${status}]`,
   deviceCard: '[data-test-offensiveSecurity-deviceCard]',
   devicePlaceholder: '[data-test-offensiveSecurity-devicePlaceholder]',
   deviceScreen: '[data-test-offensiveSecurity-deviceScreen]',
@@ -68,7 +67,6 @@ const SELECTORS = {
   artifactsDrawer: '[data-test-offensiveSecurity-summaryCard-artifactsDrawer]',
   artifactsClose: '[data-test-offensiveSecurity-summaryCard-artifactsClose]',
   runSubtitle: '[data-test-offensiveSecurity-scanResults-runSubtitle]',
-  viewResultsBtn: '[data-test-offensiveSecurity-scanResults-viewResultsBtn]',
   platform: '[data-test-offensiveSecurity-scanResults-platform]',
   logStatusBadge: '[data-test-offensiveSecurity-streamingBadge]',
   novncContainer: '[data-test-NovncRfb-canvasContainer]',
@@ -135,7 +133,7 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     assert.dom(SELECTORS.header).exists();
     assert.dom(SELECTORS.header).containsText('com.example.app');
     assert.dom(SELECTORS.summaryCard).exists();
-    assert.strictEqual(findAll(SELECTORS.summaryStat).length, 4);
+    assert.dom(SELECTORS.outcomeGroup('resilience')).exists();
   });
 
   test('it displays target_id in the header when present in scan response', async function (assert) {
@@ -148,8 +146,9 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     assert.dom(SELECTORS.header).containsText('Target ID - 79');
   });
 
-  test('it counts protections detected, bypassed and resisted', async function (assert) {
+  test('the resilience card states the protections bypassed out of those detected', async function (assert) {
     const scan = createScan(this, {
+      assessment_type: 'resilience',
       protections_detected: 10,
       protections_bypassed: 2,
       findings_assessed: 6,
@@ -161,32 +160,24 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
 
-    const stats = findAll(SELECTORS.summaryStat);
-
-    // Resisted is the remainder of what was assessed — the agent never sends it.
-    assert.dom(stats[0]).containsText('10');
     assert
-      .dom(stats[0])
-      .containsText(t('offensiveSecurity.summary.defensesDetected'));
-    assert.dom(stats[1]).containsText('2');
-    assert
-      .dom(stats[1])
-      .containsText(t('offensiveSecurity.summary.defensesExploited'));
-    assert.dom(stats[2]).containsText('4');
-    assert
-      .dom(stats[2])
-      .containsText(t('offensiveSecurity.summary.defensesResisted'));
-    assert
-      .dom(stats[3])
-      .containsText(t('offensiveSecurity.summary.businessRisksConfirmed'));
+      .dom(
+        `${SELECTORS.outcomeGroup('resilience')} ${SELECTORS.outcomeGroupSummary}`
+      )
+      .hasText(
+        t('offensiveSecurity.runOutcome.resilienceSummary.breached', {
+          bypassed: 2,
+          total: 10,
+        })
+      );
   });
 
-  test('it hides the unassessed caption when everything was assessed', async function (assert) {
+  test('the resilience card link opens the results on the App Resilience tab', async function (assert) {
     const scan = createScan(this, {
-      protections_detected: 6,
+      assessment_type: 'resilience',
+      protections_detected: 4,
       protections_bypassed: 1,
-      findings_assessed: 6,
-      findings_unassessed: 0,
+      findings_assessed: 4,
     });
 
     serveScan(this, scan);
@@ -194,7 +185,22 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
 
-    assert.dom(SELECTORS.summaryCard).exists();
+    const router = this.owner.lookup('service:router');
+
+    assert.strictEqual(router.lastRoute, null);
+
+    await click(
+      `${SELECTORS.outcomeGroup('resilience')} ${SELECTORS.outcomeGroupLink}`
+    );
+
+    assert.strictEqual(
+      router.lastRoute,
+      'authenticated.offensive-security.results'
+    );
+    assert.deepEqual(router.lastModels, [
+      String(scan.id),
+      { queryParams: { tab: 'app-resilience' } },
+    ]);
   });
 
   test('it lists artifacts without exposing a download url', async function (assert) {
@@ -283,82 +289,6 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     assert.dom(SELECTORS.artifactsCard).containsText('20.0 MB');
   });
 
-  // ─── CVSS score ────────────────────────────────────────────────────────────
-
-  test('an unscored scan counts business risks, with no breakdown', async function (assert) {
-    const scan = createScan(this);
-    serveScan(this, scan);
-
-    this.set('scanId', String(scan.id));
-    await render(TEMPLATE);
-
-    const labels = findAll(SELECTORS.summaryStatLabel);
-
-    assert.strictEqual(labels.length, 4);
-    assert
-      .dom(labels[3])
-      .hasText(t('offensiveSecurity.summary.businessRisksConfirmed'));
-    assert.dom(SELECTORS.summaryBreakdown).doesNotExist();
-    assert.dom(SELECTORS.summaryCaption).doesNotExist();
-  });
-
-  test('a scored scan counts its distinct findings, split by band', async function (assert) {
-    const scan = this.server.create('offsec-scan', 'scored', {
-      status: SCAN_STATUS.COMPLETED,
-    });
-    serveScan(this, scan);
-
-    this.set('scanId', String(scan.id));
-    await render(TEMPLATE);
-
-    const labels = findAll(SELECTORS.summaryStatLabel);
-    const values = findAll(SELECTORS.summaryStatValue);
-
-    assert.dom(labels[3]).hasText(t('findings'));
-    assert.dom(values[3]).hasText('6');
-
-    const bands = findAll(SELECTORS.summaryBand);
-    const expected = [
-      ['critical', `1 ${t('critical')}`],
-      ['high', `2 ${t('high')}`],
-      ['low', `3 ${t('low')}`],
-    ];
-
-    assert.strictEqual(
-      bands.length,
-      expected.length,
-      'a band with no findings is left out'
-    );
-
-    expected.forEach(([band, text], i) => {
-      assert
-        .dom(bands[i])
-        .hasAttribute('data-test-offensiveSecurity-summaryCard-band', band)
-        .hasText(text);
-    });
-
-    assert.dom(SELECTORS.summaryCaption).doesNotExist();
-  });
-
-  test('a scored scan whose audit did not finish says some findings were not reviewed', async function (assert) {
-    const scan = this.server.create('offsec-scan', 'scored', {
-      status: SCAN_STATUS.COMPLETED,
-      cvss_scoring: {
-        distinct_scored_findings: 2,
-        count_by_cvss_severity: { Critical: 0, High: 2, Medium: 0, Low: 0 },
-        all_findings_audited: false,
-      },
-    });
-    serveScan(this, scan);
-
-    this.set('scanId', String(scan.id));
-    await render(TEMPLATE);
-
-    assert
-      .dom(SELECTORS.summaryCaption)
-      .hasText(t('offensiveSecurity.summary.auditIncomplete'));
-  });
-
   // ─── Live run ──────────────────────────────────────────────────────────────
 
   test.each(
@@ -411,48 +341,26 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
   );
 
   test.each(
-    'View results is offered once the agent has started',
+    'the status chip moves into the outcome card once the card shows',
     [
-      [SCAN_STATUS.QUEUED, false],
-      [SCAN_STATUS.RUNNING, true],
-      [SCAN_STATUS.COMPLETED, true],
-      [SCAN_STATUS.FAILED, false],
+      [SCAN_STATUS.QUEUED, 'queued', false],
+      [SCAN_STATUS.RUNNING, 'running', true],
+      [SCAN_STATUS.COMPLETED, 'completed', true],
+      [SCAN_STATUS.FAILED, 'failed', false],
     ],
-    async function (assert, [status, visible]) {
+    async function (assert, [status, chip, inSummary]) {
       const scan = createScan(this, { status });
       serveScan(this, scan);
 
       this.set('scanId', String(scan.id));
       await render(TEMPLATE);
 
+      assert.strictEqual(findAll(SELECTORS.statusChip(chip)).length, 1);
       assert
-        .dom(SELECTORS.viewResultsBtn)
-        [visible ? 'exists' : 'doesNotExist']();
+        .dom(`${SELECTORS.summaryCard} ${SELECTORS.statusChip(chip)}`)
+        [inSummary ? 'exists' : 'doesNotExist']();
     }
   );
-
-  test('clicking View results opens the results page for the scan', async function (assert) {
-    const scan = createScan(this, { status: SCAN_STATUS.COMPLETED });
-    serveScan(this, scan);
-
-    this.set('scanId', String(scan.id));
-    await render(TEMPLATE);
-
-    const router = this.owner.lookup('service:router');
-
-    assert.strictEqual(router.lastRoute, null);
-    assert
-      .dom(SELECTORS.viewResultsBtn)
-      .hasText(t('offensiveSecurity.viewResults'));
-
-    await click(SELECTORS.viewResultsBtn);
-
-    assert.strictEqual(
-      router.lastRoute,
-      'authenticated.offensive-security.results'
-    );
-    assert.deepEqual(router.lastModels, [String(scan.id)]);
-  });
 
   test('the scan summary is hidden while the run is queued', async function (assert) {
     const scan = createScan(this, { status: SCAN_STATUS.QUEUED });
@@ -474,7 +382,6 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     assert.dom(SELECTORS.summaryCard).exists();
     assert.dom(SELECTORS.summaryCard).containsText(t('offensiveSecurity.live'));
     assert.dom(SELECTORS.artifactsBtn).doesNotExist();
-    assert.dom(SELECTORS.viewResultsBtn).exists();
   });
 
   test('the artifacts drawer opens from the summary and closes again', async function (assert) {

@@ -75,8 +75,26 @@ const SELECTORS = {
   targetIcon: '[data-test-offensiveSecurity-attackRuns-targetIcon]',
   targetIconImg:
     '[data-test-offensiveSecurity-attackRuns-targetIcon] [data-test-appLogo-img]',
-  riskBadge: '[data-test-offensiveSecurity-attackRuns-riskBadge]',
-  resilienceEmpty: '[data-test-offensiveSecurity-attackRuns-resilienceEmpty]',
+  outcome: '[data-test-offensiveSecurity-attackRuns-outcome]',
+  outcomeEmpty: '[data-test-offensiveSecurity-attackRuns-outcome-empty]',
+  outcomeBusinessRisks:
+    '[data-test-offensiveSecurity-attackRuns-outcome-businessRisks]',
+  outcomeBusinessRisksOf: (value) =>
+    `[data-test-offensiveSecurity-attackRuns-outcome-businessRisks='${value}']`,
+  outcomeBusinessRisksCount:
+    '[data-test-offensiveSecurity-attackRuns-outcome-businessRisks] [data-test-offensiveSecurity-outcomeChip-count]',
+  outcomeBusinessRisksIcon:
+    '[data-test-offensiveSecurity-attackRuns-outcome-businessRisks] [data-test-offensiveSecurity-outcomeChip-icon]',
+  outcomeResilienceOf: (value) =>
+    `[data-test-offensiveSecurity-attackRuns-outcome-resilience='${value}']`,
+  outcomeResilienceCount:
+    '[data-test-offensiveSecurity-attackRuns-outcome-resilience] [data-test-offensiveSecurity-outcomeChip-count]',
+  outcomeResilienceIcon:
+    '[data-test-offensiveSecurity-attackRuns-outcome-resilience] [data-test-offensiveSecurity-outcomeChip-icon]',
+  outcomeChipTone: (tone) =>
+    `[data-test-offensiveSecurity-outcomeChip='${tone}']`,
+  outcomeLegend: '[data-test-offensiveSecurity-outcomeLegend]',
+  columnHeader: '[data-test-offensiveSecurity-attackRuns-columnHeader]',
   emptyState: '[data-test-offensiveSecurity-attackRuns-emptyState]',
   noMatches: '[data-test-offensiveSecurity-attackRuns-noMatches]',
   sortToggle: '[data-test-offensiveSecurity-attackRuns-dateHeader-sortToggle]',
@@ -84,12 +102,6 @@ const SELECTORS = {
     '[data-test-offensiveSecurity-attackRuns-platformHeader-icon]',
   platformOption: (value) =>
     `[data-test-offensiveSecurity-attackRuns-platformHeader-option='${value}']`,
-  resilienceFilterIcon:
-    '[data-test-offensiveSecurity-attackRuns-resilienceHeader-icon]',
-  resilienceOption: (value) =>
-    `[data-test-offensiveSecurity-attackRuns-resilienceHeader-option='${value}']`,
-  resilienceClearFilter:
-    '[data-test-offensiveSecurity-attackRuns-resilienceHeader-clearFilter]',
   totalRuns: '[data-test-offensiveSecurity-attackRuns-totalRuns]',
   runningCount: '[data-test-offensiveSecurity-attackRuns-runningCount]',
   completedCount: '[data-test-offensiveSecurity-attackRuns-completedCount]',
@@ -191,7 +203,6 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
       scan_offset: 0,
       scan_query: '',
       scan_platform: 'all',
-      scan_resilience: 'all',
       scan_sort: 'desc',
     });
 
@@ -285,15 +296,6 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
     assert.dom(SELECTORS.row).containsText('4.12.0');
   });
 
-  test('the defenses bypassed column renders protections_bypassed count', async function (assert) {
-    serveScans(this, [buildScan(this, { protections_bypassed: 3 })]);
-
-    await render(TEMPLATE);
-
-    assert.dom(SELECTORS.table).containsText(t('offensiveSecurity.bypassed'));
-    assert.dom(SELECTORS.row).containsText('3');
-  });
-
   test('it shows an empty state when no scans exist', async function (assert) {
     serveScans(this, []);
 
@@ -306,6 +308,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
       .dom(SELECTORS.emptyStateSubtitle)
       .hasText(t('offensiveSecurity.noTargetsYetSubtitle'));
     assert.dom(SELECTORS.table).doesNotExist();
+    assert.dom(SELECTORS.outcomeLegend).doesNotExist();
   });
 
   test('it shows the page title and subtitle', async function (assert) {
@@ -352,134 +355,232 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
     );
   });
 
-  // ─── Risk pill ─────────────────────────────────────────────────────────────
+  // ─── Outcome ───────────────────────────────────────────────────────────────
 
-  test('a completed scan shows the risk rating badge', async function (assert) {
-    serveScans(this, [
-      buildScan(this, { status: SCAN_STATUS.COMPLETED, risk_rating: 'HIGH' }),
-    ]);
+  test('the plain column headers include Outcome and no longer Risk or Bypassed', async function (assert) {
+    serveScans(this, [buildScan(this)]);
 
     await render(TEMPLATE);
 
-    assert
-      .dom(SELECTORS.riskBadge)
-      .containsText(t('offensiveSecurity.riskLevel.high'));
+    assert.deepEqual(
+      findAll(SELECTORS.columnHeader).map((el) => el.textContent.trim()),
+      [
+        t('targetID'),
+        t('offensiveSecurity.application'),
+        t('version'),
+        t('offensiveSecurity.runOutcome.title'),
+        t('offensiveSecurity.runOn'),
+      ]
+    );
   });
 
-  test('a critical risk rating reads as Critical', async function (assert) {
+  test('the outcome key sits at the top of the table', async function (assert) {
+    serveScans(this, [buildScan(this)]);
+
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.table).exists();
+    assert.dom(SELECTORS.outcomeLegend).exists();
+  });
+
+  test('an exploited comprehensive run shows the red target and red shield with their counts', async function (assert) {
     serveScans(this, [
       buildScan(this, {
-        status: SCAN_STATUS.COMPLETED,
-        risk_rating: 'CRITICAL',
+        assessment_type: 'comprehensive',
+        business_risks_total: 3,
+        business_risks_exploited: 2,
+        protections_detected: 5,
+        protections_bypassed: 3,
+        findings_assessed: 5,
       }),
     ]);
 
     await render(TEMPLATE);
 
     assert
-      .dom(SELECTORS.riskBadge)
-      .containsText(t('offensiveSecurity.riskLevel.critical'));
-  });
-
-  test('a low risk rating reads as Low', async function (assert) {
-    serveScans(this, [
-      buildScan(this, { status: SCAN_STATUS.COMPLETED, risk_rating: 'LOW' }),
-    ]);
-
-    await render(TEMPLATE);
+      .dom(
+        `${SELECTORS.outcomeBusinessRisksOf('exploited')}${SELECTORS.outcomeChipTone('bad')}`
+      )
+      .exists();
+    assert
+      .dom(SELECTORS.outcomeBusinessRisksIcon)
+      .hasAttribute('icon', /target$/);
+    assert.dom(SELECTORS.outcomeBusinessRisksOf('exploited')).hasAttribute(
+      'title',
+      t('offensiveSecurity.runOutcome.businessRisksSummary', {
+        exploited: 2,
+        total: 3,
+      })
+    );
+    assert.dom(SELECTORS.outcomeBusinessRisksCount).hasText('2');
 
     assert
-      .dom(SELECTORS.riskBadge)
-      .containsText(t('offensiveSecurity.riskLevel.low'));
+      .dom(
+        `${SELECTORS.outcomeResilienceOf('breached')}${SELECTORS.outcomeChipTone('bad')}`
+      )
+      .exists();
+    assert.dom(SELECTORS.outcomeResilienceIcon).hasAttribute('icon', /shield$/);
+    assert.dom(SELECTORS.outcomeResilienceOf('breached')).hasAttribute(
+      'title',
+      t('offensiveSecurity.runOutcome.resilienceSummary.breached', {
+        bypassed: 3,
+        total: 5,
+      })
+    );
+    assert.dom(SELECTORS.outcomeResilienceCount).hasText('3');
+    assert.dom(SELECTORS.outcomeEmpty).doesNotExist();
   });
 
-  test('a running scan shows no risk pill', async function (assert) {
-    serveScans(this, [
-      buildScan(this, { status: SCAN_STATUS.RUNNING, risk_rating: '' }),
-    ]);
-
-    await render(TEMPLATE);
-
-    assert.dom(SELECTORS.riskBadge).doesNotExist();
-    assert.dom(SELECTORS.resilienceEmpty).exists();
-    assert.dom('[data-test-offensiveSecurity-statusChip-running]').exists();
-  });
-
-  test('a completed scan with empty risk rating shows No Rating', async function (assert) {
+  test('a comprehensive run nothing got through shows the green target and green shield without counts', async function (assert) {
     serveScans(this, [
       buildScan(this, {
-        status: SCAN_STATUS.COMPLETED,
-        risk_rating: '',
-        resilience_band: '',
-        overall_resilience: null,
+        assessment_type: 'comprehensive',
+        business_risks_total: 3,
+        business_risks_exploited: 0,
+        protections_detected: 4,
+        protections_bypassed: 0,
+        findings_assessed: 4,
       }),
     ]);
 
     await render(TEMPLATE);
 
     assert
-      .dom(SELECTORS.riskBadge)
-      .containsText(t('offensiveSecurity.riskLevel.not_assessed'));
+      .dom(
+        `${SELECTORS.outcomeBusinessRisksOf('notExploited')}${SELECTORS.outcomeChipTone('ok')}`
+      )
+      .exists();
+    assert
+      .dom(SELECTORS.outcomeBusinessRisksIcon)
+      .hasAttribute('icon', /target$/);
+    assert.dom(SELECTORS.outcomeBusinessRisksOf('notExploited')).hasAttribute(
+      'title',
+      t('offensiveSecurity.runOutcome.businessRisksSummary', {
+        exploited: 0,
+        total: 3,
+      })
+    );
+    assert.dom(SELECTORS.outcomeBusinessRisksCount).doesNotExist();
+
+    assert
+      .dom(
+        `${SELECTORS.outcomeResilienceOf('held')}${SELECTORS.outcomeChipTone('ok')}`
+      )
+      .exists();
+    assert.dom(SELECTORS.outcomeResilienceIcon).hasAttribute('icon', /shield$/);
+    assert
+      .dom(SELECTORS.outcomeResilienceOf('held'))
+      .hasAttribute(
+        'title',
+        t('offensiveSecurity.runOutcome.resilienceSummary.held', { total: 4 })
+      );
+    assert.dom(SELECTORS.outcomeResilienceCount).doesNotExist();
   });
 
-  test('scans without risk_rating derive risk rating from resilience_band', async function (assert) {
+  test('a resilience-only run shows no business-risk chip', async function (assert) {
     serveScans(this, [
-      buildScan(this, { id: 1, risk_rating: '', resilience_band: 'weak' }),
-      buildScan(this, { id: 2, risk_rating: '', resilience_band: 'moderate' }),
-      buildScan(this, { id: 3, risk_rating: '', resilience_band: 'strong' }),
       buildScan(this, {
-        id: 4,
-        risk_rating: '',
-        resilience_band: 'very_strong',
+        assessment_type: 'resilience',
+        business_risks_total: 0,
+        business_risks_exploited: 0,
+        protections_bypassed: 1,
       }),
     ]);
 
     await render(TEMPLATE);
 
-    const riskBadges = findAll(SELECTORS.riskBadge);
-    assert.strictEqual(riskBadges.length, 4);
-    assert
-      .dom(riskBadges[0])
-      .containsText(t('offensiveSecurity.riskLevel.low'));
-    assert
-      .dom(riskBadges[1])
-      .containsText(t('offensiveSecurity.riskLevel.medium'));
-    assert
-      .dom(riskBadges[2])
-      .containsText(t('offensiveSecurity.riskLevel.high'));
-    assert
-      .dom(riskBadges[3])
-      .containsText(t('offensiveSecurity.riskLevel.critical'));
+    assert.dom(SELECTORS.outcomeBusinessRisks).doesNotExist();
+    assert.dom(SELECTORS.outcomeResilienceOf('breached')).exists();
+    assert.dom(SELECTORS.outcomeResilienceCount).hasText('1');
   });
 
-  test('a failed or completed scan with empty risk rating shows No Rating', async function (assert) {
+  test('a comprehensive run whose goals are missing shows no business-risk chip', async function (assert) {
+    serveScans(this, [
+      buildScan(this, {
+        assessment_type: 'comprehensive',
+        business_risks_total: 0,
+        business_risks_exploited: 0,
+      }),
+    ]);
+
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.outcomeBusinessRisks).doesNotExist();
+    assert.dom(SELECTORS.outcomeResilienceOf('breached')).exists();
+  });
+
+  test('protections found but never attacked show the grey outlined shield', async function (assert) {
+    serveScans(this, [
+      buildScan(this, {
+        assessment_type: 'resilience',
+        protections_detected: 3,
+        protections_bypassed: 0,
+        findings_assessed: 0,
+        findings_unassessed: 3,
+      }),
+    ]);
+
+    await render(TEMPLATE);
+
+    assert
+      .dom(
+        `${SELECTORS.outcomeResilienceOf('untested')}${SELECTORS.outcomeChipTone('neutral')}`
+      )
+      .exists();
+    assert
+      .dom(SELECTORS.outcomeResilienceIcon)
+      .hasAttribute('icon', /shield-outline$/);
+    assert.dom(SELECTORS.outcomeResilienceOf('untested')).hasAttribute(
+      'title',
+      t('offensiveSecurity.runOutcome.resilienceSummary.untested', {
+        total: 3,
+      })
+    );
+    assert.dom(SELECTORS.outcomeResilienceCount).doesNotExist();
+  });
+
+  test('a completed run with nothing detected or assessed shows a dash', async function (assert) {
+    serveScans(this, [
+      buildScan(this, {
+        assessment_type: 'resilience',
+        protections_detected: 0,
+        protections_bypassed: 0,
+        findings_assessed: 0,
+        findings_unassessed: 0,
+      }),
+    ]);
+
+    await render(TEMPLATE);
+
+    assert.dom(SELECTORS.outcome).doesNotExist();
+    assert.dom(SELECTORS.outcomeEmpty).hasText('—');
+  });
+
+  test('a run that has not completed shows a dash instead of an outcome', async function (assert) {
     serveScans(this, [
       buildScan(this, {
         id: 1,
-        status: SCAN_STATUS.FAILED,
-        risk_rating: '',
-        resilience_band: '',
-        overall_resilience: null,
+        assessment_type: 'comprehensive',
+        status: SCAN_STATUS.RUNNING,
+        business_risks_total: 3,
+        business_risks_exploited: 1,
       }),
       buildScan(this, {
         id: 2,
-        status: SCAN_STATUS.COMPLETED,
-        risk_rating: '',
-        resilience_band: '',
-        overall_resilience: null,
+        assessment_type: 'comprehensive',
+        status: SCAN_STATUS.FAILED,
+        business_risks_total: 3,
+        business_risks_exploited: 1,
       }),
     ]);
 
     await render(TEMPLATE);
 
-    const riskBadges = findAll(SELECTORS.riskBadge);
-    assert.strictEqual(riskBadges.length, 2);
-    assert
-      .dom(riskBadges[0])
-      .containsText(t('offensiveSecurity.riskLevel.not_assessed'));
-    assert
-      .dom(riskBadges[1])
-      .containsText(t('offensiveSecurity.riskLevel.not_assessed'));
+    const empties = findAll(SELECTORS.outcomeEmpty);
+
+    assert.strictEqual(empties.length, 2);
+    empties.forEach((el) => assert.dom(el).hasText('—'));
+    assert.dom(SELECTORS.outcome).doesNotExist();
   });
 
   // ─── Filtering ─────────────────────────────────────────────────────────────
@@ -524,105 +625,22 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
     assert.dom(SELECTORS.row).containsText('Fruit App');
   });
 
-  test('the risk header filter narrows by risk level', async function (assert) {
-    serveScans(this, [
-      buildScan(this, {
-        id: 1,
-        app_name: 'Weak App',
-        risk_rating: 'CRITICAL',
-        overall_resilience: 20,
-      }),
-      buildScan(this, {
-        id: 2,
-        app_name: 'Strong App',
-        risk_rating: 'LOW',
-        overall_resilience: 91,
-      }),
-    ]);
-
-    await render(TEMPLATE);
-
-    assert.strictEqual(findAll(SELECTORS.row).length, 2);
-
-    await click(SELECTORS.resilienceFilterIcon);
-    await click(SELECTORS.resilienceOption('low'));
-
-    assert.strictEqual(findAll(SELECTORS.row).length, 1);
-    assert.dom(SELECTORS.row).containsText('Strong App');
-  });
-
-  test('selecting a risk filter calls the API with risk_rating parameter and without resilience parameter', async function (assert) {
-    let capturedParams = null;
-    this.server.get('/v2/offsec/scans', (schema, request) => {
-      capturedParams = request.queryParams;
-
-      return {
-        count: 1,
-        next: null,
-        previous: null,
-        results: [buildScan(this)],
-      };
-    });
-    this.server.get('/submissions', () => []);
-
-    await render(TEMPLATE);
-
-    await click(SELECTORS.resilienceFilterIcon);
-    await click(SELECTORS.resilienceOption('high'));
-
-    assert.strictEqual(capturedParams.risk_rating, 'HIGH');
-    assert.strictEqual(capturedParams.resilience, undefined);
-  });
-
   test('a filter matching nothing keeps the table and shows the no-matches state', async function (assert) {
     serveScans(this, [
-      buildScan(this, { id: 1, app_name: 'High App', risk_rating: 'HIGH' }),
+      buildScan(this, { id: 1, app_name: 'Droid App', platform: 'android' }),
     ]);
 
     await render(TEMPLATE);
 
     assert.dom(SELECTORS.table).exists();
 
-    await click(SELECTORS.resilienceFilterIcon);
-    await click(SELECTORS.resilienceOption('critical'));
+    await click(SELECTORS.platformFilterIcon);
+    await click(SELECTORS.platformOption('ios'));
 
     assert.dom(SELECTORS.table).exists();
     assert.dom(SELECTORS.emptyState).doesNotExist();
     assert.dom(SELECTORS.noMatches).exists();
     assert.strictEqual(findAll(SELECTORS.row).length, 0);
-  });
-
-  test('clicking clear filter restores all scans', async function (assert) {
-    const scans = [
-      buildScan(this, { id: 1, app_name: 'Low App', risk_rating: 'LOW' }),
-      buildScan(this, { id: 2, app_name: 'High App', risk_rating: 'HIGH' }),
-    ];
-
-    this.server.get('/v2/offsec/scans', (schema, request) => {
-      const risk = request.queryParams.risk_rating;
-      const results = risk
-        ? scans.filter((s) => s.risk_rating === risk)
-        : scans;
-
-      return { count: results.length, next: null, previous: null, results };
-    });
-    this.server.get('/submissions', () => []);
-
-    await render(TEMPLATE);
-
-    assert.strictEqual(findAll(SELECTORS.row).length, 2);
-
-    await click(SELECTORS.resilienceFilterIcon);
-    await click(SELECTORS.resilienceOption('low'));
-
-    assert.strictEqual(findAll(SELECTORS.row).length, 1);
-    assert.dom(SELECTORS.row).containsText('Low App');
-
-    await click(SELECTORS.resilienceFilterIcon);
-    await click(SELECTORS.resilienceClearFilter);
-
-    assert.strictEqual(findAll(SELECTORS.row).length, 2);
-    assert.dom(SELECTORS.noMatches).doesNotExist();
   });
 
   // ─── Sorting ───────────────────────────────────────────────────────────────

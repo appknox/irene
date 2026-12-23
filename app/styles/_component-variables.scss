@@ -5019,19 +5019,6 @@ body {
   --offensive-security-attack-runs-stat-icon-red-bg: var(--error-light);
   --offensive-security-attack-runs-stat-icon-red-color: var(--error-main);
 
-  // Risk tokens outlived the Risk column: scan-results/summary-card and
-  // finding-detail still colour their badges from them.
-  --offensive-security-attack-runs-risk-critical-color: var(--error-main);
-  --offensive-security-attack-runs-risk-high-color: var(--severity-high);
-  --offensive-security-attack-runs-risk-high-bg-color: var(--error-bg);
-  --offensive-security-attack-runs-risk-medium-color: var(--warn-main);
-  --offensive-security-attack-runs-risk-medium-bg-color: var(--warn-light);
-  --offensive-security-attack-runs-risk-low-color: var(--success-main);
-  --offensive-security-attack-runs-risk-low-bg-color: var(--success-light);
-  --offensive-security-attack-runs-risk-unknown-color: var(--text-secondary);
-  --offensive-security-attack-runs-risk-unknown-bg-color: var(
-    --background-light
-  );
   --offensive-security-attack-runs-color-f1f1f1-border-color: var(
     --offensive-security-color-f1f1f1
   );
@@ -5052,9 +5039,32 @@ body {
   );
   --offensive-security-attack-runs-stat-subtext-color: var(--text-secondary);
 
-  // variables for offensive-security/attack-runs/table/resilience
-  --offensive-security-attack-runs-table-resilience-risk-critical-bg-color: var(
-    --error-bg
+  // variables for offensive-security/attack-runs/outcome-chip
+  --offensive-security-attack-runs-outcome-chip-border-radius: var(
+    --border-radius-4
+  );
+  --offensive-security-attack-runs-outcome-chip-bad-color: var(--error-main);
+  --offensive-security-attack-runs-outcome-chip-bad-bg-color: var(--error-bg);
+  --offensive-security-attack-runs-outcome-chip-ok-color: var(--success-main);
+  --offensive-security-attack-runs-outcome-chip-ok-bg-color: var(
+    --success-light
+  );
+  --offensive-security-attack-runs-outcome-chip-neutral-color: var(
+    --text-secondary
+  );
+  --offensive-security-attack-runs-outcome-chip-neutral-bg-color: var(
+    --background-light
+  );
+
+  // variables for offensive-security/attack-runs/outcome-legend
+  --offensive-security-attack-runs-outcome-legend-border-color: var(
+    --border-color-1
+  );
+  --offensive-security-attack-runs-outcome-legend-text-color: var(
+    --text-secondary
+  );
+  --offensive-security-attack-runs-outcome-legend-title-color: var(
+    --text-primary
   );
 
   // variables for offensive-security/attack-runs column filter popovers
@@ -5895,6 +5905,12 @@ body {
   --offensive-security-scan-results-findings-list-focus-color: var(
     --primary-main
   );
+  --offensive-security-scan-results-findings-list-border-radius-capsule: var(
+    --border-radius-capsule
+  );
+  --offensive-security-scan-results-findings-list-border-radius-4: var(
+    --border-radius-4
+  );
   --offensive-security-scan-results-findings-list-border-radius-8: var(
     --border-radius-8
   );
@@ -5915,9 +5931,6 @@ body {
   );
   --offensive-security-scan-results-findings-list-card-border: 1px solid
     var(--border-color-1);
-  --offensive-security-scan-results-findings-list-common-white-color: var(
-    --common-white
-  );
   --offensive-security-scan-results-findings-list-stat-exploited-color: var(
     --error-main
   );
@@ -5938,19 +5951,6 @@ body {
   );
 
   // variables for offensive-security/scan-results/summary-card
-  --offensive-security-scan-results-summary-card-caption-color: var(
-    --text-secondary
-  );
-  --offensive-security-scan-results-summary-card-critical-color: var(
-    --severity-critical
-  );
-  --offensive-security-scan-results-summary-card-high-color: var(
-    --severity-high
-  );
-  --offensive-security-scan-results-summary-card-medium-color: var(
-    --severity-medium
-  );
-  --offensive-security-scan-results-summary-card-low-color: var(--severity-low);
   --offensive-security-scan-results-summary-card-divider-color: var(
     --border-color-1
   );
@@ -5978,29 +5978,50 @@ body {
   --offensive-security-scan-results-summary-card-primary-dark-bg-color: var(
     --primary-dark
   );
-  --offensive-security-scan-results-summary-card-background-main: var(
-    --background-main
+
+  // variables for offensive-security/scan-results/summary-card/outcome-group
+  --offensive-security-scan-results-summary-card-outcome-group-verdict-color: var(
+    --text-primary
   );
-  --offensive-security-scan-results-summary-card-primary-main-border-color: var(
-    --primary-main
+  --offensive-security-scan-results-summary-card-outcome-group-summary-color: var(
+    --neutral-grey-700
   );
-  --offensive-security-scan-results-summary-card-primary-main-color: var(
-    --primary-main
+  --offensive-security-scan-results-summary-card-outcome-group-track-color: var(
+    --neutral-grey-100
   );
-  --offensive-security-scan-results-summary-card-primary-light-bg-color: var(
-    --primary-light
+  --offensive-security-scan-results-summary-card-outcome-group-border-radius-4: var(
+    --border-radius-4
   );
-  --offensive-security-scan-results-summary-card-box-shadow-3: var(
-    --box-shadow-3
-  );
-  --offensive-security-scan-results-summary-card-stat-exploited-color: var(
+
+  // variables for offensive-security/scan-results/summary-card/outcome-group/bar-segment
+  --offensive-security-scan-results-summary-card-outcome-group-bar-segment-bad-color: var(
     --error-main
   );
-  --offensive-security-scan-results-summary-card-label-color: var(
+  --offensive-security-scan-results-summary-card-outcome-group-bar-segment-ok-color: var(
+    --success-main
+  );
+  --offensive-security-scan-results-summary-card-outcome-group-bar-segment-neutral-color: var(
+    --neutral-grey-400
+  );
+
+  // variables for offensive-security/scan-results/summary-card/outcome-group/legend-item
+  --offensive-security-scan-results-summary-card-outcome-group-legend-item-label-color: var(
     --text-secondary
   );
-  --offensive-security-scan-results-summary-card-value-color: var(
+  --offensive-security-scan-results-summary-card-outcome-group-legend-item-count-color: var(
     --text-primary
+  );
+  --offensive-security-scan-results-summary-card-outcome-group-legend-item-bad-color: var(
+    --error-main
+  );
+  --offensive-security-scan-results-summary-card-outcome-group-legend-item-ok-color: var(
+    --success-main
+  );
+  --offensive-security-scan-results-summary-card-outcome-group-legend-item-neutral-color: var(
+    --neutral-grey-400
+  );
+  --offensive-security-scan-results-summary-card-outcome-group-legend-item-border-radius: var(
+    --border-radius
   );
 
   // variables for offensive-security/scan-results/goal-verdict-view/cvss
@@ -6223,14 +6244,6 @@ body {
   --offensive-security-finding-detail-background-light: var(--background-light);
   --offensive-security-finding-detail-border-color-1: var(--border-color-1);
   --offensive-security-finding-detail-text-disabled-color: var(--text-disabled);
-
-  // variables for offensive-security/finding-detail/finding-nav
-  --offensive-security-finding-detail-finding-nav-text-primary-color: var(
-    --text-primary
-  );
-  --offensive-security-finding-detail-finding-nav-neutral-grey-600-color: var(
-    --neutral-grey-600
-  );
 
   // variables for offensive-security/finding-detail/hero
   --offensive-security-finding-detail-hero-border-color-1: var(

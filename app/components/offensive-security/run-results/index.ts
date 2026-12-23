@@ -16,6 +16,9 @@ export interface OffensiveSecurityRunResultsSignature {
     /** 'others' while the goal's other-techniques page is open. */
     activeViewParam?: string | null;
     onViewParamChange?: (view: string | null) => void;
+    /** The tab the page opens on, from the URL. */
+    activeTabParam?: RunResultsTabKey | null;
+    onTabParamChange?: (tab: RunResultsTabKey) => void;
   };
 }
 
@@ -42,9 +45,10 @@ export default class OffensiveSecurityRunResultsComponent extends Component<Offe
 
   get activeTabKey(): RunResultsTabKey {
     const [firstKey] = this.availableTabKeys as [RunResultsTabKey];
+    const requested = this.selectedTab ?? this.args.activeTabParam;
 
-    return this.selectedTab && this.availableTabKeys.includes(this.selectedTab)
-      ? this.selectedTab
+    return requested && this.availableTabKeys.includes(requested)
+      ? requested
       : firstKey;
   }
 
@@ -105,6 +109,7 @@ export default class OffensiveSecurityRunResultsComponent extends Component<Offe
   @action
   selectTab(key: RunResultsTabKey): void {
     this.selectedTab = key;
+    this.args.onTabParamChange?.(key);
   }
 
   @action

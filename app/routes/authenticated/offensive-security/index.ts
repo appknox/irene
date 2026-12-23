@@ -3,7 +3,6 @@ import AkBreadcrumbsRoute from 'irene/utils/ak-breadcrumbs-route';
 
 import type {
   PlatformFilter,
-  ResilienceFilter,
   ScanTypeFilter,
   SortColumn,
   SortDirection,
@@ -15,7 +14,6 @@ export interface OffensiveSecurityIndexRouteQueryParams {
   scan_offset: number;
   scan_query: string;
   scan_platform: PlatformFilter;
-  scan_resilience: ResilienceFilter;
   scan_status: StatusFilter;
   scan_type: ScanTypeFilter;
   scan_sort: SortDirection;
@@ -30,7 +28,6 @@ export default class AuthenticatedOffensiveSecurityIndexRoute extends ScrollToTo
     scan_offset: { refreshModel: true },
     scan_query: { refreshModel: true },
     scan_platform: { refreshModel: true },
-    scan_resilience: { refreshModel: true },
     scan_status: { refreshModel: true },
     scan_type: { refreshModel: true },
     scan_sort: { refreshModel: true },
@@ -43,7 +40,6 @@ export default class AuthenticatedOffensiveSecurityIndexRoute extends ScrollToTo
       scan_offset,
       scan_query,
       scan_platform,
-      scan_resilience,
       scan_status,
       scan_type,
       scan_sort,
@@ -56,7 +52,6 @@ export default class AuthenticatedOffensiveSecurityIndexRoute extends ScrollToTo
         scan_offset,
         scan_query,
         scan_platform,
-        scan_resilience,
         scan_status,
         scan_type,
         scan_sort,

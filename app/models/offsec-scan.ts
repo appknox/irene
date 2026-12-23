@@ -4,11 +4,11 @@ import dayjs from 'dayjs';
 import ENUMS from 'irene/enums';
 import { OffsecFindingPostureEnum } from 'irene/models/offsec-finding';
 
-export enum ResilienceBandEnum {
-  WEAK = 'weak',
-  MODERATE = 'moderate',
-  STRONG = 'strong',
-  VERY_STRONG = 'very_strong',
+/** How the run's protections fared: any bypass breaches it, tried-and-failed holds, never tried is untested. */
+export enum OffsecResilienceOutcomeEnum {
+  BREACHED = 'breached',
+  HELD = 'held',
+  UNTESTED = 'untested',
 }
 
 /** The run verdict the API states in `summary.verdict`. */
@@ -18,17 +18,6 @@ export enum OffsecRunVerdictEnum {
   NOT_ATTEMPTED = 'not_attempted',
   ERROR = 'error',
 }
-
-export const BAND_TO_RISK_RATING: Record<
-  string,
-  'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW'
-> = {
-  [ResilienceBandEnum.WEAK]: 'CRITICAL',
-  [ResilienceBandEnum.MODERATE]: 'HIGH',
-  [ResilienceBandEnum.STRONG]: 'MEDIUM',
-  [ResilienceBandEnum.VERY_STRONG]: 'LOW',
-  'very-strong': 'LOW',
-};
 
 /** Artifact metadata. Download URLs are minted on demand — see the adapter. */
 export interface OffsecScanArtifact {
@@ -401,6 +390,13 @@ export default class OffsecScanModel extends Model {
   @attr('number')
   declare findingsUnassessed: number;
 
+  /** Business-risk goals the run assessed, and how many it carried through to an exploit. */
+  @attr('number')
+  declare businessRisksTotal: number | null;
+
+  @attr('number')
+  declare businessRisksExploited: number | null;
+
   /**
    * The agent's narrative envelope (claim, confidence, evidence count) — its shape
    * depends on the run kind and it carries no numbers on this lane. Never the source
@@ -711,89 +707,19 @@ export default class OffsecScanModel extends Model {
     return this.isTerminal && this.findings !== undefined;
   }
 
-  /**
-   * Risk bucket for the table's colour coding. Falls back to the resilience band
-   * when the agent did not emit a rating, so a completed run is never blank.
-   */
-  get effectiveResilience(): number | null {
-    if (
-      this.overallResilience !== null &&
-      this.overallResilience !== undefined
-    ) {
-      return this.overallResilience;
+  /** Null when the run found no protections to attack. */
+  get resilienceOutcome(): OffsecResilienceOutcomeEnum | null {
+    if ((this.protectionsBypassed ?? 0) > 0) {
+      return OffsecResilienceOutcomeEnum.BREACHED;
     }
 
-    const detected = this.protectionsDetected ?? 0;
-
-    if (detected === 0) {
-      return null;
+    if ((this.findingsAssessed ?? 0) > 0) {
+      return OffsecResilienceOutcomeEnum.HELD;
     }
 
-    const bypassed = this.protectionsBypassed ?? 0;
-
-    return Math.round(((detected - bypassed) / detected) * 100);
-  }
-
-  get effectiveRiskRating(): 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | null {
-    if (!this.isTerminal) {
-      return null;
-    }
-
-    const rating = (this.riskRating || '').trim().toUpperCase();
-
-    if (['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].includes(rating)) {
-      return rating as 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
-    }
-
-    if (rating === 'MODERATE') {
-      return 'HIGH';
-    }
-
-    const band = (this.resilienceBand || '').toLowerCase().replace('-', '_');
-
-    if (band && BAND_TO_RISK_RATING[band]) {
-      return BAND_TO_RISK_RATING[band];
-    }
-
-    return null;
-  }
-
-  get riskClass():
-    'critical' | 'high' | 'medium' | 'low' | 'unknown' | 'not_assessed' {
-    const effective = this.effectiveRiskRating;
-
-    if (effective) {
-      return effective.toLowerCase() as 'critical' | 'high' | 'medium' | 'low';
-    }
-
-    if (!this.isTerminal) {
-      return 'unknown';
-    }
-
-    return 'not_assessed';
-  }
-
-  get resilienceClass():
-    'weak' | 'medium' | 'strong' | 'very-strong' | 'unknown' {
-    const score = this.effectiveResilience;
-
-    if (score === null || score === undefined) {
-      return 'unknown';
-    }
-
-    if (score < 40) {
-      return 'weak';
-    }
-
-    if (score < 80) {
-      return 'medium';
-    }
-
-    if (score < 95) {
-      return 'strong';
-    }
-
-    return 'very-strong';
+    return (this.protectionsDetected ?? 0) > 0
+      ? OffsecResilienceOutcomeEnum.UNTESTED
+      : null;
   }
 
   get protectionsResisted(): number {
@@ -815,14 +741,6 @@ export default class OffsecScanModel extends Model {
     return typeof this.summary === 'object' && this.summary !== null
       ? this.summary
       : {};
-  }
-
-  get hasResilience(): boolean {
-    return (
-      this.isCompleted &&
-      this.overallResilience !== null &&
-      this.overallResilience !== undefined
-    );
   }
 
   /** The assessment type from either payload spelling, lower-cased, or '' when the payload has none. */
@@ -862,17 +780,6 @@ export default class OffsecScanModel extends Model {
 
   get scannedOnLabel(): string {
     return this.scannedOn ? dayjs(this.scannedOn).format('DD-MM-YYYY') : '-';
-  }
-
-  get protectionsBypassedLabel(): string {
-    if (
-      this.protectionsBypassed !== null &&
-      this.protectionsBypassed !== undefined
-    ) {
-      return String(this.protectionsBypassed);
-    }
-
-    return '—';
   }
 
   get artifactList(): OffsecScanArtifact[] {

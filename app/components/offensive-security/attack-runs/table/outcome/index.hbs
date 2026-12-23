@@ -1,0 +1,60 @@
+{{#if this.hasOutcome}}
+  <AkStack
+    @direction='row'
+    @justifyContent='center'
+    @alignItems='center'
+    @spacing='0.5'
+    data-test-offensiveSecurity-attackRuns-outcome
+  >
+    {{#if this.isAppExploited}}
+      <OffensiveSecurity::AttackRuns::OutcomeChip
+        @tone='bad'
+        @iconName='target'
+        @count={{this.businessRisksExploited}}
+        @label={{t
+          'offensiveSecurity.runOutcome.businessRisksSummary'
+          exploited=this.businessRisksExploited
+          total=this.businessRisksTotal
+        }}
+        data-test-offensiveSecurity-attackRuns-outcome-businessRisks='exploited'
+      />
+    {{else if this.isAppNotExploited}}
+      <OffensiveSecurity::AttackRuns::OutcomeChip
+        @tone='ok'
+        @iconName='target'
+        @label={{t
+          'offensiveSecurity.runOutcome.businessRisksSummary'
+          exploited=this.businessRisksExploited
+          total=this.businessRisksTotal
+        }}
+        data-test-offensiveSecurity-attackRuns-outcome-businessRisks='notExploited'
+      />
+    {{/if}}
+
+    {{#if this.resilienceOutcome}}
+      <OffensiveSecurity::AttackRuns::OutcomeChip
+        @tone={{this.resilienceTone}}
+        @iconName={{this.resilienceIcon}}
+        @count={{this.resilienceCount}}
+        @label={{t
+          (concat
+            'offensiveSecurity.runOutcome.resilienceSummary.'
+            this.resilienceOutcome
+          )
+          bypassed=this.protectionsBypassed
+          total=this.protectionsDetected
+        }}
+        data-test-offensiveSecurity-attackRuns-outcome-resilience={{this.resilienceOutcome}}
+      />
+    {{/if}}
+  </AkStack>
+{{else}}
+  <AkTypography
+    @variant='body2'
+    @color='textSecondary'
+    @align='center'
+    data-test-offensiveSecurity-attackRuns-outcome-empty
+  >
+    &mdash;
+  </AkTypography>
+{{/if}}

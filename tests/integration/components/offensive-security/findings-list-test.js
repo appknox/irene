@@ -2,7 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
-import { click, findAll, render } from '@ember/test-helpers';
+import { click, find, findAll, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
 import ENUMS from 'irene/enums';
@@ -13,7 +13,6 @@ const SELECTORS = {
   list: '[data-test-offensiveSecurity-findingsList]',
   updatingLive: '[data-test-offensiveSecurity-findingsList-updatingLive]',
   posture: '[data-test-offensiveSecurity-findingsList-posture]',
-  postureTotals: '[data-test-offensiveSecurity-findingsList-postureTotals]',
   postureSegment: (key) =>
     `[data-test-offensiveSecurity-findingsList-postureSegment="${key}"]`,
   anySegment: '[data-test-offensiveSecurity-findingsList-postureSegment]',
@@ -29,6 +28,7 @@ const SELECTORS = {
   legend: (key) => `[data-test-offensiveSecurity-findingsList-legend="${key}"]`,
   runOutcome: '[data-test-offensiveSecurity-findingsList-runOutcome]',
   verdict: '[data-test-offensiveSecurity-findingsList-verdict]',
+  statusHeader: '[data-test-offensiveSecurity-findingsList-statusHeader]',
 };
 
 const TEMPLATE = hbs`<OffensiveSecurity::ScanResults::FindingsList
@@ -123,7 +123,7 @@ module(
           'data-test-offensiveSecurity-findingsList-groupOutcome',
           'not_attempted'
         );
-      assert.dom(SELECTORS.postureSegment('untested')).hasText('1');
+      assert.dom(SELECTORS.postureSegment('untested')).exists();
     });
 
     // ─── Groups ────────────────────────────────────────────────────────────────
@@ -236,6 +236,17 @@ module(
       assert.deepEqual(this.clickedIds, [12, 21]);
     });
 
+    test('the table has a Status column for each group outcome', async function (assert) {
+      this.set('findings', [finding(1, { group: 'a', outcome: 'bypassed' })]);
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.statusHeader).hasText(t('status'));
+      assert
+        .dom(SELECTORS.groupOutcome, find(SELECTORS.group('a')))
+        .hasText(t('offensiveSecurity.outcome.bypassed'));
+    });
+
     // ─── Run outcome ───────────────────────────────────────────────────────────
 
     test('a finished run states its verdict and outcome line', async function (assert) {
@@ -342,30 +353,24 @@ module(
 
       await render(TEMPLATE);
 
-      assert.dom(SELECTORS.postureTotals).hasText(
-        t('offensiveSecurity.postureTotals', {
-          active: 1,
-          bypassed: 1,
-          held: 2,
-          untested: 1,
-          reactionCut: 0,
-          notEnforced: 0,
-        })
-      );
+      assert
+        .dom(SELECTORS.legend('bypassed'))
+        .hasText(`${t('offensiveSecurity.bypassedHeader')} 1`);
+      assert
+        .dom(SELECTORS.legend('held'))
+        .hasText(`${t('offensiveSecurity.postureHeld')} 2`);
+      assert
+        .dom(SELECTORS.legend('triggered'))
+        .hasText(`${t('offensiveSecurity.postureTriggered')} 1`);
+      assert.dom(SELECTORS.legend('untested')).hasText(`${t('untested')} 1`);
 
       const segments = findAll(SELECTORS.anySegment);
 
       assert.deepEqual(
-        segments.map((el) => [
-          el.dataset.testOffensivesecurityFindingslistPosturesegment,
-          el.textContent.trim(),
-        ]),
-        [
-          ['bypassed', '1'],
-          ['held', '2'],
-          ['triggered', '1'],
-          ['untested', '1'],
-        ]
+        segments.map(
+          (el) => el.dataset.testOffensivesecurityFindingslistPosturesegment
+        ),
+        ['bypassed', 'held', 'triggered', 'untested']
       );
     });
 
@@ -375,7 +380,7 @@ module(
       await render(TEMPLATE);
 
       assert.dom(SELECTORS.anySegment).exists({ count: 1 });
-      assert.dom(SELECTORS.postureSegment('held')).hasText('1');
+      assert.dom(SELECTORS.postureSegment('held')).exists();
       assert.dom(SELECTORS.postureSegment('bypassed')).doesNotExist();
     });
 
@@ -431,17 +436,6 @@ module(
 
         assert.dom(SELECTORS.legend(key)).hasText(`${label} 1`);
       });
-      assert.dom(SELECTORS.postureTotals).hasText(
-        t('offensiveSecurity.postureTotals', {
-          active: 0,
-          bypassed: 1,
-          held: 2,
-          untested: 0,
-          reactionCut: 1,
-          notEnforced: 1,
-        }),
-        'every defence in the bar is in the totals'
-      );
     });
 
     test('an untested posture falls back to the outcome and trigger', async function (assert) {
@@ -468,8 +462,8 @@ module(
       assert
         .dom(`${SELECTORS.group('b')} ${SELECTORS.groupOutcome}`)
         .hasText(t('offensiveSecurity.outcome.not_attempted'));
-      assert.dom(SELECTORS.postureSegment('triggered')).hasText('1');
-      assert.dom(SELECTORS.postureSegment('untested')).hasText('1');
+      assert.dom(SELECTORS.postureSegment('triggered')).exists();
+      assert.dom(SELECTORS.postureSegment('untested')).exists();
     });
 
     // ─── Bypass note ───────────────────────────────────────────────────────────

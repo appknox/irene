@@ -1,0 +1,20 @@
+<span
+  local-class='outcome-chip tone-{{@tone}}'
+  title={{@label}}
+  data-test-offensiveSecurity-outcomeChip={{@tone}}
+  ...attributes
+>
+  <AkIcon
+    @iconName={{@iconName}}
+    @size='small'
+    local-class='outcome-chip-icon'
+    data-test-offensiveSecurity-outcomeChip-icon
+  />
+
+  {{#if this.hasCount}}
+    <span
+      local-class='outcome-chip-count'
+      data-test-offensiveSecurity-outcomeChip-count
+    >{{@count}}</span>
+  {{/if}}
+</span>

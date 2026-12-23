@@ -1,0 +1,48 @@
+.outcome-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28571em;
+  box-sizing: border-box;
+  height: 20px;
+  padding: 0 0.42857em;
+  border: 1px solid currentColor;
+  border-radius: var(
+    --offensive-security-attack-runs-outcome-chip-border-radius
+  );
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.outcome-chip-icon {
+  font-size: 12px !important;
+  color: currentColor;
+}
+
+.outcome-chip-count {
+  padding-left: 0.28571em;
+  border-left: 1px solid currentColor;
+  font-variant-numeric: tabular-nums;
+}
+
+.tone-bad {
+  color: var(--offensive-security-attack-runs-outcome-chip-bad-color);
+  background-color: var(
+    --offensive-security-attack-runs-outcome-chip-bad-bg-color
+  );
+}
+
+.tone-ok {
+  color: var(--offensive-security-attack-runs-outcome-chip-ok-color);
+  background-color: var(
+    --offensive-security-attack-runs-outcome-chip-ok-bg-color
+  );
+}
+
+.tone-neutral {
+  color: var(--offensive-security-attack-runs-outcome-chip-neutral-color);
+  background-color: var(
+    --offensive-security-attack-runs-outcome-chip-neutral-bg-color
+  );
+}

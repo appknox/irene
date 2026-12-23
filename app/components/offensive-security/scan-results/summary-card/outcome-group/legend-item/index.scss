@@ -1,0 +1,44 @@
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42857em;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(
+    --offensive-security-scan-results-summary-card-outcome-group-legend-item-label-color
+  );
+}
+
+.legend-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(
+    --offensive-security-scan-results-summary-card-outcome-group-legend-item-count-color
+  );
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: var(
+    --offensive-security-scan-results-summary-card-outcome-group-legend-item-border-radius
+  );
+}
+
+.tone-bad {
+  background-color: var(
+    --offensive-security-scan-results-summary-card-outcome-group-legend-item-bad-color
+  );
+}
+
+.tone-ok {
+  background-color: var(
+    --offensive-security-scan-results-summary-card-outcome-group-legend-item-ok-color
+  );
+}
+
+.tone-neutral {
+  background-color: var(
+    --offensive-security-scan-results-summary-card-outcome-group-legend-item-neutral-color
+  );
+}
