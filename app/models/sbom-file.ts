@@ -107,8 +107,29 @@ export default class SbomFileModel extends Model {
     );
   }
 
+  /** The SBOM itself is done but its reachability run did not finish. */
+  get isPartiallyCompleted() {
+    return (
+      this.status === SbomScanStatus.COMPLETED &&
+      (this.reachabilityStatus === ReachabilityScanStatus.FAILED ||
+        this.reachabilityStatus === ReachabilityScanStatus.TIMED_OUT)
+    );
+  }
+
+  /** `status` covers only the SBOM, so a scan awaiting reachability is still running. */
+  private get overallStatus() {
+    return this.status === SbomScanStatus.COMPLETED &&
+      this.isReachabilityRunning
+      ? SbomScanStatus.IN_PROGRESS
+      : this.status;
+  }
+
   get statusValue() {
-    switch (this.status) {
+    if (this.isPartiallyCompleted) {
+      return this.intl.t('chipStatus.partial');
+    }
+
+    switch (this.overallStatus) {
       case SbomScanStatus.PENDING:
         return this.intl.t('chipStatus.pending');
 
@@ -127,7 +148,11 @@ export default class SbomFileModel extends Model {
   }
 
   get statusColor() {
-    switch (this.status) {
+    if (this.isPartiallyCompleted) {
+      return 'warn';
+    }
+
+    switch (this.overallStatus) {
       case SbomScanStatus.PENDING:
         return 'warn';
 

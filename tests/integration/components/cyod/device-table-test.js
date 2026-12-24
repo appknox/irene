@@ -1,13 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import {
-  click,
-  find,
-  findAll,
-  render,
-  waitFor,
-  waitUntil,
-} from '@ember/test-helpers';
+import { click, find, findAll, render, waitFor } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
@@ -309,7 +302,8 @@ module('Integration | Component | cyod/device-table', function (hooks) {
     assert.dom(selectors.loading).containsText(t('loading'));
     assert.dom(selectors.table).doesNotExist();
 
-    await waitUntil(() => !find(selectors.loading), { timeout: 1000 });
+    // The loader can go a render before the row appears, so wait for the row.
+    await waitFor(selectors.row, { timeout: 1000 });
 
     assert.dom(selectors.loading).doesNotExist();
     assert.dom(selectors.row).exists({ count: 1 });

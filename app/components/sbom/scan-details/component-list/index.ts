@@ -112,28 +112,54 @@ export default class SbomScanDetailsComponentListComponent extends Component<Sbo
     return this.sbomScanDetailsService.isEmptyAndNoFilterApplied;
   }
 
+  get isReachabilityIncomplete() {
+    const { sbomFile } = this.args;
+
+    return sbomFile.isReachabilityRunning || sbomFile.isReachabilityNotRun;
+  }
+
+  /** Until a run completes there are no findings to list, only its state. */
   get isInsightsEmpty() {
     return (
       this.isInsightsView &&
       this.args.showReachability !== false &&
-      this.isEmptyAndNoFilterApplied
+      (this.isReachabilityIncomplete || this.isEmptyAndNoFilterApplied)
     );
+  }
+
+  /** The run completed and there is nothing to act on. */
+  get hasNoReachabilityFindings() {
+    return this.isInsightsEmpty && !this.isReachabilityIncomplete;
+  }
+
+  get showEmptyView() {
+    return this.isInsightsEmpty || this.isEmptyAndNoFilterApplied;
   }
 
   get insightsEmptyTitle() {
-    return this.intl.t(
-      this.args.sbomFile.isReachabilityRunning
-        ? 'sbomModule.reachabilityInsights.inProgressTitle'
-        : 'sbomModule.reachabilityInsights.emptyTitle'
-    );
+    if (this.args.sbomFile.isReachabilityRunning) {
+      return this.intl.t('sbomModule.reachabilityInsights.inProgressTitle');
+    }
+
+    if (this.args.sbomFile.isReachabilityNotRun) {
+      return this.intl.t('sbomModule.reachabilityInsights.failedTitle');
+    }
+
+    return this.intl.t('sbomModule.reachabilityInsights.emptyTitle');
   }
 
   get insightsEmptyDescription() {
-    return this.intl.t(
-      this.args.sbomFile.isReachabilityRunning
-        ? 'sbomModule.reachabilityInsights.inProgressDescription'
-        : 'sbomModule.reachabilityInsights.emptyDescription'
-    );
+    if (this.args.sbomFile.isReachabilityRunning) {
+      return this.intl.t(
+        'sbomModule.reachabilityInsights.inProgressDescription'
+      );
+    }
+
+    if (this.args.sbomFile.isReachabilityNotRun) {
+      return this.intl.t('sbomModule.reachabilityInsights.failedDescription');
+    }
+
+    return this.intl.t('sbomModule.reachabilityInsights.emptyDescription');
   }
 
   @action

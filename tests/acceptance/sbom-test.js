@@ -939,6 +939,23 @@ module('Acceptance | sbom', function (hooks) {
       assert.dom('[data-test-sbomScanDetails-switch-treeViewButton]').exists();
     });
 
+    test('reopening a scan from the app list lands on insights, not the last tab', async function (assert) {
+      await visit(`${this.scanUrl}?tab=complete&view_type=list`);
+
+      assert
+        .dom('[data-test-sbomScanDetails-switch-treeViewButton]')
+        .exists('starts on Complete');
+
+      await visit('/dashboard/sbom/apps');
+      await click(findAll('[data-test-sbomApp-row]')[1]);
+
+      assert.strictEqual(currentURL(), this.scanUrl);
+
+      assert
+        .dom('[data-test-sbomScanDetails-switch-treeViewButton]')
+        .doesNotExist();
+    });
+
     test('reopening an insights row starts on the first vulnerability', async function (assert) {
       await visit(`${this.scanUrl}?tab=insights`);
 

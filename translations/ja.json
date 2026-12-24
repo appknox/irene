@@ -270,7 +270,8 @@
     "secure": "SECURE",
     "unknown": "UNKNOWN",
     "skipped": "SKIPPED",
-    "timedOut": "TIMED OUT"
+    "timedOut": "TIMED OUT",
+    "partial": "PARTIAL"
   },
   "circleCIPipeline": "Circle CI Pipeline",
   "clear": "Clear",
@@ -2936,6 +2937,8 @@
       "viewComplete": "View complete analysis",
       "inProgressTitle": "Reachability analysis in progress",
       "inProgressDescription": "Findings will appear here once the analysis completes. You can view the complete analysis in the meantime.",
+      "failedTitle": "Reachability analysis could not be completed",
+      "failedDescription": "The SBOM for this scan is ready, but its reachability analysis did not finish. You can still view the complete analysis.",
       "completeTab": "Complete analysis"
     },
     "searchComponents": "Search components",

@@ -1,4 +1,4 @@
-import { click, find, findAll, render } from '@ember/test-helpers';
+import { findAll, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
@@ -36,8 +36,6 @@ const selectors = {
   chainLink: '[data-test-sbomRemediation-chainLink]',
   code: (id) => `[data-test-sbomRemediation-codeBlock="${id}"]`,
 };
-
-const expand = () => click(selectors.toggle);
 
 const FINDING_TRAITS = {
   [FindingExposure.CONFIRMED]: 'confirmedReachable',
@@ -146,8 +144,6 @@ module(
       );
       assert.dom(selectors.versionLink).hasText('2.12.2');
 
-      await expand();
-
       assert
         .dom(selectors.findTitle)
         .hasText(t('sbomModule.remediation.steps.find'));
@@ -168,7 +164,7 @@ module(
         .hasText(t('sbomModule.remediation.coverage.single'));
     });
 
-    test('it is collapsed by default and toggles open and closed', async function (assert) {
+    test('it is always expanded, with no toggle', async function (assert) {
       this.audit = this.buildAudit(
         { exposure: FindingExposure.CONFIRMED },
         FIXED_AT('2.12.2')
@@ -177,37 +173,9 @@ module(
 
       await render(TEMPLATE);
 
-      assert.dom(selectors.toggle).hasAttribute('aria-expanded', 'false');
-      assert.dom(selectors.body).doesNotExist();
-      assert.dom(selectors.code('upgrade')).doesNotExist();
-
-      await expand();
-
-      assert.dom(selectors.toggle).hasAttribute('aria-expanded', 'true');
+      assert.dom(selectors.toggle).doesNotExist();
       assert.dom(selectors.body).exists();
-      assert
-        .dom(selectors.toggle)
-        .hasAttribute('aria-controls', find(selectors.body).id);
       assert.dom(selectors.code('upgrade')).exists();
-
-      await expand();
-
-      assert.dom(selectors.toggle).hasAttribute('aria-expanded', 'false');
-      assert.dom(selectors.body).doesNotExist();
-    });
-
-    test('the version link sits outside the toggle', async function (assert) {
-      this.audit = this.buildAudit(
-        { exposure: FindingExposure.CONFIRMED },
-        FIXED_AT('2.12.2')
-      );
-      this.component = this.buildComponent();
-
-      await render(TEMPLATE);
-
-      // Following the link must never toggle the section.
-      assert.dom(`${selectors.toggle} ${selectors.versionLink}`).doesNotExist();
-      assert.dom(selectors.versionLink).exists();
     });
 
     test('the header omits the current version when it is unknown', async function (assert) {
@@ -226,7 +194,7 @@ module(
       );
     });
 
-    test('detailed steps sit flat in the expanded body, with no inner toggle', async function (assert) {
+    test('detailed steps sit flat in the body, with no inner toggle', async function (assert) {
       this.audit = this.buildAudit(
         { exposure: FindingExposure.CONFIRMED },
         FIXED_AT('2.12.2')
@@ -234,10 +202,6 @@ module(
       this.component = this.buildComponent();
 
       await render(TEMPLATE);
-
-      assert.dom(selectors.substeps).doesNotExist();
-
-      await expand();
 
       assert.dom(selectors.substeps).exists();
       assert.dom(selectors.detailsToggle).doesNotExist();
@@ -251,7 +215,6 @@ module(
       this.component = this.buildComponent({ bom_ref: null });
 
       await render(TEMPLATE);
-      await expand();
 
       assert.dom(selectors.upgradeText).exists();
       assert.dom(selectors.code('upgrade')).doesNotExist();
@@ -284,7 +247,6 @@ module(
       });
 
       await render(TEMPLATE);
-      await expand();
 
       assert.dom(selectors.findText).hasText(
         t('sbomModule.remediation.find.transitive', {
@@ -318,7 +280,6 @@ module(
       this.component = this.buildComponent();
 
       await render(TEMPLATE);
-      await expand();
 
       assert.dom(selectors.chain).doesNotExist();
       assert.dom(selectors.transitiveUpgrade).doesNotExist();
@@ -340,7 +301,6 @@ module(
       });
 
       await render(TEMPLATE);
-      await expand();
 
       assert
         .dom(selectors.findText)
@@ -367,7 +327,6 @@ module(
       this.component = this.buildComponent();
 
       await render(TEMPLATE);
-      await expand();
 
       assert
         .dom(selectors.retestTitle)
@@ -383,7 +342,6 @@ module(
       this.component = this.buildComponent();
 
       await render(TEMPLATE);
-      await expand();
 
       ['a', 'b', 'c', 'd'].forEach((letter) =>
         assert.dom(selectors.substep(letter)).exists()
@@ -417,7 +375,6 @@ module(
       });
 
       await render(TEMPLATE);
-      await expand();
 
       assert
         .dom(selectors.findText)
@@ -461,7 +418,6 @@ module(
       this.componentAudits = [this.audit, other];
 
       await render(TEMPLATE);
-      await expand();
 
       // 2.12.10 is higher than 2.12.1; a string compare would pick 2.12.1.
       assert.dom(selectors.versionLink).hasText('2.12.10');
@@ -491,7 +447,6 @@ module(
       this.componentAudits = [this.audit, unfixed];
 
       await render(TEMPLATE);
-      await expand();
 
       assert.dom(selectors.coverage).hasText(
         t('sbomModule.remediation.coverage.partial', {
@@ -531,7 +486,6 @@ module(
       });
 
       await render(TEMPLATE);
-      await expand();
 
       assert.dom(selectors.retestRow).exists({ count: 1 });
       assert.dom(selectors.retestEntry).hasText('SettingsActivity.onCreate()');
@@ -564,7 +518,6 @@ module(
       this.component = this.buildComponent();
 
       await render(TEMPLATE);
-      await expand();
 
       assert.dom(selectors.retestRow).exists({ count: 1 });
       assert.dom(selectors.retestEntry).hasText('SettingsActivity.onCreate()');
@@ -615,7 +568,6 @@ module(
       this.component = this.buildComponent();
 
       await render(TEMPLATE);
-      await expand();
 
       assert.dom(selectors.retestEntry).hasText('App.onCreate()');
       assert.dom(selectors.retestCaller).hasText('Cache.init()');
@@ -629,7 +581,6 @@ module(
       this.component = this.buildComponent();
 
       await render(TEMPLATE);
-      await expand();
 
       assert.dom(selectors.retestTitle).doesNotExist();
       assert.dom(selectors.retestRow).doesNotExist();

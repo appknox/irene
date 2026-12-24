@@ -36,6 +36,11 @@ const selectors = {
   pastSbomAnalysesLink: '[data-test-sbomScanDetails-pastSbomAnalyses-link]',
   sbomComponentEmptySvg: '[data-test-sbomComponent-emptySvg]',
   sbomComponentEmptyTextTitle: '[data-test-sbomComponent-emptyTextTitle]',
+  sbomComponentRow: '[data-test-sbomComponent-row]',
+  sbomComponentNoReachabilityFindingsSvg:
+    '[data-test-sbomComponent-noReachabilityFindingsSvg]',
+  sbomComponentInsightsEmptyTitle:
+    '[data-test-sbomComponent-insightsEmptyTitle]',
   sbomComponentInsightsEmptyViewComplete:
     '[data-test-sbomComponent-insightsEmptyViewComplete]',
   sbomComponentPurl: '[data-test-sbomComponent-purl]',
@@ -814,16 +819,39 @@ module('Integration | Component | sbom/scan-details', function (hooks) {
       assert.strictEqual(this.requests.at(-1).has_reachability, undefined);
     });
 
-    // A failed run is terminal, so the Complete view is the landing view.
-    test('it lands on Complete when the reachability run failed', async function (assert) {
-      this.sbomFile.reachabilityStatus = ReachabilityScanStatus.FAILED;
+    test.each(
+      'it lands on insights with the run state and a link to Complete until the run completes',
+      [
+        ['PENDING', 'inProgressTitle'],
+        ['IN_PROGRESS', 'inProgressTitle'],
+        ['FAILED', 'failedTitle'],
+        ['TIMED_OUT', 'failedTitle'],
+      ],
+      async function (assert, [status, title]) {
+        this.sbomFile.reachabilityStatus = ReachabilityScanStatus[status];
 
-      await render(TEMPLATE);
+        await render(TEMPLATE);
 
-      assert.strictEqual(this.requests[0].has_reachability, undefined);
+        // The API returns components here: none may show for an unfinished run.
+        assert.dom(selectors.sbomComponentRow).doesNotExist();
+        assert.dom(selectors.componentSearchInput).doesNotExist();
 
-      assert.dom(selectors.switchTreeViewButton).exists();
-    });
+        assert
+          .dom(selectors.sbomComponentNoReachabilityFindingsSvg)
+          .doesNotExist();
+
+        assert.dom(selectors.sbomComponentEmptySvg).exists();
+
+        assert
+          .dom(selectors.sbomComponentInsightsEmptyTitle)
+          .hasText(t(`sbomModule.reachabilityInsights.${title}`));
+
+        await click(selectors.sbomComponentInsightsEmptyViewComplete);
+
+        assert.strictEqual(this.transitions.at(-1).tab, 'complete');
+        assert.dom(selectors.switchTreeViewButton).exists();
+      }
+    );
 
     test('it hides the tabs when reachability did not run', async function (assert) {
       this.sbomFile.reachabilityStatus = null;

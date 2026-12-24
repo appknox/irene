@@ -15,6 +15,7 @@ import type { SbomAppQueryParam } from 'irene/routes/authenticated/dashboard/sbo
 import type { PaginationProviderActionsArgs } from 'irene/components/ak-pagination-provider';
 import type SbomProjectModel from 'irene/models/sbom-project';
 import parseError from 'irene/utils/parse-error';
+import { SBOM_SCAN_LANDING_QUERY } from 'irene/utils/sbom-scan-landing-query';
 import type SbomFileModel from 'irene/models/sbom-file';
 
 type SbomProjectQueryResponse =
@@ -140,7 +141,8 @@ export default class SbomAppListComponent extends Component<SbomAppListSignature
       this.router.transitionTo(
         'authenticated.dashboard.sbom.scan-details',
         rowValue.id,
-        scanId
+        scanId,
+        { queryParams: SBOM_SCAN_LANDING_QUERY }
       );
     } else {
       this.showNoScanAlert = true;

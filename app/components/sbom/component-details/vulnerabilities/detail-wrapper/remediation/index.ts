@@ -1,7 +1,4 @@
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
-import { action } from '@ember/object';
-import { guidFor } from '@ember/object/internals';
 import type SbomComponentModel from 'irene/models/sbom-component';
 import type SbomVulnerabilityAuditModel from 'irene/models/sbom-vulnerability-audit';
 import {
@@ -98,15 +95,6 @@ function retestRoute(
 }
 
 export default class SbomComponentDetailsVulnerabilitiesDetailWrapperRemediationComponent extends Component<SbomComponentDetailsVulnerabilitiesDetailWrapperRemediationSignature> {
-  @tracked isExpanded = false;
-
-  bodyId = `sbom-remediation-body-${guidFor(this)}`;
-
-  @action
-  toggleExpanded() {
-    this.isExpanded = !this.isExpanded;
-  }
-
   get reachability() {
     return this.args.sbomVulnerabilityAudit.reachability;
   }
