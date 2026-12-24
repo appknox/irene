@@ -19,6 +19,7 @@ const selectors = {
   notRunTooltip: '[data-test-sbomComponent-reachabilityNotRunTooltip]',
   notApplicable: '[data-test-sbomComponent-reachabilityNotApplicable]',
   chip: '[data-test-sbomReachability-status]',
+  chipTooltip: '[data-test-sbomReachability-tooltip]',
   tooltipContent: '[data-test-ak-tooltip-content]',
 };
 
@@ -177,6 +178,30 @@ module(
         assert.dom(selectors.notApplicable).doesNotExist();
       }
     );
+
+    test('it shows the reason on hover for an unsupported component', async function (assert) {
+      const summary = 'This app build is encrypted.';
+
+      setupCell(this, {
+        fileAttrs: { reachability_status: ReachabilityScanStatus.COMPLETED },
+        componentAttrs: {
+          reachability: {
+            verdict: ReachabilityVerdict.UNSUPPORTED,
+            exposure: FindingExposure.UNSUPPORTED,
+            path_found_count: 0,
+            unknown_count: 1,
+            unsupported_count: 1,
+            advisory_count: 1,
+            summary,
+          },
+        },
+      });
+
+      await render(TEMPLATE);
+      await triggerEvent(find(selectors.chipTooltip), 'mouseenter');
+
+      assert.dom(selectors.tooltipContent).hasText(summary);
+    });
 
     test('it shows a dash instead of analyzing for secure components', async function (assert) {
       setupCell(this, {
