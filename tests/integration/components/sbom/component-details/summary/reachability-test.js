@@ -84,6 +84,25 @@ module(
       });
     });
 
+    test('it splits unsupported findings out of the inconclusive bucket', async function (assert) {
+      this.pushComponent({
+        verdict: ReachabilityVerdict.CONFIRMED_REACHABLE,
+        path_found_count: 1,
+        advisory_count: 4,
+        unknown_count: 3,
+        unsupported_count: 2,
+      });
+
+      await render(TEMPLATE);
+
+      assert.dom(selectors.value('unknown')).hasText('1');
+      assert.dom(selectors.value('unsupported')).hasText('2');
+
+      assert
+        .dom(selectors.label('unsupported'))
+        .hasText(t('sbomModule.reachability.unsupported'));
+    });
+
     test('it shows zero for buckets missing from the payload', async function (assert) {
       this.pushComponent({
         verdict: ReachabilityVerdict.CONFIRMED_REACHABLE,

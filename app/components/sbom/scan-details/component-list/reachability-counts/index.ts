@@ -3,6 +3,7 @@ import Component from '@glimmer/component';
 import type IntlService from 'ember-intl/services/intl';
 import type SbomComponentModel from 'irene/models/sbom-component';
 import type SbomFileModel from 'irene/models/sbom-file';
+import { unresolvedReachabilityCounts } from 'irene/utils/sbom-reachability';
 
 export interface SbomScanDetailsComponentListReachabilityCountsSignature {
   Args: {
@@ -14,7 +15,7 @@ export interface SbomScanDetailsComponentListReachabilityCountsSignature {
 const MAX_VISIBLE = 1;
 
 type ReachabilityCount = {
-  key: 'reachable' | 'potential' | 'inconclusive';
+  key: 'reachable' | 'potential' | 'inconclusive' | 'unsupported';
   label: string;
   count: number;
 };
@@ -62,6 +63,7 @@ export default class SbomScanDetailsComponentListReachabilityCountsComponent ext
 
   private get allCounts(): ReachabilityCount[] {
     const summary = this.summary;
+    const unresolved = unresolvedReachabilityCounts(summary);
 
     return [
       {
@@ -77,7 +79,12 @@ export default class SbomScanDetailsComponentListReachabilityCountsComponent ext
       {
         key: 'inconclusive',
         label: this.intl.t('sbomModule.reachability.inconclusive'),
-        count: summary?.unknown_count ?? 0,
+        count: unresolved.inconclusive,
+      },
+      {
+        key: 'unsupported',
+        label: this.intl.t('sbomModule.reachability.unsupported'),
+        count: unresolved.unsupported,
       },
     ];
   }

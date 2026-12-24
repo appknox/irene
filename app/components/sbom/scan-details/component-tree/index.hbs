@@ -150,6 +150,7 @@
               }}
                 <Sbom::ReachabilityStatus
                   @verdict={{node.dataObject.originalComponent.reachability.verdict}}
+                  @tooltip={{node.dataObject.originalComponent.reachability.summary}}
                   @compact={{true}}
                 />
               {{/if}}

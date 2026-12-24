@@ -2,7 +2,10 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import type IntlService from 'ember-intl/services/intl';
 import type SbomComponentModel from 'irene/models/sbom-component';
-import type { ReachabilityTone } from 'irene/utils/sbom-reachability';
+import {
+  unresolvedReachabilityCounts,
+  type ReachabilityTone,
+} from 'irene/utils/sbom-reachability';
 
 export interface SbomComponentDetailsSummaryReachabilitySignature {
   Args: {
@@ -26,8 +29,9 @@ export default class SbomComponentDetailsSummaryReachabilityComponent extends Co
 
   get countItems(): ReachabilityCountItem[] {
     const reachability = this.reachability;
+    const unresolved = unresolvedReachabilityCounts(reachability);
 
-    return [
+    const items: ReachabilityCountItem[] = [
       {
         key: 'path-found',
         tone: 'reachable',
@@ -44,7 +48,7 @@ export default class SbomComponentDetailsSummaryReachabilityComponent extends Co
         key: 'unknown',
         tone: 'inconclusive',
         label: this.intl.t('sbomModule.reachability.inconclusive'),
-        count: reachability?.unknown_count ?? 0,
+        count: unresolved.inconclusive,
       },
       {
         key: 'no-path-found',
@@ -53,6 +57,18 @@ export default class SbomComponentDetailsSummaryReachabilityComponent extends Co
         count: reachability?.no_path_found_count ?? 0,
       },
     ];
+
+    // Rare, so it is only listed when it applies.
+    if (unresolved.unsupported > 0) {
+      items.push({
+        key: 'unsupported',
+        tone: 'unsupported',
+        label: this.intl.t('sbomModule.reachability.unsupported'),
+        count: unresolved.unsupported,
+      });
+    }
+
+    return items;
   }
 }
 

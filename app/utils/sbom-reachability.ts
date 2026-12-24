@@ -60,7 +60,26 @@ export interface SbomComponentReachability {
   potential_count?: number;
   no_path_found_count?: number;
   advisory_count: number;
+  /** Every finding without a conclusion, including the unsupported ones. */
   unknown_count: number;
+  unsupported_count?: number;
+  /** Why the component is "Not supported"; absent for other verdicts. */
+  summary?: string;
+}
+
+/** Splits `unknown_count` so "Not supported" is never shown as "Inconclusive". */
+export function unresolvedReachabilityCounts(
+  reachability?: SbomComponentReachability | null
+): { inconclusive: number; unsupported: number } {
+  const total = reachability?.unknown_count ?? 0;
+
+  // Older scans have no `unsupported_count`. Inconclusive outranks unsupported
+  // in the rollup, so an unsupported component has only unsupported findings.
+  const unsupported =
+    reachability?.unsupported_count ??
+    (reachability?.verdict === ReachabilityVerdict.UNSUPPORTED ? total : 0);
+
+  return { inconclusive: total - unsupported, unsupported };
 }
 
 const QUIET_VERDICTS = new Set<string>([

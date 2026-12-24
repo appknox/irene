@@ -5,7 +5,10 @@ import { setupIntl, t } from 'ember-intl/test-support';
 import { setupRenderingTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 
-import { ReachabilityScanStatus } from 'irene/models/sbom-file';
+import {
+  ReachabilityScanStatus,
+  ReachabilityVerdict,
+} from 'irene/models/sbom-file';
 
 // ─── Selectors ───
 const selectors = {
@@ -162,6 +165,29 @@ module(
 
       assert.dom(selectors.count('reachable')).doesNotExist();
     });
+
+    test.each(
+      'it labels unsupported findings as not supported, not inconclusive',
+      [
+        [{ unknown_count: 1, unsupported_count: 1 }],
+        // Scans stored before `unsupported_count` existed.
+        [{ unknown_count: 1, verdict: ReachabilityVerdict.UNSUPPORTED }],
+      ],
+      async function (assert, [counts]) {
+        this.setupCell({
+          fileAttrs: { reachability_status: ReachabilityScanStatus.COMPLETED },
+          reachability: { ...COUNTS, ...counts },
+        });
+
+        await render(TEMPLATE);
+
+        assert
+          .dom(selectors.count('unsupported'))
+          .hasText(`${t('sbomModule.reachability.unsupported')} 1`);
+
+        assert.dom(selectors.count('inconclusive')).doesNotExist();
+      }
+    );
 
     // ─── Empty ────────────────────────────────────────────────────────────
     test.each(
