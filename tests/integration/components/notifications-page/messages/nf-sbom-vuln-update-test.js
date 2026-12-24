@@ -167,18 +167,29 @@ module(
       assert.strictEqual(window.target, '_blank');
     });
 
-    test('it falls back to the github advisory url', async function (assert) {
-      await this.renderMessage({ ...baseContext, advisory_urls: [] });
+    test.each(
+      'it falls back to the exact advisory page',
+      [
+        [
+          'GHSA-aaaa-bbbb-cccc',
+          'https://github.com/advisories/GHSA-aaaa-bbbb-cccc',
+        ],
+        ['CVE-2026-1111', 'https://nvd.nist.gov/vuln/detail/CVE-2026-1111'],
+      ],
+      async function (assert, [advisoryId, expectedUrl]) {
+        await this.renderMessage({
+          ...baseContext,
+          ghsa_ids: [advisoryId],
+          advisory_urls: [],
+        });
 
-      await click(selectors.viewDirectoryBtn);
+        await click(selectors.viewDirectoryBtn);
 
-      const window = this.owner.lookup('service:browser/window');
+        const window = this.owner.lookup('service:browser/window');
 
-      assert.strictEqual(
-        window.url,
-        'https://github.com/advisories/GHSA-1111-2222-3333'
-      );
-      assert.strictEqual(window.target, '_blank');
-    });
+        assert.strictEqual(window.url, expectedUrl);
+        assert.strictEqual(window.target, '_blank');
+      }
+    );
   }
 );

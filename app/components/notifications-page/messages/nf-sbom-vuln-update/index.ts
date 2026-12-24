@@ -3,6 +3,7 @@ import { service } from '@ember/service';
 import { action } from '@ember/object';
 import type RouterService from '@ember/routing/router-service';
 
+import { sbomAdvisoryLinks } from 'irene/utils/sbom-advisory-links';
 import { type NfSbomVulnUpdateContext } from './context';
 
 export interface NotificationsPageMessagesNfSbomVulnUpdateComponentArgs {
@@ -39,7 +40,9 @@ export default class NotificationsPageMessagesNfSbomVulnUpdateComponent extends 
 
     return ghsa_ids.map((id) => ({
       label: id,
-      url: `https://github.com/advisories/${id}`,
+      url:
+        sbomAdvisoryLinks({ vulnerabilityId: id })[0]?.url ??
+        `https://github.com/advisories/${id}`,
     }));
   }
 
