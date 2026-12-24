@@ -1,0 +1,167 @@
+.proof-screens {
+  display: flex;
+  min-width: 0;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1299;
+  border: none;
+  cursor: default;
+  background-color: var(
+    --offensive-security-finding-detail-evidence-steps-proof-screens-backdrop-color
+  );
+}
+
+.proof {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid
+    var(
+      --offensive-security-finding-detail-evidence-steps-proof-screens-border-color
+    );
+  border-radius: var(
+    --offensive-security-finding-detail-evidence-steps-proof-screens-border-radius
+  );
+  background-color: var(
+    --offensive-security-finding-detail-evidence-steps-proof-screens-background-light
+  );
+
+  img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    border: 1px solid
+      var(
+        --offensive-security-finding-detail-evidence-steps-proof-screens-border-color
+      );
+    border-radius: var(
+      --offensive-security-finding-detail-evidence-steps-proof-screens-image-border-radius
+    );
+  }
+
+  // Same overlay as the live device preview: centred under the 56px app bar, and the card scrolls when the window is short
+  &.is-expanded {
+    position: fixed;
+    top: calc(50% + 28px);
+    left: 50%;
+    z-index: 1300;
+    width: max-content;
+    min-width: min(92vw, 360px);
+    max-width: 92vw;
+    max-height: calc(100vh - 56px - 32px);
+    overflow: auto;
+    border: 0;
+    transform: translate(-50%, -50%);
+    background-color: var(
+      --offensive-security-finding-detail-evidence-steps-proof-screens-background-main
+    );
+    box-shadow: var(
+      --offensive-security-finding-detail-evidence-steps-proof-screens-box-shadow
+    );
+
+    img {
+      max-height: calc(100vh - 260px);
+    }
+  }
+}
+
+.proof-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.57143em;
+  padding: 0.28571em 0.42857em 0.28571em 0.85714em;
+  border-bottom: 1px solid
+    var(
+      --offensive-security-finding-detail-evidence-steps-proof-screens-border-color
+    );
+  font-size: 12px;
+  color: var(
+    --offensive-security-finding-detail-evidence-steps-proof-screens-text-secondary-color
+  );
+}
+
+// !important beats the AkIconButton default variant's own size and colours, as on the live preview
+.expand-btn {
+  display: inline-flex !important;
+  flex-shrink: 0;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: var(
+    --offensive-security-finding-detail-evidence-steps-proof-screens-button-border-radius
+  ) !important;
+  background-color: transparent !important;
+  color: var(
+    --offensive-security-finding-detail-evidence-steps-proof-screens-button-color
+  ) !important;
+
+  &:hover {
+    color: var(
+      --offensive-security-finding-detail-evidence-steps-proof-screens-text-primary-color
+    ) !important;
+    background-color: var(
+      --offensive-security-finding-detail-evidence-steps-proof-screens-button-hover-bg-color
+    ) !important;
+  }
+}
+
+.proof-frame {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 1.14286em;
+}
+
+.proof-pair {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.14286em;
+  padding: 1.14286em;
+}
+
+.proof-shot {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.57143em;
+  min-width: 0;
+}
+
+.shot-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(
+    --offensive-security-finding-detail-evidence-steps-proof-screens-text-primary-color
+  );
+}
+
+.shot-caption {
+  max-width: 220px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(
+    --offensive-security-finding-detail-evidence-steps-proof-screens-text-secondary-color
+  );
+}

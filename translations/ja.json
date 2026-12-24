@@ -857,21 +857,14 @@
       "reproduceColdStart": "Cold-start the app so the probe runs during init.",
       "reproduceConfirm": "Confirm the app proceeds to its main screen instead of the security gate.",
       "statusResisted": "Resisted",
-      "inferred": "Inferred, not watched",
-      "verifiedReproducible": "Verified reproducible",
-      "exploitAttached": "Exploit attached",
       "workingExploit": "Working exploit",
       "detectionBacktrace": "Detection backtrace",
       "stackFrames": "{count, plural, one {Stack (# frame)} other {Stack (# frames)}}",
       "appFrame": "app frame",
-      "evidenceOk": "OK",
-      "evidenceFail": "FAIL",
       "staticEvidence": "Static evidence",
       "bypassArtifacts": "Bypass artifacts",
       "businessRisk": "Business risk",
       "reproduce": "Reproduce",
-      "fridaJavascript": "Frida · JavaScript",
-      "smaliPatch": "smali patch",
       "preparing": "Preparing…",
       "downloadPatchedApk": "Download Patched APK",
       "downloadFile": "Download {name}",
@@ -882,6 +875,11 @@
       "techniquesImplemented": "Techniques implemented",
       "whatThisDoes": "What this does",
       "proofScreenCaption": "Screen after the check was cleared",
+      "proofScreensCaption": "Screens before and after the bypass",
+      "proofBefore": "Before",
+      "proofBeforeCaption": "Blocked by the check",
+      "proofAfter": "After",
+      "proofAfterCaption": "App opened after the bypass",
       "previousStep": "Previous step",
       "nextStep": "Next step"
     },
@@ -1089,12 +1087,11 @@
     "resultsTabBusinessRisks": "Business Risks",
     "resultsTabAppResilience": "App Resilience",
     "businessRisksIntro": "The business risks the agent set out to prove. Each can be reached through a family of techniques — used on their own or chained together. The status shows how far the agent got: <strong>Exploited</strong> (carried through to a working exploit), <strong>Partly exploited</strong>, <strong>Weakness found</strong> (a real weakness not yet exploited), <strong>Untested</strong>, or <strong>Not vulnerable</strong>.",
-    "defensesIntro": "The protections found in this app, and whether each one was bypassed during the test.",
+    "defensesIntro": "The protections found in this app, and how each one fared during the assessment: <strong>Bypassed</strong> (the agent attacked it and defeated it), <strong>Neutralized</strong> (never attacked directly, but it no longer stood in the way once the app was unblocked), or <strong>Held</strong> (the agent attacked it and it stopped the attack).",
     "checksTriggeredHeader": "Checks triggered",
     "bypassedHeader": "Bypassed",
     "defensePosture": "Protection posture",
     "postureHeld": "Held",
-    "postureTriggered": "Active, bypass untested",
     "bypassNotCompleted": "Bypass testing not completed.",
     "bypassNotCompletedDetail": "{active} protections are confirmed active but the agent did not attempt to defeat them, and {untested} were never reached.",
     "risksAssessed": "Business risks assessed",
@@ -1146,11 +1143,10 @@
       "reaction_cut": "Still runs, app bypassed",
       "unassessed": "Untriggered",
       "resisted": "Held",
-      "triggered": "Triggered"
+      "triggered": "Neutralized"
     },
     "runOutcome": {
       "appExploited": "App exploited",
-      "businessRisksSummary": "{exploited} of {total, plural, one {# business risk} other {# business risks}} exploited",
       "comprehensiveTitle": "Comprehensive Assessment Outcome",
       "labelWithCount": "{label} | {count}",
       "legend": {
@@ -1164,11 +1160,6 @@
         "breached": "Resilience bypassed",
         "held": "Resilience held",
         "untested": "Resilience untested"
-      },
-      "resilienceSummary": {
-        "breached": "{bypassed} of {total, plural, one {# protection} other {# protections}} bypassed",
-        "held": "0 of {total, plural, one {# protection} other {# protections}} bypassed",
-        "untested": "{total, plural, one {# protection} other {# protections}} found, no bypass attempted"
       },
       "resilienceTitle": "Resilience Assessment Outcome",
       "seeDetails": {

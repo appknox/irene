@@ -11,7 +11,6 @@ import ENUMS from 'irene/enums';
 
 const SELECTORS = {
   verdict: '[data-test-offensiveSecurity-outcomeGroup-verdict]',
-  summary: '[data-test-offensiveSecurity-outcomeGroup-summary]',
   link: '[data-test-offensiveSecurity-outcomeGroup-link]',
   segment: '[data-test-offensiveSecurity-outcomeGroupBarSegment]',
   legendItem: '[data-test-offensiveSecurity-outcomeGroupLegendItem]',
@@ -108,12 +107,6 @@ module(
         await render(TEMPLATE);
 
         assert.dom(SELECTORS.verdict).hasText(t(expected.verdictKey));
-        assert.dom(SELECTORS.summary).hasText(
-          t('offensiveSecurity.runOutcome.businessRisksSummary', {
-            exploited: expected.exploited,
-            total: goals.length,
-          })
-        );
         assert.dom(SELECTORS.link).hasText(t(expected.linkKey));
 
         assert.deepEqual(

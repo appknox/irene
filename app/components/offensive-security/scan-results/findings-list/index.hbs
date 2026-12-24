@@ -5,7 +5,7 @@
       local-class='intro'
       data-test-offensiveSecurity-findingsList-intro
     >
-      {{t 'offensiveSecurity.defensesIntro'}}
+      {{t 'offensiveSecurity.defensesIntro' htmlSafe=true}}
     </p>
 
     {{#if @scan.isInProgress}}
@@ -79,7 +79,7 @@
           {{/if}}
           <li data-test-offensiveSecurity-findingsList-legend='triggered'>
             <span local-class='legend-swatch segment-triggered'></span>
-            {{t 'offensiveSecurity.postureTriggered'}}
+            {{t 'offensiveSecurity.outcome.triggered'}}
             <strong
               data-test-offensiveSecurity-findingsList-legendCount
             >{{this.postureCounts.triggered}}</strong>
@@ -119,7 +119,6 @@
     <div local-class='findings-grid findings-column-header'>
       <span>{{t 'offensiveSecurity.defensesAssessed'}}</span>
       <span>{{t 'offensiveSecurity.checksTriggeredHeader'}}</span>
-      <span>{{t 'offensiveSecurity.bypassedHeader'}}</span>
       <span
         local-class='status-header'
         data-test-offensiveSecurity-findingsList-statusHeader
@@ -171,16 +170,6 @@
                 {{group.triggeredCount}}<span
                   local-class='group-count-total'
                 >/{{group.findings.length}}</span>
-              </span>
-
-              <span
-                local-class='group-count {{unless
-                  group.bypassedCount
-                  "is-none"
-                }}'
-                data-test-offensiveSecurity-findingsList-groupBypassed
-              >
-                {{if group.bypassedCount group.bypassedCount '—'}}
               </span>
 
               <span

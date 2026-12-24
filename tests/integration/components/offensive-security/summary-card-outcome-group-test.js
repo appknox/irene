@@ -9,7 +9,6 @@ import { hbs } from 'ember-cli-htmlbars';
 const SELECTORS = {
   group: (kind) => `[data-test-offensiveSecurity-outcomeGroup="${kind}"]`,
   verdict: '[data-test-offensiveSecurity-outcomeGroup-verdict]',
-  summary: '[data-test-offensiveSecurity-outcomeGroup-summary]',
   bar: '[data-test-offensiveSecurity-outcomeGroup-bar]',
   legend: '[data-test-offensiveSecurity-outcomeGroup-legend]',
   link: '[data-test-offensiveSecurity-outcomeGroup-link]',
@@ -22,7 +21,6 @@ const SELECTORS = {
 const TEMPLATE = hbs`<OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup
   @kind='resilience'
   @verdict={{this.verdict}}
-  @summary={{this.summary}}
   @linkLabel={{this.linkLabel}}
   @onLinkClick={{this.onLinkClick}}
 >
@@ -41,17 +39,13 @@ module(
     hooks.beforeEach(function () {
       this.setProperties({
         verdict: t('offensiveSecurity.runOutcome.resilience.breached'),
-        summary: t('offensiveSecurity.runOutcome.resilienceSummary.breached', {
-          bypassed: 1,
-          total: 4,
-        }),
         linkLabel: t('offensiveSecurity.runOutcome.seeDetails.breached'),
         linkClicks: 0,
         onLinkClick: () => this.set('linkClicks', this.linkClicks + 1),
       });
     });
 
-    test('it renders the verdict, the summary and the link label', async function (assert) {
+    test('it renders the verdict and the link label', async function (assert) {
       await render(TEMPLATE);
 
       const group = SELECTORS.group('resilience');
@@ -59,12 +53,6 @@ module(
       assert
         .dom(`${group} ${SELECTORS.verdict}`)
         .hasText(t('offensiveSecurity.runOutcome.resilience.breached'));
-      assert.dom(`${group} ${SELECTORS.summary}`).hasText(
-        t('offensiveSecurity.runOutcome.resilienceSummary.breached', {
-          bypassed: 1,
-          total: 4,
-        })
-      );
       assert
         .dom(`${group} ${SELECTORS.link}`)
         .hasText(t('offensiveSecurity.runOutcome.seeDetails.breached'));

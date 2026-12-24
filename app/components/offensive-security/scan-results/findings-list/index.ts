@@ -12,7 +12,6 @@ export interface FindingGroup {
   summary: string;
   status: string;
   triggeredCount: number;
-  bypassedCount: number;
   findings: OffsecScanEmbeddedFinding[];
 }
 
@@ -76,8 +75,6 @@ const STATUS_WEIGHT: Record<string, number> = {
   held_inferred: 4,
   error: 5,
 };
-
-const BYPASSED_STATUSES = new Set(['bypassed', 'bypassed_inferred']);
 
 /** Statuses that mean the check was seen firing; inferred ones were deduced, not watched. */
 const FIRED_STATUSES = new Set([
@@ -150,9 +147,6 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
         triggeredCount: list.filter(
           (finding) =>
             finding.triggered || FIRED_STATUSES.has(this.statusKey(finding))
-        ).length,
-        bypassedCount: list.filter((finding) =>
-          BYPASSED_STATUSES.has(this.statusKey(finding))
         ).length,
         findings: list,
       });

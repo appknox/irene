@@ -42,7 +42,7 @@
 
 .findings-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 140px 120px 150px 28px;
+  grid-template-columns: minmax(0, 1fr) 140px 150px 28px;
   align-items: center;
   gap: 1.5rem;
 }
@@ -150,12 +150,6 @@
   color: var(
     --offensive-security-scan-results-findings-list-text-primary-color
   );
-
-  &.is-none {
-    color: var(
-      --offensive-security-scan-results-findings-list-text-secondary-color
-    );
-  }
 }
 
 .group-count-total {
@@ -418,7 +412,7 @@
   }
 
   .findings-grid {
-    grid-template-columns: minmax(0, 1fr) 64px 64px 112px 18px;
+    grid-template-columns: minmax(0, 1fr) 64px 112px 18px;
     gap: 0.71429em;
   }
 

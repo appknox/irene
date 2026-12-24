@@ -12,7 +12,6 @@ import { OffsecResilienceOutcomeEnum } from 'irene/models/offsec-scan';
 
 const SELECTORS = {
   verdict: '[data-test-offensiveSecurity-outcomeGroup-verdict]',
-  summary: '[data-test-offensiveSecurity-outcomeGroup-summary]',
   link: '[data-test-offensiveSecurity-outcomeGroup-link]',
   segment: '[data-test-offensiveSecurity-outcomeGroupBarSegment]',
   legendItem: '[data-test-offensiveSecurity-outcomeGroupLegendItem]',
@@ -119,12 +118,6 @@ module(
         assert
           .dom(SELECTORS.verdict)
           .hasText(t(`offensiveSecurity.runOutcome.resilience.${outcome}`));
-        assert.dom(SELECTORS.summary).hasText(
-          t(`offensiveSecurity.runOutcome.resilienceSummary.${outcome}`, {
-            bypassed: counts.protections_bypassed,
-            total: counts.protections_detected,
-          })
-        );
         assert
           .dom(SELECTORS.link)
           .hasText(t(`offensiveSecurity.runOutcome.seeDetails.${outcome}`));

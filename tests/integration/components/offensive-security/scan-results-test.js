@@ -45,7 +45,8 @@ const SELECTORS = {
   summaryCard: '[data-test-offensiveSecurity-summaryCard]',
   outcomeGroup: (kind) =>
     `[data-test-offensiveSecurity-outcomeGroup="${kind}"]`,
-  outcomeGroupSummary: '[data-test-offensiveSecurity-outcomeGroup-summary]',
+  outcomeGroupLegendCount: (key) =>
+    `[data-test-offensiveSecurity-outcomeGroupLegendItem="${key}"] [data-test-offensiveSecurity-outcomeGroupLegendItem-count]`,
   outcomeGroupLink: '[data-test-offensiveSecurity-outcomeGroup-link]',
   artifactsCard: '[data-test-offensiveSecurity-artifactsCard]',
   artifactRow: '[data-test-offensiveSecurity-artifactsCard-row]',
@@ -146,7 +147,7 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     assert.dom(SELECTORS.header).containsText('Target ID - 79');
   });
 
-  test('the resilience card states the protections bypassed out of those detected', async function (assert) {
+  test('the resilience card counts the protections bypassed and untested from the scan', async function (assert) {
     const scan = createScan(this, {
       assessment_type: 'resilience',
       protections_detected: 10,
@@ -160,16 +161,14 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     this.set('scanId', String(scan.id));
     await render(TEMPLATE);
 
+    const group = SELECTORS.outcomeGroup('resilience');
+
     assert
-      .dom(
-        `${SELECTORS.outcomeGroup('resilience')} ${SELECTORS.outcomeGroupSummary}`
-      )
-      .hasText(
-        t('offensiveSecurity.runOutcome.resilienceSummary.breached', {
-          bypassed: 2,
-          total: 10,
-        })
-      );
+      .dom(`${group} ${SELECTORS.outcomeGroupLegendCount('bypassed')}`)
+      .hasText('2');
+    assert
+      .dom(`${group} ${SELECTORS.outcomeGroupLegendCount('untested')}`)
+      .hasText('4');
   });
 
   test('the resilience card link opens the results on the App Resilience tab', async function (assert) {

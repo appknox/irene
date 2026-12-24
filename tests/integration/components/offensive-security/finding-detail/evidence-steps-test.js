@@ -15,22 +15,31 @@ const SELECTORS = {
   prev: `${NAV} [data-test-offensiveSecurity-goalView-pager-prev]`,
   next: `${NAV} [data-test-offensiveSecurity-goalView-pager-next]`,
   pagerLabel: `${NAV} [data-test-offensiveSecurity-goalView-pager-label]`,
-  proof: '[data-test-offensiveSecurity-findingDetail-evidenceSteps-proof]',
+  proof: '[data-test-offensiveSecurity-findingDetail-proofScreens]',
   proofCaption:
-    '[data-test-offensiveSecurity-findingDetail-evidenceSteps-proofCaption]',
-  proofImage:
-    '[data-test-offensiveSecurity-findingDetail-evidenceSteps-proofImage]',
+    '[data-test-offensiveSecurity-findingDetail-proofScreens-caption]',
+  proofImage: '[data-test-offensiveSecurity-findingDetail-proofScreens-image]',
+  proofShot: (key) =>
+    `[data-test-offensiveSecurity-findingDetail-proofScreens-shot="${key}"]`,
   evi: '[data-test-offensiveSecurity-findingDetail-evi]',
   eviId: '[data-test-offensiveSecurity-findingDetail-eviId]',
   eviName: '[data-test-offensiveSecurity-findingDetail-eviName]',
-  eviSurface: '[data-test-offensiveSecurity-findingDetail-eviSurface]',
   eviCaption: '[data-test-offensiveSecurity-findingDetail-eviCaption]',
   eviCode: '[data-test-offensiveSecurity-findingDetail-eviCode]',
-  eviOk: '[data-test-offensiveSecurity-findingDetail-eviOk]',
-  eviFail: '[data-test-offensiveSecurity-findingDetail-eviFail]',
 };
 
 const IMAGE = 'data:image/png;base64,iVBORw0KGgo=';
+const BEFORE_IMAGE = 'data:image/png;base64,QkVGT1JF';
+const AFTER_IMAGE = 'data:image/jpeg;base64,QUZURVI=';
+
+const proofStepWith = (metadata) => ({
+  evidence_id: 'E1',
+  tool: 'hold_kill_site',
+  ok: true,
+  summary: 'cleared',
+  content: '',
+  metadata,
+});
 
 const STEPS = [
   {
@@ -106,9 +115,8 @@ module(
 
       assert.dom(SELECTORS.nav).doesNotExist();
       assert.dom(SELECTORS.evi).exists({ count: 1 });
-      assert.dom(SELECTORS.eviId).hasText('E1');
+      assert.dom(SELECTORS.eviId).doesNotExist();
       assert.dom(SELECTORS.eviName).hasText('frida_script');
-      assert.dom(SELECTORS.eviSurface).hasText('frida');
       assert.dom(SELECTORS.eviCaption).hasText('frida_script:1: unresolved');
       assert.dom(SELECTORS.eviCode).containsText('block held');
     });
@@ -122,44 +130,34 @@ module(
       assert.dom(SELECTORS.prev).isDisabled();
       assert.dom(SELECTORS.next).isNotDisabled();
       assert.dom(SELECTORS.evi).exists({ count: 1 });
-      assert.dom(SELECTORS.eviId).hasText('E1');
-
-      assert
-        .dom(SELECTORS.eviFail)
-        .hasText(t('offensiveSecurity.findingDetail.evidenceFail'));
-
-      assert.dom(SELECTORS.eviOk).doesNotExist();
+      assert.dom(SELECTORS.eviCaption).hasText('frida_script:1: unresolved');
 
       await click(SELECTORS.next);
 
       assert.dom(SELECTORS.pagerLabel).hasText(pagerOf(2, 3));
-      assert.dom(SELECTORS.eviId).hasText('E2');
-
-      assert
-        .dom(SELECTORS.eviOk)
-        .hasText(t('offensiveSecurity.findingDetail.evidenceOk'));
-
-      assert.dom(SELECTORS.eviFail).doesNotExist();
+      assert.dom(SELECTORS.eviCaption).hasText('Guard!0x100: bypassed');
       assert.dom(SELECTORS.eviCode).containsText('effect=running');
 
       await click(SELECTORS.next);
 
       assert.dom(SELECTORS.pagerLabel).hasText(pagerOf(3, 3));
       assert.dom(SELECTORS.next).isDisabled();
-      assert.dom(SELECTORS.eviId).hasText('E3');
+      assert.dom(SELECTORS.eviCaption).hasText('confirmed');
 
       await click(SELECTORS.prev);
 
       assert.dom(SELECTORS.pagerLabel).hasText(pagerOf(2, 3));
-      assert.dom(SELECTORS.eviId).hasText('E2');
+      assert.dom(SELECTORS.eviCaption).hasText('Guard!0x100: bypassed');
     });
 
-    test('a step without a tool is named by its id', async function (assert) {
+    test('a step without a tool shows no name and never its internal id', async function (assert) {
       this.set('evidence', [STEPS[2]]);
 
       await render(TEMPLATE);
 
-      assert.dom(SELECTORS.eviName).hasText('E3');
+      assert.dom(SELECTORS.eviName).doesNotExist();
+      assert.dom(SELECTORS.eviId).doesNotExist();
+      assert.dom(SELECTORS.evi).doesNotContainText('E3');
     });
 
     test('a new set of evidence starts again from its first step', async function (assert) {
@@ -168,14 +166,14 @@ module(
       await click(SELECTORS.next);
       await click(SELECTORS.next);
 
-      assert.dom(SELECTORS.eviId).hasText('E3');
+      assert.dom(SELECTORS.eviCaption).hasText('confirmed');
 
       this.set('evidence', [STEPS[1], STEPS[2]]);
 
       await settled();
 
       assert.dom(SELECTORS.pagerLabel).hasText(pagerOf(1, 2));
-      assert.dom(SELECTORS.eviId).hasText('E2');
+      assert.dom(SELECTORS.eviCaption).hasText('Guard!0x100: bypassed');
     });
 
     // ─── Proof screen ──────────────────────────────────────────────────────────
@@ -186,7 +184,7 @@ module(
       await render(TEMPLATE);
 
       assert.dom(SELECTORS.pagerLabel).hasText(pagerOf(2, 3));
-      assert.dom(SELECTORS.eviId).hasText('E2');
+      assert.dom(SELECTORS.eviCaption).hasText('Guard!0x100: bypassed');
       assert.dom(SELECTORS.proof).exists({ count: 1 });
       assert.dom(SELECTORS.proofImage).hasAttribute('src', IMAGE);
 
@@ -199,14 +197,13 @@ module(
 
       assert
         .dom(SELECTORS.proofCaption)
-        .hasText(
-          `${t('offensiveSecurity.findingDetail.proofScreenCaption')} E2`
-        );
+        .hasText(t('offensiveSecurity.findingDetail.proofScreenCaption'));
+      assert.dom(SELECTORS.proof).doesNotContainText('E2');
 
       // The screen stays while another step's record shows.
       await click(SELECTORS.prev);
 
-      assert.dom(SELECTORS.eviId).hasText('E1');
+      assert.dom(SELECTORS.eviCaption).hasText('frida_script:1: unresolved');
       assert.dom(SELECTORS.proofImage).hasAttribute('src', IMAGE);
     });
 
@@ -214,7 +211,7 @@ module(
       await render(TEMPLATE);
 
       assert.dom(SELECTORS.proof).doesNotExist();
-      assert.dom(SELECTORS.eviId).hasText('E1');
+      assert.dom(SELECTORS.eviCaption).hasText('frida_script:1: unresolved');
     });
 
     test('it refuses a proof screen that is not an inline png or jpeg', async function (assert) {
@@ -272,6 +269,99 @@ module(
 
       assert.dom(SELECTORS.eviCode).doesNotExist();
       assert.dom(SELECTORS.proofImage).hasAttribute('src', IMAGE);
+    });
+
+    test('it shows the before and after screens side by side when the step has both', async function (assert) {
+      this.setProperties({
+        proofEvidenceId: 'E1',
+        evidence: [
+          proofStepWith({
+            proof_image: IMAGE,
+            before_proof_image: BEFORE_IMAGE,
+            after_proof_image: AFTER_IMAGE,
+          }),
+        ],
+      });
+
+      await render(TEMPLATE);
+
+      assert
+        .dom(SELECTORS.proofCaption)
+        .hasText(t('offensiveSecurity.findingDetail.proofScreensCaption'));
+      assert.dom(SELECTORS.proofImage).exists({ count: 2 });
+      assert
+        .dom(`${SELECTORS.proofShot('before')} ${SELECTORS.proofImage}`)
+        .hasAttribute('src', BEFORE_IMAGE);
+      assert
+        .dom(`${SELECTORS.proofShot('after')} ${SELECTORS.proofImage}`)
+        .hasAttribute('src', AFTER_IMAGE);
+      assert.dom(SELECTORS.proofShot('proof')).doesNotExist();
+    });
+
+    test('it falls back to the single proof screen when the pair is incomplete', async function (assert) {
+      this.setProperties({
+        proofEvidenceId: 'E1',
+        evidence: [
+          proofStepWith({
+            proof_image: IMAGE,
+            before_proof_image: BEFORE_IMAGE,
+          }),
+        ],
+      });
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.proofImage).exists({ count: 1 });
+      assert
+        .dom(`${SELECTORS.proofShot('proof')} ${SELECTORS.proofImage}`)
+        .hasAttribute('src', IMAGE);
+      assert.dom(SELECTORS.proofShot('before')).doesNotExist();
+    });
+
+    test('it shows the pair without a single proof screen and refuses a pair image that is not inline', async function (assert) {
+      this.setProperties({
+        proofEvidenceId: 'E1',
+        evidence: [
+          proofStepWith({
+            before_proof_image: BEFORE_IMAGE,
+            after_proof_image: AFTER_IMAGE,
+          }),
+        ],
+      });
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.proofImage).exists({ count: 2 });
+
+      this.set('evidence', [
+        proofStepWith({
+          before_proof_image: BEFORE_IMAGE,
+          after_proof_image: 'https://example.com/after.png',
+        }),
+      ]);
+
+      await settled();
+
+      assert.dom(SELECTORS.proof).doesNotExist();
+    });
+
+    test('a step record leaves out the before and after screen text', async function (assert) {
+      this.setProperties({
+        proofEvidenceId: 'E1',
+        evidence: [
+          proofStepWith({
+            check: 'hold_kill_site:Guard#1',
+            before_proof_image: BEFORE_IMAGE,
+            after_proof_image: AFTER_IMAGE,
+          }),
+        ],
+      });
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.eviCode).containsText('hold_kill_site:Guard#1');
+      assert.dom(SELECTORS.eviCode).doesNotContainText('before_proof_image');
+      assert.dom(SELECTORS.eviCode).doesNotContainText('after_proof_image');
     });
   }
 );

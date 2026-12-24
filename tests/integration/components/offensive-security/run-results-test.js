@@ -48,7 +48,6 @@ const SELECTORS = {
   postureSegment: (key) =>
     `[data-test-offensiveSecurity-findingsList-postureSegment="${key}"]`,
   bypassNote: '[data-test-offensiveSecurity-findingsList-bypassNote]',
-  groupBypassed: '[data-test-offensiveSecurity-findingsList-groupBypassed]',
   risksEmpty: '[data-test-offensiveSecurity-pentestGoalsCard-empty]',
   updatingLive: '[data-test-offensiveSecurity-pentestGoalsCard-updatingLive]',
   goalRow: (index) =>
@@ -736,7 +735,6 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
       .dom(SELECTORS.groupSummary, headers[0])
       .hasText('Magisk artifact probe, su binary probe');
     assert.dom(SELECTORS.groupCount, headers[0]).hasText('2/2');
-    assert.dom(SELECTORS.groupBypassed, headers[0]).hasText('1');
     assert
       .dom(SELECTORS.groupOutcome, headers[0])
       .hasAttribute(
@@ -747,7 +745,6 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
 
     assert.dom(SELECTORS.groupTitle, headers[1]).hasText('SSL Pinning');
     assert.dom(SELECTORS.groupCount, headers[1]).hasText('1/1');
-    assert.dom(SELECTORS.groupBypassed, headers[1]).hasText('—');
     assert
       .dom(SELECTORS.groupOutcome, headers[1])
       .hasText(t('offensiveSecurity.outcome.resisted'));
@@ -807,7 +804,7 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
       .hasText(`${t('offensiveSecurity.postureHeld')} 1`);
     assert
       .dom(SELECTORS.postureLegend('triggered'))
-      .hasText(`${t('offensiveSecurity.postureTriggered')} 1`);
+      .hasText(`${t('offensiveSecurity.outcome.triggered')} 1`);
     assert
       .dom(SELECTORS.postureLegend('untested'))
       .hasText(`${t('untested')} 2`);

@@ -37,9 +37,6 @@ const SELECTORS = {
   title: '[data-test-offensiveSecurity-findingDetail-title]',
   posture: '[data-test-offensiveSecurity-findingDetail-posture]',
   lede: '[data-test-offensiveSecurity-findingDetail-lede]',
-  verified: '[data-test-offensiveSecurity-findingDetail-verified]',
-  exploitAttached:
-    '[data-test-offensiveSecurity-findingDetail-exploitAttached]',
   nav: '[data-test-offensiveSecurity-findingNav]',
   navCounter:
     '[data-test-offensiveSecurity-findingNav] [data-test-offensiveSecurity-goalView-pager-label]',
@@ -51,7 +48,6 @@ const SELECTORS = {
   evi: '[data-test-offensiveSecurity-findingDetail-evi]',
   eviId: '[data-test-offensiveSecurity-findingDetail-eviId]',
   eviName: '[data-test-offensiveSecurity-findingDetail-eviName]',
-  eviSurface: '[data-test-offensiveSecurity-findingDetail-eviSurface]',
   eviCaption: '[data-test-offensiveSecurity-findingDetail-eviCaption]',
   eviCode: '[data-test-offensiveSecurity-findingDetail-eviCode]',
   stack: '[data-test-offensiveSecurity-findingDetail-stack]',
@@ -75,7 +71,7 @@ const SELECTORS = {
   explanation: '[data-test-offensiveSecurity-findingDetail-explanation]',
   exploitLoading: '[data-test-offensiveSecurity-findingDetail-exploitLoading]',
   evidenceProofImage:
-    '[data-test-offensiveSecurity-findingDetail-evidenceSteps-proofImage]',
+    '[data-test-offensiveSecurity-findingDetail-proofScreens-image]',
 };
 
 const ARTIFACT_URL_ROUTE =
@@ -195,7 +191,7 @@ module(
       assert.deepEqual(this.router.lastModels, ['30', String(findings[1].id)]);
     });
 
-    test('it renders a cached finding again on a second visit and shows a verified attempt', async function (assert) {
+    test('it renders a cached finding again on a second visit', async function (assert) {
       const finding = this.server.create('offsec-finding', {
         name: 'Native libc path/exec probes',
         outcome: 'bypassed',
@@ -212,10 +208,6 @@ module(
       await render(TEMPLATE);
 
       assert.dom(SELECTORS.title).hasText('Native libc path/exec probes');
-
-      assert
-        .dom(SELECTORS.verified)
-        .hasText(t('offensiveSecurity.findingDetail.verifiedReproducible'));
 
       await render(TEMPLATE);
 
@@ -244,10 +236,6 @@ module(
       assert.dom(SELECTORS.eviName, card).hasText('root_build_props_bypass.js');
 
       assert
-        .dom(SELECTORS.eviSurface, card)
-        .hasText(t('offensiveSecurity.findingDetail.fridaJavascript'));
-
-      assert
         .dom(SELECTORS.eviCode, card)
         .containsText('console.log("custom frida script from API");');
 
@@ -259,10 +247,6 @@ module(
           'frida -U -f com.example.app -l root_build_props_bypass.js'
         )
         .doesNotIncludeText('--no-pause');
-
-      assert
-        .dom(SELECTORS.exploitAttached)
-        .hasText(t('offensiveSecurity.findingDetail.exploitAttached'));
     });
 
     test('the reproduce command falls back to the finding package when the scan has none', async function (assert) {
@@ -400,8 +384,6 @@ module(
       await render(TEMPLATE);
 
       assert.dom(SELECTORS.card('exploit')).doesNotExist();
-      assert.dom(SELECTORS.exploitAttached).doesNotExist();
-      assert.dom(SELECTORS.verified).doesNotExist();
     });
 
     // ─── Impact and business risk ──────────────────────────────────────────────
@@ -505,7 +487,6 @@ module(
       assert.strictEqual(card.querySelectorAll(SELECTORS.evi).length, 1);
       assert.dom(SELECTORS.eviId, card).hasText('file-exists');
       assert.dom(SELECTORS.eviName, card).hasText('/system/xbin/su');
-      assert.dom(SELECTORS.eviSurface, card).hasText('java');
       assert.dom(SELECTORS.eviCaption, card).hasText('o.im.p');
 
       assert
@@ -654,10 +635,6 @@ module(
 
       assert.dom(SELECTORS.eviName, card).hasText('apktool/smali/o/im.smali');
 
-      assert
-        .dom(SELECTORS.eviSurface, card)
-        .hasText(t('offensiveSecurity.findingDetail.smaliPatch'));
-
       assert.dom(SELECTORS.eviCode, card).containsText('goto :cond_0');
 
       assert
@@ -746,9 +723,8 @@ module(
         .hasText(t('offensiveSecurity.verifierRunsCount', { count: 1 }));
 
       assert.strictEqual(card.querySelectorAll(SELECTORS.evi).length, 1);
-      assert.dom(SELECTORS.eviId, card).hasText('E0');
+      assert.dom(SELECTORS.eviId, card).doesNotExist();
       assert.dom(SELECTORS.eviName, card).hasText('frida_diagnose');
-      assert.dom(SELECTORS.eviSurface, card).hasText('frida_diagnostic');
       assert.dom(SELECTORS.eviCaption, card).hasText('DIAGNOSTIC_KEEP');
     });
 
@@ -799,7 +775,7 @@ module(
 
       const card = find(SELECTORS.card('evidence'));
 
-      assert.dom(SELECTORS.eviId, card).hasText('E2');
+      assert.dom(SELECTORS.eviCaption, card).hasText('cleared');
       assert.dom(SELECTORS.evidenceProofImage, card).hasAttribute('src', image);
     });
 

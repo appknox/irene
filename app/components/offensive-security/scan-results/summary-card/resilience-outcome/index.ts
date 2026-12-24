@@ -12,10 +12,6 @@ export interface OffensiveSecurityScanResultsSummaryCardResilienceOutcomeSignatu
 }
 
 export default class OffensiveSecurityScanResultsSummaryCardResilienceOutcomeComponent extends Component<OffensiveSecurityScanResultsSummaryCardResilienceOutcomeSignature> {
-  get detected(): number {
-    return this.args.scan.protectionsDetected ?? 0;
-  }
-
   get bypassed(): number {
     return this.args.scan.protectionsBypassed ?? 0;
   }

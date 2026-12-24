@@ -7,10 +7,7 @@
     <div local-class='steps-main'>
       {{#if this.currentStep}}
         <OffensiveSecurity::FindingDetail::EvidenceItem
-          @identifier={{this.currentStep.evidence_id}}
-          @name={{or this.currentStep.tool this.currentStep.evidence_id}}
-          @surface={{this.currentStep.source}}
-          @ok={{this.currentStep.ok}}
+          @name={{this.currentStep.tool}}
           @caption={{this.currentStep.summary}}
           @code={{this.currentRecord}}
           @codeMaxHeight='480px'
@@ -36,26 +33,13 @@
       {{/if}}
     </div>
 
-    {{#if this.proofImage}}
-      <figure
-        local-class='proof'
-        data-test-offensiveSecurity-findingDetail-evidenceSteps-proof
-      >
-        <figcaption
-          data-test-offensiveSecurity-findingDetail-evidenceSteps-proofCaption
-        >
-          {{t 'offensiveSecurity.findingDetail.proofScreenCaption'}}
-          <span local-class='proof-step'>{{this.proofStep.evidence_id}}</span>
-        </figcaption>
-
-        <div local-class='proof-frame'>
-          <img
-            src={{this.proofImage}}
-            alt={{t 'offensiveSecurity.findingDetail.proofScreenCaption'}}
-            data-test-offensiveSecurity-findingDetail-evidenceSteps-proofImage
-          />
-        </div>
-      </figure>
+    {{#if this.hasProofScreen}}
+      <OffensiveSecurity::FindingDetail::EvidenceSteps::ProofScreens
+        @proofImage={{this.proofImage}}
+        @beforeImage={{this.beforeImage}}
+        @afterImage={{this.afterImage}}
+        local-class='proof-col {{if this.hasBeforeAfter "is-pair"}}'
+      />
     {{/if}}
   </div>
 {{else}}

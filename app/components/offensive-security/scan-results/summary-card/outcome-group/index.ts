@@ -6,7 +6,6 @@ export interface OffensiveSecurityScanResultsSummaryCardOutcomeGroupSignature {
   Args: {
     kind: 'businessRisks' | 'resilience';
     verdict: string;
-    summary: string;
     linkLabel: string;
     onLinkClick: () => void;
   };

@@ -19,8 +19,6 @@
 
     <OffensiveSecurity::FindingDetail::Hero
       @finding={{this.finding}}
-      @isVerified={{this.isVerified}}
-      @isExploitAttached={{this.isExploitAttached}}
       @ledeDescription={{this.ledeDescription}}
       @explanation={{this.explanation}}
     />
@@ -52,10 +50,6 @@
               @name={{or
                 this.presentationExploit.artifact
                 this.exploitFileName
-              }}
-              @surface={{or
-                this.presentationExploit.language
-                (t 'offensiveSecurity.findingDetail.fridaJavascript')
               }}
               @caption={{if
                 this.presentationExploit.sha256
@@ -110,7 +104,6 @@
               <OffensiveSecurity::FindingDetail::EvidenceItem
                 @identifier={{or trigger.kind 'check'}}
                 @name={{trigger.arg}}
-                @surface={{trigger.layer}}
                 @caption={{trigger.app_frame}}
                 @code={{trigger.smali_path}}
               >
@@ -185,7 +178,6 @@
             {{#if this.smaliPatch}}
               <OffensiveSecurity::FindingDetail::EvidenceItem
                 @name={{this.smaliPatchPath}}
-                @surface={{t 'offensiveSecurity.findingDetail.smaliPatch'}}
                 @code={{this.smaliPatchText}}
               />
             {{else if this.hasPatchedApk}}

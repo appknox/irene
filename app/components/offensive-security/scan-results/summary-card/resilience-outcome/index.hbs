@@ -1,11 +1,6 @@
 <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup
   @kind='resilience'
   @verdict={{t (concat 'offensiveSecurity.runOutcome.resilience.' @outcome)}}
-  @summary={{t
-    (concat 'offensiveSecurity.runOutcome.resilienceSummary.' @outcome)
-    bypassed=this.bypassed
-    total=this.detected
-  }}
   @linkLabel={{t (concat 'offensiveSecurity.runOutcome.seeDetails.' @outcome)}}
   @onLinkClick={{@onSeeDetails}}
 >

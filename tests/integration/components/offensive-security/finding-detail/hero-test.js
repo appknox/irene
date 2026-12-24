@@ -8,14 +8,11 @@ import { hbs } from 'ember-cli-htmlbars';
 // ─── Selectors ─────────────────────────────────────────────────────────────────
 
 const SELECTORS = {
+  heading: '[data-test-offensiveSecurity-findingDetail-heading]',
   kicker: '[data-test-offensiveSecurity-findingDetail-kicker]',
   signature: '[data-test-offensiveSecurity-findingDetail-signature]',
   title: '[data-test-offensiveSecurity-findingDetail-title]',
   posture: '[data-test-offensiveSecurity-findingDetail-posture]',
-  inferred: '[data-test-offensiveSecurity-findingDetail-inferred]',
-  verified: '[data-test-offensiveSecurity-findingDetail-verified]',
-  exploitAttached:
-    '[data-test-offensiveSecurity-findingDetail-exploitAttached]',
   lede: '[data-test-offensiveSecurity-findingDetail-lede]',
   explanation: '[data-test-offensiveSecurity-findingDetail-explanation]',
 };
@@ -25,8 +22,6 @@ const SELECTORS = {
 const TEMPLATE = hbs`
   <OffensiveSecurity::FindingDetail::Hero
     @finding={{this.finding}}
-    @isVerified={{this.isVerified}}
-    @isExploitAttached={{this.isExploitAttached}}
     @ledeDescription={{this.ledeDescription}}
     @explanation={{this.explanation}}
   />
@@ -52,8 +47,6 @@ module(
 
       this.setProperties({
         finding: this.pushFinding({ outcome: 'bypassed' }),
-        isVerified: false,
-        isExploitAttached: false,
         ledeDescription: '',
       });
     });
@@ -115,7 +108,7 @@ module(
         await render(TEMPLATE);
 
         assert.dom(SELECTORS.posture).exists({ count: 1 });
-        assert.dom(SELECTORS.posture).hasText(t(key));
+        assert.dom(`${SELECTORS.heading} ${SELECTORS.posture}`).hasText(t(key));
       }
     );
 
@@ -130,7 +123,7 @@ module(
       assert.dom(SELECTORS.posture).hasText('error');
     });
 
-    test('a hold deduced rather than watched says so', async function (assert) {
+    test('a hold deduced rather than watched shows only the resisted pill', async function (assert) {
       this.set(
         'finding',
         this.pushFinding({ outcome: 'resisted', posture: 'held_inferred' })
@@ -138,63 +131,36 @@ module(
 
       await render(TEMPLATE);
 
+      assert.dom(SELECTORS.posture).exists({ count: 1 });
       assert
         .dom(SELECTORS.posture)
         .hasText(t('offensiveSecurity.findingDetail.statusResisted'));
+    });
 
-      assert
-        .dom(SELECTORS.inferred)
-        .hasText(t('offensiveSecurity.findingDetail.inferred'));
+    // ─── Lede ──────────────────────────────────────────────────────────────────
 
+    test('it shows the lede when given', async function (assert) {
       this.set(
-        'finding',
-        this.pushFinding({ outcome: 'resisted', posture: 'held' })
+        'ledeDescription',
+        'Defeated at runtime. Build.TAGS returns release-keys.'
       );
 
       await render(TEMPLATE);
-
-      assert.dom(SELECTORS.inferred).doesNotExist();
-    });
-
-    // ─── Flags and lede ────────────────────────────────────────────────────────
-
-    test('it shows the verified and exploit-attached pills and the lede when given', async function (assert) {
-      this.setProperties({
-        isVerified: true,
-        isExploitAttached: true,
-        ledeDescription:
-          'Defeated at runtime. Build.TAGS returns release-keys.',
-      });
-
-      await render(TEMPLATE);
-
-      assert
-        .dom(SELECTORS.verified)
-        .hasText(t('offensiveSecurity.findingDetail.verifiedReproducible'));
-
-      assert
-        .dom(SELECTORS.exploitAttached)
-        .hasText(t('offensiveSecurity.findingDetail.exploitAttached'));
 
       assert
         .dom(SELECTORS.lede)
         .hasText('Defeated at runtime. Build.TAGS returns release-keys.');
     });
 
-    test('it hides the verified and exploit-attached pills and the lede when absent', async function (assert) {
+    test('it hides the lede when absent', async function (assert) {
       await render(TEMPLATE);
 
-      assert.dom(SELECTORS.verified).doesNotExist();
-      assert.dom(SELECTORS.exploitAttached).doesNotExist();
       assert.dom(SELECTORS.lede).doesNotExist();
-      assert.dom(SELECTORS.inferred).doesNotExist();
     });
 
     test('it explains the protection under the lede when told what it does', async function (assert) {
       this.setProperties({
         finding: this.server.create('offsec-finding', { outcome: 'bypassed' }),
-        isVerified: false,
-        isExploitAttached: false,
         ledeDescription: 'Bypassed by a hardware-breakpoint hold.',
         explanation: 'The protection ends the app itself when a check fails.',
       });

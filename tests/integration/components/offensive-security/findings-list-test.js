@@ -22,7 +22,6 @@ const SELECTORS = {
   groupSummary: '[data-test-offensiveSecurity-findingsList-groupSummary]',
   groupOutcome: '[data-test-offensiveSecurity-findingsList-groupOutcome]',
   groupCount: '[data-test-offensiveSecurity-findingsList-groupCount]',
-  groupBypassed: '[data-test-offensiveSecurity-findingsList-groupBypassed]',
   empty: '[data-test-offensiveSecurity-findingsList-empty]',
   bypassNote: '[data-test-offensiveSecurity-findingsList-bypassNote]',
   legend: (key) => `[data-test-offensiveSecurity-findingsList-legend="${key}"]`,
@@ -166,7 +165,6 @@ module(
         .dom(SELECTORS.groupSummary, findAll(ssl)[0])
         .hasText('Pin A, Pin B');
       assert.dom(SELECTORS.groupCount, findAll(ssl)[0]).hasText('2/2');
-      assert.dom(SELECTORS.groupBypassed, findAll(ssl)[0]).hasText('1');
       assert
         .dom(SELECTORS.groupOutcome, findAll(ssl)[0])
         .hasText(t('offensiveSecurity.outcome.bypassed'));
@@ -174,7 +172,6 @@ module(
       const debug = findAll(SELECTORS.group('anti_debug/ptrace'))[0];
 
       assert.dom(SELECTORS.groupTitle, debug).hasText('Anti Debug Ptrace');
-      assert.dom(SELECTORS.groupBypassed, debug).hasText('—');
 
       const other = findAll(SELECTORS.group('other'))[0];
 
@@ -361,7 +358,7 @@ module(
         .hasText(`${t('offensiveSecurity.postureHeld')} 2`);
       assert
         .dom(SELECTORS.legend('triggered'))
-        .hasText(`${t('offensiveSecurity.postureTriggered')} 1`);
+        .hasText(`${t('offensiveSecurity.outcome.triggered')} 1`);
       assert.dom(SELECTORS.legend('untested')).hasText(`${t('untested')} 1`);
 
       const segments = findAll(SELECTORS.anySegment);

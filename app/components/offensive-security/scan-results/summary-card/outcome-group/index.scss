@@ -15,15 +15,6 @@
   );
 }
 
-.outcome-summary {
-  margin: 0.14286em 0 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(
-    --offensive-security-scan-results-summary-card-outcome-group-summary-color
-  );
-}
-
 .outcome-bar {
   display: flex;
   gap: 0.14286em;

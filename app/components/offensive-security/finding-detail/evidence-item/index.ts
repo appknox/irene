@@ -4,8 +4,6 @@ export interface OffensiveSecurityFindingDetailEvidenceItemSignature {
   Args: {
     identifier?: string;
     name?: string;
-    surface?: string;
-    ok?: boolean;
     caption?: string | null;
     code?: string | null;
     /** Caps the code block's height so a long script scrolls inside it. */
@@ -18,11 +16,7 @@ export interface OffensiveSecurityFindingDetailEvidenceItemSignature {
   };
 }
 
-export default class OffensiveSecurityFindingDetailEvidenceItemComponent extends Component<OffensiveSecurityFindingDetailEvidenceItemSignature> {
-  get isFailed() {
-    return this.args.ok === false;
-  }
-}
+export default class OffensiveSecurityFindingDetailEvidenceItemComponent extends Component<OffensiveSecurityFindingDetailEvidenceItemSignature> {}
 
 declare module '@glint/environment-ember-loose/registry' {
   export default interface Registry {

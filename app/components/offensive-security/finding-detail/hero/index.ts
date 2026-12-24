@@ -5,8 +5,6 @@ import type OffsecFindingModel from 'irene/models/offsec-finding';
 export interface OffensiveSecurityFindingDetailHeroSignature {
   Args: {
     finding: OffsecFindingModel;
-    isVerified: boolean;
-    isExploitAttached: boolean;
     ledeDescription: string;
     explanation?: string;
   };

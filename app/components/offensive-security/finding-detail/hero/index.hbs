@@ -1,20 +1,22 @@
 <section local-class='hero'>
   <div local-class='hero-grid'>
     <div local-class='hero-main'>
-      <p local-class='kicker' data-test-offensiveSecurity-findingDetail-kicker>
-        {{t 'offensiveSecurity.signature'}}
-        <span local-class='kicker-sep'>·</span>
-        <span
-          local-class='kicker-value'
-          data-test-offensiveSecurity-findingDetail-signature
-        >{{@finding.signatureId}}</span>
-      </p>
-      <h1
-        local-class='title'
-        data-test-offensiveSecurity-findingDetail-title
-      >{{@finding.name}}</h1>
+      <div
+        local-class='hero-heading'
+        data-test-offensiveSecurity-findingDetail-heading
+      >
+        <p
+          local-class='kicker'
+          data-test-offensiveSecurity-findingDetail-kicker
+        >
+          {{t 'offensiveSecurity.signature'}}
+          <span local-class='kicker-sep'>·</span>
+          <span
+            local-class='kicker-value'
+            data-test-offensiveSecurity-findingDetail-signature
+          >{{@finding.signatureId}}</span>
+        </p>
 
-      <div local-class='status-row'>
         {{#if @finding.isExploited}}
           <span
             local-class='pill breach'
@@ -75,37 +77,12 @@
             }}
           </span>
         {{/if}}
-
-        {{#if @finding.isInferred}}
-          <span
-            local-class='pill neutral'
-            data-test-offensiveSecurity-findingDetail-inferred
-          >
-            <span local-class='dot'></span>
-            {{t 'offensiveSecurity.findingDetail.inferred'}}
-          </span>
-        {{/if}}
-
-        {{#if @isVerified}}
-          <span
-            local-class='pill ok'
-            data-test-offensiveSecurity-findingDetail-verified
-          >
-            <span local-class='dot'></span>
-            {{t 'offensiveSecurity.findingDetail.verifiedReproducible'}}
-          </span>
-        {{/if}}
-
-        {{#if @isExploitAttached}}
-          <span
-            local-class='pill ok'
-            data-test-offensiveSecurity-findingDetail-exploitAttached
-          >
-            <span local-class='dot'></span>
-            {{t 'offensiveSecurity.findingDetail.exploitAttached'}}
-          </span>
-        {{/if}}
       </div>
+
+      <h1
+        local-class='title'
+        data-test-offensiveSecurity-findingDetail-title
+      >{{@finding.name}}</h1>
 
       {{#if @ledeDescription}}
         <p

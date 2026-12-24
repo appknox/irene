@@ -37,52 +37,6 @@
   );
 }
 
-.evi-surface {
-  flex-shrink: 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--offensive-security-finding-detail-evidence-item-info-main-color);
-  background-color: var(
-    --offensive-security-finding-detail-evidence-item-info-light-bg-color
-  );
-  padding: 0.14286em 0.5em;
-  border-radius: var(
-    --offensive-security-finding-detail-evidence-item-border-radius-4
-  );
-}
-
-.evi-ok {
-  flex-shrink: 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(
-    --offensive-security-finding-detail-evidence-item-success-main-color
-  );
-  background-color: var(
-    --offensive-security-finding-detail-evidence-item-success-light-bg-color
-  );
-  padding: 0.14286em 0.5em;
-  border-radius: var(
-    --offensive-security-finding-detail-evidence-item-border-radius-4
-  );
-}
-
-.evi-fail {
-  flex-shrink: 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(
-    --offensive-security-finding-detail-evidence-item-error-main-color
-  );
-  background-color: var(
-    --offensive-security-finding-detail-evidence-item-error-light-bg-color
-  );
-  padding: 0.14286em 0.5em;
-  border-radius: var(
-    --offensive-security-finding-detail-evidence-item-border-radius-4
-  );
-}
-
 .evi-actions {
   margin-left: auto;
 }

@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { setupIntl, t } from 'ember-intl/test-support';
+import { setupIntl } from 'ember-intl/test-support';
 import { render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
@@ -10,11 +10,8 @@ const SELECTORS = {
   evi: '[data-test-offensiveSecurity-findingDetail-evi]',
   identifier: '[data-test-offensiveSecurity-findingDetail-eviId]',
   name: '[data-test-offensiveSecurity-findingDetail-eviName]',
-  surface: '[data-test-offensiveSecurity-findingDetail-eviSurface]',
   caption: '[data-test-offensiveSecurity-findingDetail-eviCaption]',
   code: '[data-test-offensiveSecurity-findingDetail-eviCode]',
-  ok: '[data-test-offensiveSecurity-findingDetail-eviOk]',
-  fail: '[data-test-offensiveSecurity-findingDetail-eviFail]',
   extra: '[data-test-findingDetailEvidenceItemTest-extra]',
   action: '[data-test-findingDetailEvidenceItemTest-action]',
 };
@@ -25,8 +22,6 @@ const TEMPLATE = hbs`
   <OffensiveSecurity::FindingDetail::EvidenceItem
     @identifier={{this.identifier}}
     @name={{this.name}}
-    @surface={{this.surface}}
-    @ok={{this.ok}}
     @caption={{this.caption}}
     @code={{this.code}}
   >
@@ -59,8 +54,6 @@ module(
       this.setProperties({
         identifier: 'file-exists',
         name: '/system/xbin/su',
-        surface: 'java',
-        ok: undefined,
         caption: 'o.im.p',
         code: 'apktool/smali/o/im.smali',
         extra: null,
@@ -77,7 +70,6 @@ module(
       assert.dom(SELECTORS.evi).exists({ count: 1 });
       assert.dom(SELECTORS.identifier).hasText('file-exists');
       assert.dom(SELECTORS.name).hasText('/system/xbin/su');
-      assert.dom(SELECTORS.surface).hasText('java');
       assert.dom(SELECTORS.caption).hasText('o.im.p');
       assert.dom(SELECTORS.code).containsText('apktool/smali/o/im.smali');
       assert
@@ -90,7 +82,6 @@ module(
       [
         ['identifier', SELECTORS.identifier],
         ['name', SELECTORS.name],
-        ['surface', SELECTORS.surface],
         ['caption', SELECTORS.caption],
         ['code', SELECTORS.code],
       ],
@@ -103,39 +94,6 @@ module(
         assert.dom(SELECTORS.evi).exists();
       }
     );
-
-    // ─── Run result ────────────────────────────────────────────────────────────
-
-    test('a passed run is marked OK', async function (assert) {
-      this.set('ok', true);
-
-      await render(TEMPLATE);
-
-      assert
-        .dom(SELECTORS.ok)
-        .hasText(t('offensiveSecurity.findingDetail.evidenceOk'));
-
-      assert.dom(SELECTORS.fail).doesNotExist();
-    });
-
-    test('a failed run is marked FAIL', async function (assert) {
-      this.set('ok', false);
-
-      await render(TEMPLATE);
-
-      assert
-        .dom(SELECTORS.fail)
-        .hasText(t('offensiveSecurity.findingDetail.evidenceFail'));
-
-      assert.dom(SELECTORS.ok).doesNotExist();
-    });
-
-    test('an item with no run result carries no mark', async function (assert) {
-      await render(TEMPLATE);
-
-      assert.dom(SELECTORS.ok).doesNotExist();
-      assert.dom(SELECTORS.fail).doesNotExist();
-    });
 
     test('it puts the actions it is given in its header row', async function (assert) {
       await render(TEMPLATE_WITH_ACTIONS);

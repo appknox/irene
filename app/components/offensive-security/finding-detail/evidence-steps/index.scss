@@ -1,4 +1,4 @@
-// The record and the proof screen sit side by side at the same height; the screen drops under the record on a narrow page
+// The record and the proof screens sit side by side at the same height; the screens drop under the record on a narrow page
 .steps-layout {
   display: flex;
   flex-wrap: wrap;
@@ -8,67 +8,18 @@
 
 .steps-main {
   display: flex;
-  flex: 1 1 420px;
+  flex: 1 1 360px;
   flex-direction: column;
   min-width: 0;
 }
 
-.proof {
-  display: flex;
+.proof-col {
   flex: 0 1 300px;
-  flex-direction: column;
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid
-    var(--offensive-security-finding-detail-evidence-steps-border-color-1);
-  border-radius: var(
-    --offensive-security-finding-detail-evidence-steps-border-radius-8
-  );
-  background-color: var(
-    --offensive-security-finding-detail-evidence-steps-background-light
-  );
-
-  figcaption {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.57143em;
-    padding: 0.57143em 0.85714em;
-    border-bottom: 1px solid
-      var(--offensive-security-finding-detail-evidence-steps-border-color-1);
-    font-size: 12px;
-    color: var(
-      --offensive-security-finding-detail-evidence-steps-text-secondary-color
-    );
-  }
 }
 
-.proof-step {
-  font-weight: 600;
-  color: var(
-    --offensive-security-finding-detail-evidence-steps-text-primary-color
-  );
-}
-
-.proof-frame {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  padding: 1.14286em;
-
-  img {
-    display: block;
-    width: auto;
-    max-width: 100%;
-    max-height: 480px;
-    object-fit: contain;
-    border: 1px solid
-      var(--offensive-security-finding-detail-evidence-steps-border-color-1);
-    border-radius: var(
-      --offensive-security-finding-detail-evidence-steps-border-radius-12
-    );
-  }
+// A before/after pair needs room for two screens, so it shares the row with the record
+.proof-col.is-pair {
+  flex: 1 1 480px;
 }
 
 .empty {

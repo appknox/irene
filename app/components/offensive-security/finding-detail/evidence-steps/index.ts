@@ -15,6 +15,13 @@ export interface OffensiveSecurityFindingDetailEvidenceStepsSignature {
 // Only an inline png or jpeg is shown; any other source (a remote url, `javascript:`) is refused.
 const INLINE_IMAGE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
 
+// Screen keys a step's metadata can carry; none belongs in the step record.
+const PROOF_IMAGE_KEYS = [
+  'proof_image',
+  'before_proof_image',
+  'after_proof_image',
+];
+
 export default class OffensiveSecurityFindingDetailEvidenceStepsComponent extends Component<OffensiveSecurityFindingDetailEvidenceStepsSignature> {
   @tracked currentIndex = 0;
 
@@ -59,20 +66,40 @@ export default class OffensiveSecurityFindingDetailEvidenceStepsComponent extend
       : undefined;
   }
 
-  get proofImage(): string | null {
-    const raw = this.proofStep?.metadata?.['proof_image'];
+  get proofImage() {
+    return this.inlineImage('proof_image');
+  }
 
-    return typeof raw === 'string' && INLINE_IMAGE.test(raw) ? raw : null;
+  get beforeImage() {
+    return this.inlineImage('before_proof_image');
+  }
+
+  get afterImage() {
+    return this.inlineImage('after_proof_image');
+  }
+
+  get hasBeforeAfter() {
+    return Boolean(this.beforeImage && this.afterImage);
+  }
+
+  get hasProofScreen() {
+    return this.hasBeforeAfter || Boolean(this.proofImage);
   }
 
   // Opens on the proof step so the record on the left matches the screen on the right.
   get firstIndex() {
     const proof = this.proofStep;
 
-    return proof && this.proofImage ? this.args.evidence.indexOf(proof) : 0;
+    return proof && this.hasProofScreen ? this.args.evidence.indexOf(proof) : 0;
   }
 
-  // A step's record as the run wrote it, without the proof screen's base64 text.
+  inlineImage(key: string): string | null {
+    const raw = this.proofStep?.metadata?.[key];
+
+    return typeof raw === 'string' && INLINE_IMAGE.test(raw) ? raw : null;
+  }
+
+  // A step's record as the run wrote it, without the proof screens' base64 text.
   stepRecord(item: OffsecFindingEvidence): string {
     if (item.content) {
       return this.formatPayload(item.content);
@@ -80,7 +107,9 @@ export default class OffensiveSecurityFindingDetailEvidenceStepsComponent extend
 
     const rest = { ...(item.metadata ?? {}) };
 
-    delete rest['proof_image'];
+    for (const key of PROOF_IMAGE_KEYS) {
+      delete rest[key];
+    }
 
     return Object.keys(rest).length > 0 ? this.formatPayload(rest) : '';
   }

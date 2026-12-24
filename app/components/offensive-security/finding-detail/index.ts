@@ -162,56 +162,6 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     );
   }
 
-  get isVerified() {
-    if (!this.finding) {
-      return false;
-    }
-    if (
-      this.effectiveAttempt?.['state'] === 'verified_effective' ||
-      this.effectiveAttempt?.['state'] === 'verified'
-    ) {
-      return true;
-    }
-
-    return this.attemptsList.some(
-      (a) => a['state'] === 'verified_effective' || a['state'] === 'verified'
-    );
-  }
-
-  get isExploitAttached(): boolean {
-    if (!this.finding) {
-      return false;
-    }
-
-    // 1. Check if an exploit script is present
-    if (this.hasExploit) {
-      return true;
-    }
-
-    // 2. Exploit evidence explicitly attached on finding or detail
-    const detail = this.finding.detail;
-    const exploitEv =
-      this.finding.exploitEvidence ||
-      detail?.['exploit_evidence'] ||
-      (this.finding as unknown as Record<string, unknown>)?.[
-        'exploit_evidence'
-      ];
-    if (
-      (Array.isArray(exploitEv) && exploitEv.length > 0) ||
-      (typeof exploitEv === 'object' &&
-        exploitEv !== null &&
-        Object.keys(exploitEv).length > 0)
-    ) {
-      return true;
-    }
-
-    // 3. Evidence list has an item associated with the exploit tool or source
-    return this.evidence.some(
-      (ev) =>
-        ev.source === 'exploit' || ev.tool === 'frida' || ev.tool === 'exploit'
-    );
-  }
-
   get targetPackage(): string {
     // 1. Scan record carries the authoritative application package name
     const scan =

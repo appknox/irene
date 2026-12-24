@@ -12,23 +12,6 @@
         data-test-offensiveSecurity-findingDetail-eviName
       >{{@name}}</span>
     {{/if}}
-    {{#if @surface}}
-      <span
-        local-class='evi-surface'
-        data-test-offensiveSecurity-findingDetail-eviSurface
-      >{{@surface}}</span>
-    {{/if}}
-    {{#if @ok}}
-      <span
-        local-class='evi-ok'
-        data-test-offensiveSecurity-findingDetail-eviOk
-      >{{t 'offensiveSecurity.findingDetail.evidenceOk'}}</span>
-    {{else if this.isFailed}}
-      <span
-        local-class='evi-fail'
-        data-test-offensiveSecurity-findingDetail-eviFail
-      >{{t 'offensiveSecurity.findingDetail.evidenceFail'}}</span>
-    {{/if}}
     {{#if (has-block 'actions')}}
       <span local-class='evi-actions'>
         {{yield to='actions'}}

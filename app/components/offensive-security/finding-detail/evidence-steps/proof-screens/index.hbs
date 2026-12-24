@@ -1,0 +1,103 @@
+<div
+  local-class='proof-screens'
+  data-test-offensiveSecurity-findingDetail-proofScreens
+  ...attributes
+>
+  {{#if this.isExpanded}}
+    <button
+      type='button'
+      local-class='backdrop'
+      aria-label={{t 'close'}}
+      {{on 'click' this.toggleExpand}}
+      data-test-offensiveSecurity-findingDetail-proofScreens-backdrop
+    />
+  {{/if}}
+
+  <figure local-class='proof {{if this.isExpanded "is-expanded"}}'>
+    <figcaption local-class='proof-header'>
+      <span data-test-offensiveSecurity-findingDetail-proofScreens-caption>
+        {{if
+          this.isPair
+          (t 'offensiveSecurity.findingDetail.proofScreensCaption')
+          (t 'offensiveSecurity.findingDetail.proofScreenCaption')
+        }}
+      </span>
+
+      <AkIconButton
+        @size='small'
+        @variant='default'
+        aria-label={{this.toggleLabel}}
+        title={{this.toggleLabel}}
+        local-class='expand-btn'
+        {{on 'click' this.toggleExpand}}
+        data-test-offensiveSecurity-findingDetail-proofScreens-expandBtn
+      >
+        {{#if this.isExpanded}}
+          <AkIcon
+            @iconName='ant-design:fullscreen-exit-outlined'
+            @size='small'
+          />
+        {{else}}
+          <AkIcon @iconName='fluent:arrow-expand-20-filled' @size='small' />
+        {{/if}}
+      </AkIconButton>
+    </figcaption>
+
+    {{#if this.isPair}}
+      <div local-class='proof-pair'>
+        <div
+          local-class='proof-shot'
+          data-test-offensiveSecurity-findingDetail-proofScreens-shot='before'
+        >
+          <span
+            local-class='shot-label'
+            data-test-offensiveSecurity-findingDetail-proofScreens-shotLabel
+          >{{t 'offensiveSecurity.findingDetail.proofBefore'}}</span>
+
+          <img
+            src={{@beforeImage}}
+            alt={{t 'offensiveSecurity.findingDetail.proofBeforeCaption'}}
+            data-test-offensiveSecurity-findingDetail-proofScreens-image
+          />
+
+          <span
+            local-class='shot-caption'
+            data-test-offensiveSecurity-findingDetail-proofScreens-shotCaption
+          >{{t 'offensiveSecurity.findingDetail.proofBeforeCaption'}}</span>
+        </div>
+
+        <div
+          local-class='proof-shot'
+          data-test-offensiveSecurity-findingDetail-proofScreens-shot='after'
+        >
+          <span
+            local-class='shot-label'
+            data-test-offensiveSecurity-findingDetail-proofScreens-shotLabel
+          >{{t 'offensiveSecurity.findingDetail.proofAfter'}}</span>
+
+          <img
+            src={{@afterImage}}
+            alt={{t 'offensiveSecurity.findingDetail.proofAfterCaption'}}
+            data-test-offensiveSecurity-findingDetail-proofScreens-image
+          />
+
+          <span
+            local-class='shot-caption'
+            data-test-offensiveSecurity-findingDetail-proofScreens-shotCaption
+          >{{t 'offensiveSecurity.findingDetail.proofAfterCaption'}}</span>
+        </div>
+      </div>
+    {{else}}
+      <div
+        local-class='proof-frame'
+        data-test-offensiveSecurity-findingDetail-proofScreens-shot='proof'
+      >
+        <img
+          src={{@proofImage}}
+          alt={{t 'offensiveSecurity.findingDetail.proofScreenCaption'}}
+          data-test-offensiveSecurity-findingDetail-proofScreens-image
+        />
+      </div>
+    {{/if}}
+  </figure>
+</div>
