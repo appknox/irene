@@ -1,16 +1,16 @@
 .outcome-legend {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
   align-items: center;
   gap: 0.57143em 1.14286em;
-  padding: 0.71429em 1.14286em;
-  border-bottom: 1px solid
-    var(--offensive-security-attack-runs-outcome-legend-border-color);
+  padding: 0.57143em;
   font-size: 13px;
+  white-space: normal;
   color: var(--offensive-security-attack-runs-outcome-legend-text-color);
 }
 
 .legend-title {
+  grid-column: 1 / -1;
   font-weight: 600;
   color: var(--offensive-security-attack-runs-outcome-legend-title-color);
 }
@@ -21,6 +21,9 @@
   gap: 0.42857em;
 }
 
+// Zero width keeps this line from widening the columns; it wraps to their width instead
 .legend-count {
-  margin-left: auto;
+  grid-column: 1 / -1;
+  width: 0;
+  min-width: 100%;
 }

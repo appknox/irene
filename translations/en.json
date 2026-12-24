@@ -1154,7 +1154,7 @@
       "comprehensiveTitle": "Comprehensive Assessment Outcome",
       "labelWithCount": "{label} | {count}",
       "legend": {
-        "count": "Number = how many were exploited or bypassed",
+        "count": "Count = How many risks were exploited or app protections bypassed",
         "title": "Outcome key"
       },
       "noOutcome": "The agent found nothing to assess in this build.",

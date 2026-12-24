@@ -5057,9 +5057,6 @@ body {
   );
 
   // variables for offensive-security/attack-runs/outcome-legend
-  --offensive-security-attack-runs-outcome-legend-border-color: var(
-    --border-color-1
-  );
   --offensive-security-attack-runs-outcome-legend-text-color: var(
     --text-secondary
   );
@@ -5203,29 +5200,6 @@ body {
     --neutral-grey-400
   );
   --offensive-security-scan-results-common-white-color: var(--common-white);
-
-  // variables for offensive-security/attack-runs/table/scan-type
-  --offensive-security-attack-runs-table-scan-type-border-radius-4: var(
-    --border-radius-4
-  );
-  --offensive-security-attack-runs-table-scan-type-finding-detail-purple-bg: var(
-    --offensive-security-finding-detail-purple-bg
-  );
-  --offensive-security-attack-runs-table-scan-type-finding-detail-purple-main-color: var(
-    --offensive-security-finding-detail-purple-main
-  );
-  --offensive-security-attack-runs-table-scan-type-finding-detail-purple-border: var(
-    --offensive-security-finding-detail-purple-border
-  );
-  --offensive-security-attack-runs-table-scan-type-color-f0f9ff-bg-color: var(
-    --offensive-security-color-f0f9ff
-  );
-  --offensive-security-attack-runs-table-scan-type-color-0284c7: var(
-    --offensive-security-color-0284c7
-  );
-  --offensive-security-attack-runs-table-scan-type-color-bae6fd-border-color: var(
-    --offensive-security-color-bae6fd
-  );
 
   // variables for offensive-security/attack-runs/table/scan-type-header
   --offensive-security-attack-runs-table-scan-type-header-filter-bg-color: var(

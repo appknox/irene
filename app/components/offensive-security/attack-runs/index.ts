@@ -223,14 +223,10 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
       {
         name: this.intl.t('offensiveSecurity.runOutcome.title'),
         component: 'offensive-security/attack-runs/table/outcome',
+        headerComponent: 'offensive-security/attack-runs/table/outcome-header',
         textAlign: 'center',
         minWidth: 130,
         isSortable: false,
-      },
-      {
-        name: this.intl.t('offensiveSecurity.runOn'),
-        valuePath: 'scannedOnLabel',
-        width: 140,
       },
       {
         name: this.intl.t('status'),
@@ -238,6 +234,11 @@ export default class OffensiveSecurityAttackRunsComponent extends Component<Offe
         headerComponent: 'offensive-security/attack-runs/table/status-header',
         width: 150,
         isSortable: false,
+      },
+      {
+        name: this.intl.t('offensiveSecurity.runOn'),
+        valuePath: 'scannedOnLabel',
+        width: 140,
       },
     ];
   }

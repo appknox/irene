@@ -166,8 +166,6 @@
       </AkStack>
     {{else}}
       <div local-class='attack-runs-table-container'>
-        <OffensiveSecurity::AttackRuns::OutcomeLegend />
-
         <AkTable
           @hoverable={{true}}
           data-test-offensiveSecurity-attackRuns-table
@@ -178,7 +176,6 @@
             @sortFunction={{this.keepRowOrder}}
             @onUpdateSorts={{this.updateSorts}}
             @columns={{this.columns}}
-            @scrollIndicators='horizontal'
             as |h|
           >
             <h.row as |r|>

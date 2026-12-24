@@ -163,6 +163,10 @@
   border-radius: var(--offensive-security-attack-runs-table-border-radius);
   overflow: hidden;
 
+  :global(.ember-table .ember-table-overflow) {
+    overflow-x: hidden;
+  }
+
   :global(.ak-table-root) table {
     width: 100%;
 
@@ -207,8 +211,7 @@
     }
   }
 
-  // The columns keep their widths and the table scrolls sideways inside the card;
-  // tighter cells fit more of it on screen, and the scroll indicator shows there's more
+  // The table doesn't scroll sideways, so tighter cells fit more of it on narrow screens
   @media (max-width: 768px) {
     :global(.ak-table-root) table {
       thead tr th {

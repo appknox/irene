@@ -3,7 +3,14 @@ import { setupRenderingTest } from 'ember-qunit';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
 import { setupBrowserFakes } from 'ember-browser-services/test-support';
-import { render, click, fillIn, find, findAll } from '@ember/test-helpers';
+import {
+  render,
+  click,
+  fillIn,
+  find,
+  findAll,
+  triggerEvent,
+} from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
 import { Response } from 'miragejs';
@@ -94,6 +101,12 @@ const SELECTORS = {
   outcomeChipTone: (tone) =>
     `[data-test-offensiveSecurity-outcomeChip='${tone}']`,
   outcomeLegend: '[data-test-offensiveSecurity-outcomeLegend]',
+  outcomeHeaderLabel:
+    '[data-test-offensiveSecurity-attackRuns-outcomeHeader-label]',
+  outcomeHeaderTooltip:
+    '[data-test-offensiveSecurity-attackRuns-outcomeHeader-tooltip]',
+  outcomeHeaderTooltipIcon:
+    '[data-test-offensiveSecurity-attackRuns-outcomeHeader-tooltipIcon]',
   columnHeader: '[data-test-offensiveSecurity-attackRuns-columnHeader]',
   emptyState: '[data-test-offensiveSecurity-attackRuns-emptyState]',
   noMatches: '[data-test-offensiveSecurity-attackRuns-noMatches]',
@@ -357,7 +370,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
 
   // ─── Outcome ───────────────────────────────────────────────────────────────
 
-  test('the plain column headers include Outcome and no longer Risk or Bypassed', async function (assert) {
+  test('the plain column headers no longer include Risk or Bypassed', async function (assert) {
     serveScans(this, [buildScan(this)]);
 
     await render(TEMPLATE);
@@ -368,18 +381,24 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
         t('targetID'),
         t('offensiveSecurity.application'),
         t('version'),
-        t('offensiveSecurity.runOutcome.title'),
         t('offensiveSecurity.runOn'),
       ]
     );
   });
 
-  test('the outcome key sits at the top of the table', async function (assert) {
+  test('the outcome key opens from the info icon beside the Outcome header', async function (assert) {
     serveScans(this, [buildScan(this)]);
 
     await render(TEMPLATE);
 
-    assert.dom(SELECTORS.table).exists();
+    assert
+      .dom(SELECTORS.outcomeHeaderLabel)
+      .hasText(t('offensiveSecurity.runOutcome.title'));
+    assert.dom(SELECTORS.outcomeHeaderTooltipIcon).exists();
+    assert.dom(SELECTORS.outcomeLegend).doesNotExist();
+
+    await triggerEvent(SELECTORS.outcomeHeaderTooltip, 'mouseenter');
+
     assert.dom(SELECTORS.outcomeLegend).exists();
   });
 
@@ -844,7 +863,7 @@ module('Integration | Component | offensive-security/attack-runs', (hooks) => {
     assert.dom(SELECTORS.runningCount).hasText('2');
   });
 
-  test('it renders the scan type column badge matching assessment_type', async function (assert) {
+  test('it renders the scan type column label matching assessment_type', async function (assert) {
     serveScans(this, [
       buildScan(this, { id: 1, assessment_type: 'comprehensive' }),
       buildScan(this, { id: 2, assessment_type: 'resilience' }),

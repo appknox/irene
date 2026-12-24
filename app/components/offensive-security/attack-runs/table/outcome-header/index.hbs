@@ -1,0 +1,32 @@
+<AkStack
+  @spacing='0.5'
+  @alignItems='center'
+  @justifyContent='center'
+  data-test-offensiveSecurity-attackRuns-outcomeHeader
+>
+  <AkTypography
+    @variant='subtitle2'
+    data-test-offensiveSecurity-attackRuns-outcomeHeader-label
+  >
+    {{t 'offensiveSecurity.runOutcome.title'}}
+  </AkTypography>
+
+  <AkTooltip
+    @color='light'
+    @placement='bottom'
+    @arrow={{true}}
+    data-test-offensiveSecurity-attackRuns-outcomeHeader-tooltip
+  >
+    <:tooltipContent>
+      <OffensiveSecurity::AttackRuns::OutcomeLegend />
+    </:tooltipContent>
+
+    <:default>
+      <AkIcon
+        @iconName='info'
+        @size='small'
+        data-test-offensiveSecurity-attackRuns-outcomeHeader-tooltipIcon
+      />
+    </:default>
+  </AkTooltip>
+</AkStack>
