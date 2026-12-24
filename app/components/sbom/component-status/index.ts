@@ -3,7 +3,7 @@ import Component from '@glimmer/component';
 import type SbomComponentInventoryModel from 'irene/models/sbom-component-inventory';
 import type IntlService from 'ember-intl/services/intl';
 import type SbomComponentModel from 'irene/models/sbom-component';
-import * as semver from 'semver';
+import { isOutdatedVersion } from 'irene/utils/sbom-version';
 
 export interface SbomComponentStatusSignature {
   Args: {
@@ -33,18 +33,13 @@ export default class SbomComponentStatusComponent extends Component<SbomComponen
   get isOutdated() {
     const component = this.args.sbomComponent;
 
-    if (
-      !component?.latestVersion ||
-      !component?.version ||
-      !semver.valid(component.cleanVersion) ||
-      !semver.valid(component.cleanLatestVersion)
-    ) {
+    if (!component?.latestVersion || !component?.version) {
       return false;
     }
 
-    return (
-      semver.compare(component.cleanVersion, component.cleanLatestVersion) ===
-      -1
+    return isOutdatedVersion(
+      component.cleanVersion,
+      component.cleanLatestVersion
     );
   }
 

@@ -3,11 +3,11 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { task } from 'ember-concurrency';
-import * as semver from 'semver';
 import type Store from 'ember-data/store';
 import type IntlService from 'ember-intl/services/intl';
 
 import type LoggerService from 'irene/services/logger';
+import { isOutdatedVersion } from 'irene/utils/sbom-version';
 import type SbomComponentModel from 'irene/models/sbom-component';
 import type SbomVulnerabilityAuditModel from 'irene/models/sbom-vulnerability-audit';
 
@@ -148,11 +148,7 @@ export default class SbomComponentInsightsVulnerabilitiesComponent extends Compo
   get outdatedText() {
     const { cleanVersion, cleanLatestVersion } = this.args.sbomComponent;
 
-    if (
-      !semver.valid(cleanVersion) ||
-      !semver.valid(cleanLatestVersion) ||
-      !semver.lt(cleanVersion, cleanLatestVersion)
-    ) {
+    if (!isOutdatedVersion(cleanVersion, cleanLatestVersion)) {
       return null;
     }
 
