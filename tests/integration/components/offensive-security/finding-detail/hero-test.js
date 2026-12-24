@@ -79,7 +79,15 @@ module(
             triggered: true,
             posture: 'reaction_cut',
           },
-          'offensiveSecurity.outcome.reaction_cut',
+          'offensiveSecurity.outcome.neutralized',
+        ],
+        [
+          { outcome: 'bypassed', posture: 'bypassed_inferred' },
+          'offensiveSecurity.outcome.neutralized',
+        ],
+        [
+          { outcome: 'bypassed', posture: 'bypassed' },
+          'offensiveSecurity.bypassed',
         ],
         [
           {
@@ -91,6 +99,14 @@ module(
         ],
         [
           { outcome: 'not_attempted', triggered: true },
+          'offensiveSecurity.outcome.triggered',
+        ],
+        [
+          {
+            outcome: 'not_attempted',
+            triggered: true,
+            posture: 'active_untested',
+          },
           'offensiveSecurity.outcome.triggered',
         ],
         [

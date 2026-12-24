@@ -225,37 +225,12 @@
   );
 }
 
-.segment-triggered {
-  background-color: var(
-    --offensive-security-scan-results-findings-list-in-progress-color
-  );
-}
-
-// Inferred hold and reaction cut: their nearest posture's colour, faded
-.segment-held_inferred {
-  background-color: var(
-    --offensive-security-scan-results-findings-list-stat-defended-color
-  );
-  opacity: 0.55;
-}
-
-.segment-reaction_cut {
+// Bypassed indirectly: the bypass colour, faded
+.segment-neutralized {
   background-color: var(
     --offensive-security-scan-results-findings-list-stat-exploited-color
   );
   opacity: 0.55;
-}
-
-.segment-not_enforced {
-  background-color: var(
-    --offensive-security-scan-results-findings-list-neutral-grey-700-color
-  );
-}
-
-.segment-untested {
-  background-color: var(
-    --offensive-security-scan-results-findings-list-neutral-grey-500-bg-color
-  );
 }
 
 .posture-legend {
@@ -288,35 +263,6 @@
   width: 11px;
   height: 11px;
   border-radius: 3px;
-}
-
-.bypass-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  margin-top: 1rem;
-  padding: 0.8125rem 1rem;
-  border-radius: var(
-    --offensive-security-scan-results-findings-list-border-radius-8
-  );
-  background-color: var(
-    --offensive-security-scan-results-findings-list-header-bg-color
-  );
-}
-
-.bypass-note-icon {
-  flex-shrink: 0;
-  margin-top: 1px;
-  color: var(
-    --offensive-security-scan-results-findings-list-text-secondary-color
-  );
-}
-
-.bypass-note-text {
-  margin: 0;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--text-primary);
 }
 
 .row-chevron {
@@ -378,18 +324,6 @@
     --offensive-security-scan-results-findings-list-detected-bg-color
   );
   color: var(--offensive-security-finding-detail-detected-color);
-}
-
-.errored {
-  background-color: var(
-    --offensive-security-scan-results-findings-list-errored-bg-color
-  );
-  color: var(--offensive-security-finding-detail-errored-color);
-}
-
-.neutral {
-  background-color: var(--offensive-security-finding-detail-neutral-bg-color);
-  color: var(--offensive-security-finding-detail-neutral-color);
 }
 
 .findings-column-header > :nth-child(2),

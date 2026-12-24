@@ -131,9 +131,12 @@ export default class OffsecFindingModel extends Model {
     );
   }
 
-  /** Seen running in an app the run bypassed: its reaction was cut, the check itself was not. */
-  get isReactionCut(): boolean {
-    return this.posture === OffsecFindingPostureEnum.REACTION_CUT;
+  /** Bypassed indirectly: deduced, or still running in an app the run unblocked with its reaction cut. */
+  get isNeutralized(): boolean {
+    return (
+      this.posture === OffsecFindingPostureEnum.REACTION_CUT ||
+      this.posture === OffsecFindingPostureEnum.BYPASSED_INFERRED
+    );
   }
 
   /** Seen firing in an app that never blocked: the app ran the check and ignored it. */

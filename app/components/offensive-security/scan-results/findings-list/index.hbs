@@ -45,61 +45,15 @@
         </h3>
 
         <ul local-class='posture-legend'>
-          <li data-test-offensiveSecurity-findingsList-legend='bypassed'>
-            <span local-class='legend-swatch segment-bypassed'></span>
-            {{t 'offensiveSecurity.bypassedHeader'}}
-            <strong
-              data-test-offensiveSecurity-findingsList-legendCount
-            >{{this.postureCounts.bypassed}}</strong>
-          </li>
-          {{#if this.postureCounts.reaction_cut}}
-            <li data-test-offensiveSecurity-findingsList-legend='reaction_cut'>
-              <span local-class='legend-swatch segment-reaction_cut'></span>
-              {{t 'offensiveSecurity.outcome.reaction_cut'}}
+          {{#each this.postureSummary as |posture|}}
+            <li data-test-offensiveSecurity-findingsList-legend={{posture.key}}>
+              <span local-class='legend-swatch segment-{{posture.key}}'></span>
+              {{t posture.label}}
               <strong
                 data-test-offensiveSecurity-findingsList-legendCount
-              >{{this.postureCounts.reaction_cut}}</strong>
+              >{{posture.count}}</strong>
             </li>
-          {{/if}}
-          <li data-test-offensiveSecurity-findingsList-legend='held'>
-            <span local-class='legend-swatch segment-held'></span>
-            {{t 'offensiveSecurity.postureHeld'}}
-            <strong
-              data-test-offensiveSecurity-findingsList-legendCount
-            >{{this.postureCounts.held}}</strong>
-          </li>
-          {{#if this.postureCounts.held_inferred}}
-            <li data-test-offensiveSecurity-findingsList-legend='held_inferred'>
-              <span local-class='legend-swatch segment-held_inferred'></span>
-              {{t 'offensiveSecurity.outcome.held_inferred'}}
-              <strong
-                data-test-offensiveSecurity-findingsList-legendCount
-              >{{this.postureCounts.held_inferred}}</strong>
-            </li>
-          {{/if}}
-          <li data-test-offensiveSecurity-findingsList-legend='triggered'>
-            <span local-class='legend-swatch segment-triggered'></span>
-            {{t 'offensiveSecurity.outcome.triggered'}}
-            <strong
-              data-test-offensiveSecurity-findingsList-legendCount
-            >{{this.postureCounts.triggered}}</strong>
-          </li>
-          {{#if this.postureCounts.not_enforced}}
-            <li data-test-offensiveSecurity-findingsList-legend='not_enforced'>
-              <span local-class='legend-swatch segment-not_enforced'></span>
-              {{t 'offensiveSecurity.outcome.not_enforced'}}
-              <strong
-                data-test-offensiveSecurity-findingsList-legendCount
-              >{{this.postureCounts.not_enforced}}</strong>
-            </li>
-          {{/if}}
-          <li data-test-offensiveSecurity-findingsList-legend='untested'>
-            <span local-class='legend-swatch segment-untested'></span>
-            {{t 'untested'}}
-            <strong
-              data-test-offensiveSecurity-findingsList-legendCount
-            >{{this.postureCounts.untested}}</strong>
-          </li>
+          {{/each}}
         </ul>
       </div>
 
@@ -173,10 +127,10 @@
               </span>
 
               <span
-                local-class='outcome-badge {{this.outcomeClass group.status}}'
+                local-class='outcome-badge {{this.statusClass group.status}}'
                 data-test-offensiveSecurity-findingsList-groupOutcome={{group.status}}
               >
-                {{t (concat 'offensiveSecurity.outcome.' group.status)}}
+                {{t (this.statusLabel group.status)}}
               </span>
 
               <AkIcon
@@ -200,27 +154,9 @@
         {{if
           @scan.isInProgress
           (t 'offensiveSecurity.findingsRecording')
-          (t 'offensiveSecurity.noFindings')
+          (t 'offensiveSecurity.noProtectionsToList')
         }}
       </AkTypography>
     {{/if}}
   </section>
-
-  {{#if this.showBypassNote}}
-    <div
-      local-class='bypass-note'
-      data-test-offensiveSecurity-findingsList-bypassNote
-    >
-      <AkIcon @iconName='info' @size='small' local-class='bypass-note-icon' />
-
-      <p class='offsec-prose' local-class='bypass-note-text'>
-        <strong>{{t 'offensiveSecurity.bypassNotCompleted'}}</strong>
-        {{t
-          'offensiveSecurity.bypassNotCompletedDetail'
-          active=this.postureCounts.triggered
-          untested=this.postureCounts.untested
-        }}
-      </p>
-    </div>
-  {{/if}}
 </div>

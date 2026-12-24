@@ -6,23 +6,23 @@ import { OffsecRunVerdictEnum } from 'irene/models/offsec-scan';
 import type OffsecScanModel from 'irene/models/offsec-scan';
 import type { OffsecScanEmbeddedFinding } from 'irene/models/offsec-scan';
 
+/** The three postures the list shows; every other posture is left out. */
+export type FindingStatus = 'bypassed' | 'neutralized' | 'held';
+
 export interface FindingGroup {
   key: string;
   title: string;
   summary: string;
-  status: string;
+  status: FindingStatus;
   triggeredCount: number;
   findings: OffsecScanEmbeddedFinding[];
 }
 
-export type PostureKey =
-  | 'bypassed'
-  | 'reaction_cut'
-  | 'held'
-  | 'held_inferred'
-  | 'triggered'
-  | 'not_enforced'
-  | 'untested';
+export interface PostureSummary {
+  key: FindingStatus;
+  label: string;
+  count: number;
+}
 
 export interface OffensiveSecurityScanResultsFindingsListSignature {
   Args: {
@@ -32,58 +32,59 @@ export interface OffensiveSecurityScanResultsFindingsListSignature {
   };
 }
 
-/** Worst first, the order the posture bar draws its segments in. */
-const POSTURE_ORDER: PostureKey[] = [
-  'bypassed',
-  'reaction_cut',
-  'held',
-  'held_inferred',
-  'triggered',
-  'not_enforced',
-  'untested',
-];
+const POSTURE = OffsecFindingPostureEnum;
 
-const POSTURE_BY_STATUS: Record<string, PostureKey> = {
-  bypassed: 'bypassed',
-  bypassed_inferred: 'bypassed',
-  reaction_cut: 'reaction_cut',
-  resisted: 'held',
-  held_inferred: 'held_inferred',
-  triggered: 'triggered',
-  not_enforced: 'not_enforced',
+/** Worst first: the order groups sort their findings in and the posture bar draws its segments in. */
+const STATUS_ORDER: FindingStatus[] = ['bypassed', 'neutralized', 'held'];
+
+/** Bypassed directly, bypassed indirectly (neutralized), or held; active_untested, not_enforced and untested are hidden. */
+const STATUS_BY_POSTURE: Record<string, FindingStatus> = {
+  [POSTURE.BYPASSED]: 'bypassed',
+  [POSTURE.REACTION_CUT]: 'neutralized',
+  [POSTURE.BYPASSED_INFERRED]: 'neutralized',
+  [POSTURE.HELD]: 'held',
+  [POSTURE.HELD_INFERRED]: 'held',
 };
+
+const STATUS_LABELS: Record<FindingStatus, string> = {
+  bypassed: 'offensiveSecurity.outcome.bypassed',
+  neutralized: 'offensiveSecurity.outcome.neutralized',
+  held: 'offensiveSecurity.postureHeld',
+};
+
+/** Postures that mean the check was seen firing; inferred ones were deduced, not watched. */
+const FIRED_POSTURES = new Set<string>([
+  POSTURE.BYPASSED,
+  POSTURE.HELD,
+  POSTURE.REACTION_CUT,
+  POSTURE.NOT_ENFORCED,
+  POSTURE.ACTIVE_UNTESTED,
+]);
 
 const VERDICTS: string[] = Object.values(OffsecRunVerdictEnum);
 
-/** The API's posture as a badge status; `untested` and older scans fall back to the outcome. */
-const STATUS_BY_POSTURE: Record<string, string> = {
-  [OffsecFindingPostureEnum.BYPASSED]: 'bypassed',
-  [OffsecFindingPostureEnum.BYPASSED_INFERRED]: 'bypassed_inferred',
-  [OffsecFindingPostureEnum.REACTION_CUT]: 'reaction_cut',
-  [OffsecFindingPostureEnum.HELD]: 'resisted',
-  [OffsecFindingPostureEnum.HELD_INFERRED]: 'held_inferred',
-  [OffsecFindingPostureEnum.ACTIVE_UNTESTED]: 'triggered',
-  [OffsecFindingPostureEnum.NOT_ENFORCED]: 'not_enforced',
-};
+/** The API's posture; scans synced before it sent one fall back to the outcome and trigger. */
+function postureOf(finding: OffsecScanEmbeddedFinding): string {
+  if (finding.posture) {
+    return finding.posture;
+  }
 
-/** Worst first, so a group's lead finding carries the status its badge shows. */
-const STATUS_WEIGHT: Record<string, number> = {
-  bypassed: 0,
-  bypassed_inferred: 1,
-  reaction_cut: 2,
-  resisted: 3,
-  held_inferred: 4,
-  error: 5,
-};
+  if (finding.outcome === 'bypassed') {
+    return POSTURE.BYPASSED;
+  }
 
-/** Statuses that mean the check was seen firing; inferred ones were deduced, not watched. */
-const FIRED_STATUSES = new Set([
-  'bypassed',
-  'resisted',
-  'reaction_cut',
-  'not_enforced',
-  'triggered',
-]);
+  if (finding.outcome === 'resisted') {
+    return POSTURE.HELD;
+  }
+
+  return finding.triggered ? POSTURE.ACTIVE_UNTESTED : POSTURE.UNTESTED;
+}
+
+function statusRank(finding: OffsecScanEmbeddedFinding): number {
+  const status = STATUS_BY_POSTURE[postureOf(finding)];
+
+  return status ? STATUS_ORDER.indexOf(status) : STATUS_ORDER.length;
+}
 
 export default class OffensiveSecurityScanResultsFindingsListComponent extends Component<OffensiveSecurityScanResultsFindingsListSignature> {
   get hasFindings() {
@@ -91,48 +92,34 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
   }
 
   /**
-   * Groups findings by their key (e.g. "anti-debug-ptrace", "debug-settings-probe")
-   * and formats the group title to Title Case ("Anti Debug Ptrace").
+   * Groups findings by their key (e.g. "anti-debug-ptrace") with a Title Case name ("Anti Debug
+   * Ptrace"). A group takes the posture of its worst finding and is left out when that posture is
+   * not one the list shows.
    */
   get groupedFindings(): FindingGroup[] {
-    const weight = (finding: OffsecScanEmbeddedFinding) =>
-      STATUS_WEIGHT[this.statusKey(finding)] ?? 6;
-
-    // Keep detected protections, attempted ones and any the API placed in a posture; drop only
-    // entries none of those. A detected-but-untested finding keeps its unassessed badge.
-    const activeFindings = (this.args.findings ?? []).filter(
-      (finding) =>
-        Boolean(finding.outcome) &&
-        (finding.detected ||
-          Boolean(STATUS_BY_POSTURE[finding.posture || '']) ||
-          (finding.outcome !== 'not_attempted' &&
-            finding.outcome !== 'unassessed'))
-    );
-
-    if (activeFindings.length === 0) {
-      return [];
-    }
-
     const groupMap = new Map<string, OffsecScanEmbeddedFinding[]>();
 
-    for (const finding of activeFindings) {
+    for (const finding of this.args.findings ?? []) {
       const groupKey =
         finding.group || finding.signature_id || finding.category || 'other';
 
-      const existing = groupMap.get(groupKey);
-      if (existing) {
-        existing.push(finding);
-      } else {
-        groupMap.set(groupKey, [finding]);
-      }
+      groupMap.set(groupKey, [...(groupMap.get(groupKey) ?? []), finding]);
     }
 
     const groups: FindingGroup[] = [];
 
     for (const [key, list] of groupMap.entries()) {
       list.sort(
-        (a, b) => weight(a) - weight(b) || (a.order ?? 0) - (b.order ?? 0)
+        (a, b) =>
+          statusRank(a) - statusRank(b) || (a.order ?? 0) - (b.order ?? 0)
       );
+
+      const status =
+        STATUS_BY_POSTURE[postureOf(list[0] as OffsecScanEmbeddedFinding)];
+
+      if (!status) {
+        continue;
+      }
 
       groups.push({
         key,
@@ -141,12 +128,11 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
           .map((finding) => finding.name)
           .filter(Boolean)
           .join(', '),
-        // Sorted worst-first, so the lead finding carries the group's outcome
-        status: this.statusKey(list[0] as OffsecScanEmbeddedFinding),
-        // A bypassed or resisted check must have fired, even without a backtrace flag
+        status,
+        // A bypassed or held check must have fired, even without a backtrace flag
         triggeredCount: list.filter(
           (finding) =>
-            finding.triggered || FIRED_STATUSES.has(this.statusKey(finding))
+            finding.triggered || FIRED_POSTURES.has(postureOf(finding))
         ).length,
         findings: list,
       });
@@ -155,26 +141,19 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
     return groups;
   }
 
-  /** How many defenses sit in each posture; errors and unreached checks count as untested. */
-  get postureCounts(): Record<PostureKey, number> {
-    const counts = Object.fromEntries(
-      POSTURE_ORDER.map((key) => [key, 0])
-    ) as Record<PostureKey, number>;
-
-    for (const group of this.groupedFindings) {
-      counts[POSTURE_BY_STATUS[group.status] ?? 'untested']++;
-    }
-
-    return counts;
+  /** Each shown posture with how many protections sit in it, worst first. */
+  get postureSummary(): PostureSummary[] {
+    return STATUS_ORDER.map((key) => ({
+      key,
+      label: STATUS_LABELS[key],
+      count: this.groupedFindings.filter((group) => group.status === key)
+        .length,
+    }));
   }
 
-  /** Bar segments for the postures that have at least one defense, worst first. */
-  get postureSegments(): { key: PostureKey; count: number }[] {
-    const counts = this.postureCounts;
-
-    return POSTURE_ORDER.map((key) => ({ key, count: counts[key] })).filter(
-      (segment) => segment.count > 0
-    );
+  /** Bar segments for the postures that have at least one protection. */
+  get postureSegments(): PostureSummary[] {
+    return this.postureSummary.filter((posture) => posture.count > 0);
   }
 
   /** The API's outcome line once the run is over, minus its `Outcome:` prefix; empty on older scans. */
@@ -204,13 +183,6 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
     const verdict = String(summary['verdict'] || '');
 
     return VERDICTS.includes(verdict) ? verdict : 'none';
-  }
-
-  /** Defenses that were present but never put to a bypass attempt, once the run is over. */
-  get showBypassNote(): boolean {
-    const { triggered, untested } = this.postureCounts;
-
-    return !this.args.scan?.isInProgress && triggered + untested > 0;
   }
 
   formatGroupTitle(key: string) {
@@ -245,48 +217,18 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
       .join(' ');
   }
 
-  /**
-   * The status a finding's badge shows. A not-yet-bypassed check splits on whether it fired at
-   * runtime: `triggered` (its mechanism fired, it has a backtrace) versus `not_attempted`
-   * (detected only statically, never fired). Bypassed/resisted/error keep their own outcome.
-   */
-  statusKey(finding: OffsecScanEmbeddedFinding) {
-    const fromApi = STATUS_BY_POSTURE[finding.posture || ''];
-
-    if (fromApi) {
-      return fromApi;
-    }
-
-    const outcome = finding.outcome || '';
-    if (
-      outcome === 'bypassed' ||
-      outcome === 'resisted' ||
-      outcome === 'error'
-    ) {
-      return outcome;
-    }
-    if (finding.triggered) {
-      return 'triggered';
-    }
-
-    return outcome || 'not_attempted';
+  statusLabel(status: FindingStatus) {
+    return STATUS_LABELS[status];
   }
 
-  outcomeClass(outcome: string) {
-    switch (outcome) {
+  statusClass(status: FindingStatus) {
+    switch (status) {
       case 'bypassed':
-      case 'bypassed_inferred':
         return 'exploited';
-      case 'resisted':
-      case 'held_inferred':
-        return 'defended';
-      case 'triggered':
-      case 'reaction_cut':
+      case 'neutralized':
         return 'detected';
-      case 'error':
-        return 'errored';
       default:
-        return 'neutral';
+        return 'defended';
     }
   }
 

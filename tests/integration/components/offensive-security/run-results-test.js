@@ -47,7 +47,6 @@ const SELECTORS = {
     `[data-test-offensiveSecurity-findingsList-legend="${key}"]`,
   postureSegment: (key) =>
     `[data-test-offensiveSecurity-findingsList-postureSegment="${key}"]`,
-  bypassNote: '[data-test-offensiveSecurity-findingsList-bypassNote]',
   risksEmpty: '[data-test-offensiveSecurity-pentestGoalsCard-empty]',
   updatingLive: '[data-test-offensiveSecurity-pentestGoalsCard-updatingLive]',
   goalRow: (index) =>
@@ -384,7 +383,7 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
     assert.dom(headers[1]).includesText('SSL 01');
   });
 
-  test('it lists a detected but untriggered finding with an untriggered badge', async function (assert) {
+  test('a detected but untriggered finding is left out of the list', async function (assert) {
     const scan = createScan(this, {
       findings: [
         {
@@ -397,7 +396,7 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
           order: 0,
           evidence_ids: [],
         },
-        // Detected statically but never triggered at runtime — must still appear.
+        // Detected statically but never triggered at runtime: untested, so hidden.
         {
           id: 2,
           signature_id: 'frida-port-scan',
@@ -415,15 +414,15 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
     await renderResilienceTab();
 
     const headers = findAll(SELECTORS.groupHeader);
-    assert.strictEqual(headers.length, 2);
+    assert.strictEqual(headers.length, 1);
     assert.dom(headers[0]).includesText('Root File Probe');
-    assert.dom(headers[1]).includesText('Frida Port Scan');
+    assert.dom(SELECTORS.findingsList).doesNotIncludeText('Frida Port Scan');
   });
 
-  test('a finding whose check fired reads Triggered, not Untriggered', async function (assert) {
+  test('a check that fired but was never attacked is left out of the list', async function (assert) {
     const scan = createScan(this, {
       findings: [
-        // outcome not_attempted (no bypass tried) but it fired at runtime — triggered.
+        // outcome not_attempted (no bypass tried) but it fired at runtime: active, untested.
         {
           id: 1,
           signature_id: 'root-package-query',
@@ -440,8 +439,10 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
     this.set('scan', pushScan(this, scan));
     await renderResilienceTab();
 
-    assert.dom(SELECTORS.findingsList).includesText('Root Package Query');
-    assert.strictEqual(findAll(SELECTORS.groupHeader).length, 1);
+    assert.dom(SELECTORS.groupHeader).doesNotExist();
+    assert
+      .dom(SELECTORS.findingsEmpty)
+      .hasText(t('offensiveSecurity.noProtectionsToList'));
   });
 
   test('it groups findings by dictionary key and formats the group header in title case', async function (assert) {
@@ -625,7 +626,7 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
 
     assert
       .dom(SELECTORS.findingsEmpty)
-      .hasText(t('offensiveSecurity.noFindings'));
+      .hasText(t('offensiveSecurity.noProtectionsToList'));
   });
 
   test('it filters out unassessed findings from the findings list', async function (assert) {
@@ -680,7 +681,7 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
 
     assert
       .dom(SELECTORS.findingsEmpty)
-      .hasText(t('offensiveSecurity.noFindings'));
+      .hasText(t('offensiveSecurity.noProtectionsToList'));
   });
 
   test('each defense group shows its checks, count and worst outcome', async function (assert) {
@@ -747,7 +748,11 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
     assert.dom(SELECTORS.groupCount, headers[1]).hasText('1/1');
     assert
       .dom(SELECTORS.groupOutcome, headers[1])
-      .hasText(t('offensiveSecurity.outcome.resisted'));
+      .hasAttribute(
+        'data-test-offensiveSecurity-findingsList-groupOutcome',
+        'held'
+      )
+      .hasText(t('offensiveSecurity.postureHeld'));
   });
 
   test('it marks the findings as updating while the run is in progress', async function (assert) {
@@ -785,6 +790,10 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
         defense(3, 'emulator_detection', 'not_attempted', { triggered: true }),
         defense(4, 'debugger_detection', 'not_attempted'),
         defense(5, 'tamper_check', 'unassessed'),
+        defense(6, 'hook_detection', 'not_attempted', {
+          triggered: true,
+          posture: 'reaction_cut',
+        }),
       ],
     });
 
@@ -792,26 +801,22 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
     await renderResilienceTab();
 
     assert.dom(SELECTORS.posture).exists();
+    assert.dom(SELECTORS.groupHeader).exists({ count: 3 });
     assert.dom(SELECTORS.postureSegment('bypassed')).exists();
+    assert.dom(SELECTORS.postureSegment('neutralized')).exists();
     assert.dom(SELECTORS.postureSegment('held')).exists();
-    assert.dom(SELECTORS.postureSegment('triggered')).exists();
-    assert.dom(SELECTORS.postureSegment('untested')).exists();
     assert
       .dom(SELECTORS.postureLegend('bypassed'))
-      .hasText(`${t('offensiveSecurity.bypassedHeader')} 1`);
+      .hasText(`${t('offensiveSecurity.outcome.bypassed')} 1`);
+    assert
+      .dom(SELECTORS.postureLegend('neutralized'))
+      .hasText(`${t('offensiveSecurity.outcome.neutralized')} 1`);
     assert
       .dom(SELECTORS.postureLegend('held'))
       .hasText(`${t('offensiveSecurity.postureHeld')} 1`);
-    assert
-      .dom(SELECTORS.postureLegend('triggered'))
-      .hasText(`${t('offensiveSecurity.outcome.triggered')} 1`);
-    assert
-      .dom(SELECTORS.postureLegend('untested'))
-      .hasText(`${t('untested')} 2`);
-    assert.dom(SELECTORS.bypassNote).exists();
   });
 
-  test('the posture card and bypass note stay hidden while there is nothing to show', async function (assert) {
+  test('a posture with no protections gets no bar segment', async function (assert) {
     const scan = createScan(this, {
       findings: [
         {
@@ -832,10 +837,8 @@ module('Integration | Component | offensive-security/run-results', (hooks) => {
     await renderResilienceTab();
 
     assert.dom(SELECTORS.postureSegment('bypassed')).exists();
+    assert.dom(SELECTORS.postureSegment('neutralized')).doesNotExist();
     assert.dom(SELECTORS.postureSegment('held')).doesNotExist();
-    assert
-      .dom(SELECTORS.bypassNote)
-      .doesNotExist('every defense was bypassed, so nothing is left untested');
   });
 
   // ─── Interaction ───────────────────────────────────────────────────────────

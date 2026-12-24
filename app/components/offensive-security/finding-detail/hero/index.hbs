@@ -17,7 +17,15 @@
           >{{@finding.signatureId}}</span>
         </p>
 
-        {{#if @finding.isExploited}}
+        {{#if @finding.isNeutralized}}
+          <span
+            local-class='pill detected'
+            data-test-offensiveSecurity-findingDetail-posture
+          >
+            <span local-class='dot'></span>
+            {{t 'offensiveSecurity.outcome.neutralized'}}
+          </span>
+        {{else if @finding.isExploited}}
           <span
             local-class='pill breach'
             data-test-offensiveSecurity-findingDetail-posture
@@ -32,14 +40,6 @@
           >
             <span local-class='dot'></span>
             {{t 'offensiveSecurity.findingDetail.statusResisted'}}
-          </span>
-        {{else if @finding.isReactionCut}}
-          <span
-            local-class='pill detected'
-            data-test-offensiveSecurity-findingDetail-posture
-          >
-            <span local-class='dot'></span>
-            {{t 'offensiveSecurity.outcome.reaction_cut'}}
           </span>
         {{else if @finding.isNotEnforced}}
           <span

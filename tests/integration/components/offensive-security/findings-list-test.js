@@ -23,8 +23,8 @@ const SELECTORS = {
   groupOutcome: '[data-test-offensiveSecurity-findingsList-groupOutcome]',
   groupCount: '[data-test-offensiveSecurity-findingsList-groupCount]',
   empty: '[data-test-offensiveSecurity-findingsList-empty]',
-  bypassNote: '[data-test-offensiveSecurity-findingsList-bypassNote]',
   legend: (key) => `[data-test-offensiveSecurity-findingsList-legend="${key}"]`,
+  anyLegend: '[data-test-offensiveSecurity-findingsList-legend]',
   runOutcome: '[data-test-offensiveSecurity-findingsList-runOutcome]',
   verdict: '[data-test-offensiveSecurity-findingsList-verdict]',
   statusHeader: '[data-test-offensiveSecurity-findingsList-statusHeader]',
@@ -75,14 +75,15 @@ module(
 
     // ─── Empty and live states ─────────────────────────────────────────────────
 
-    test('a finished run with no findings says none were found and has no posture card', async function (assert) {
+    test('a finished run with nothing to list says so and has no posture card', async function (assert) {
       await render(TEMPLATE);
 
-      assert.dom(SELECTORS.empty).hasText(t('offensiveSecurity.noFindings'));
+      assert
+        .dom(SELECTORS.empty)
+        .hasText(t('offensiveSecurity.noProtectionsToList'));
       assert.dom(SELECTORS.posture).doesNotExist();
       assert.dom(SELECTORS.anyGroup).doesNotExist();
       assert.dom(SELECTORS.updatingLive).doesNotExist();
-      assert.dom(SELECTORS.bypassNote).doesNotExist();
     });
 
     test('a run in progress shows the updating indicator and the recording message', async function (assert) {
@@ -98,34 +99,78 @@ module(
         .hasText(t('offensiveSecurity.findingsRecording'));
     });
 
-    test('findings that were neither detected nor attempted are left out', async function (assert) {
+    test.each(
+      'a protection in a posture the list does not show is left out',
+      [
+        [{ posture: 'active_untested', outcome: 'not_attempted' }],
+        [{ posture: 'not_enforced', outcome: 'not_attempted' }],
+        [{ posture: 'untested', outcome: 'resisted' }],
+        [{ outcome: 'not_attempted', triggered: true }],
+        [{ outcome: 'not_attempted', triggered: false }],
+        [{ outcome: 'error' }],
+      ],
+      async function (assert, [overrides]) {
+        this.set('findings', [finding(1, overrides)]);
+
+        await render(TEMPLATE);
+
+        assert.dom(SELECTORS.anyGroup).doesNotExist();
+        assert.dom(SELECTORS.posture).doesNotExist();
+        assert
+          .dom(SELECTORS.empty)
+          .hasText(t('offensiveSecurity.noProtectionsToList'));
+      }
+    );
+
+    // ─── Groups ────────────────────────────────────────────────────────────────
+
+    test.each(
+      'each posture maps to the status its group shows',
+      [
+        ['bypassed', 'bypassed', 'offensiveSecurity.outcome.bypassed'],
+        [
+          'reaction_cut',
+          'neutralized',
+          'offensiveSecurity.outcome.neutralized',
+        ],
+        [
+          'bypassed_inferred',
+          'neutralized',
+          'offensiveSecurity.outcome.neutralized',
+        ],
+        ['held', 'held', 'offensiveSecurity.postureHeld'],
+        ['held_inferred', 'held', 'offensiveSecurity.postureHeld'],
+      ],
+      async function (assert, [posture, status, labelKey]) {
+        this.set('findings', [finding(1, { outcome: 'resisted', posture })]);
+
+        await render(TEMPLATE);
+
+        assert
+          .dom(SELECTORS.groupOutcome)
+          .hasAttribute(
+            'data-test-offensiveSecurity-findingsList-groupOutcome',
+            status
+          )
+          .hasText(t(labelKey));
+      }
+    );
+
+    test('a scan synced before the API sent a posture falls back to the outcome', async function (assert) {
       this.set('findings', [
-        finding(1, { detected: false, outcome: 'not_attempted' }),
-        finding(2, { detected: false, outcome: 'unassessed' }),
-        finding(3, { outcome: '' }),
+        finding(1, { group: 'a', outcome: 'bypassed' }),
+        finding(2, { group: 'b', outcome: 'resisted' }),
       ]);
 
       await render(TEMPLATE);
 
-      assert.dom(SELECTORS.anyGroup).doesNotExist();
-      assert.dom(SELECTORS.empty).exists();
-    });
-
-    test('a detected check that was never attempted is kept as untested', async function (assert) {
-      this.set('findings', [finding(1, { outcome: 'not_attempted' })]);
-
-      await render(TEMPLATE);
-
       assert
-        .dom(SELECTORS.groupOutcome)
-        .hasAttribute(
-          'data-test-offensiveSecurity-findingsList-groupOutcome',
-          'not_attempted'
-        );
-      assert.dom(SELECTORS.postureSegment('untested')).exists();
+        .dom(`${SELECTORS.group('a')} ${SELECTORS.groupOutcome}`)
+        .hasText(t('offensiveSecurity.outcome.bypassed'));
+      assert
+        .dom(`${SELECTORS.group('b')} ${SELECTORS.groupOutcome}`)
+        .hasText(t('offensiveSecurity.postureHeld'));
     });
-
-    // ─── Groups ────────────────────────────────────────────────────────────────
 
     test('findings are grouped by key with a title-cased name, joined names and counts', async function (assert) {
       this.set('findings', [
@@ -150,67 +195,75 @@ module(
           signature_id: undefined,
           category: undefined,
           name: 'Loose',
-          outcome: 'error',
+          outcome: 'resisted',
         }),
       ]);
 
       await render(TEMPLATE);
 
-      assert.strictEqual(findAll(SELECTORS.anyGroup).length, 3);
+      assert.dom(SELECTORS.anyGroup).exists({ count: 3 });
 
-      const ssl = SELECTORS.group('ssl-pinning');
+      const ssl = find(SELECTORS.group('ssl-pinning'));
 
-      assert.dom(SELECTORS.groupTitle, findAll(ssl)[0]).hasText('SSL Pinning');
+      assert.dom(SELECTORS.groupTitle, ssl).hasText('SSL Pinning');
+      assert.dom(SELECTORS.groupSummary, ssl).hasText('Pin A, Pin B');
+      assert.dom(SELECTORS.groupCount, ssl).hasText('2/2');
       assert
-        .dom(SELECTORS.groupSummary, findAll(ssl)[0])
-        .hasText('Pin A, Pin B');
-      assert.dom(SELECTORS.groupCount, findAll(ssl)[0]).hasText('2/2');
-      assert
-        .dom(SELECTORS.groupOutcome, findAll(ssl)[0])
+        .dom(SELECTORS.groupOutcome, ssl)
         .hasText(t('offensiveSecurity.outcome.bypassed'));
 
-      const debug = findAll(SELECTORS.group('anti_debug/ptrace'))[0];
-
-      assert.dom(SELECTORS.groupTitle, debug).hasText('Anti Debug Ptrace');
-
-      const other = findAll(SELECTORS.group('other'))[0];
-
-      assert.dom(SELECTORS.groupTitle, other).hasText('Other');
       assert
-        .dom(SELECTORS.groupOutcome, other)
-        .hasText(t('offensiveSecurity.outcome.error'));
+        .dom(SELECTORS.groupTitle, find(SELECTORS.group('anti_debug/ptrace')))
+        .hasText('Anti Debug Ptrace');
+
+      assert
+        .dom(SELECTORS.groupTitle, find(SELECTORS.group('other')))
+        .hasText('Other');
     });
 
-    test('a group takes the outcome of its worst finding', async function (assert) {
+    test('a group takes the posture of its worst finding and counts its untested checks', async function (assert) {
       this.set('findings', [
-        finding(1, { group: 'g', outcome: 'resisted', order: 0 }),
-        finding(2, { group: 'g', outcome: 'bypassed', order: 1 }),
+        finding(1, { group: 'g', posture: 'held', order: 0 }),
+        finding(2, { group: 'g', posture: 'reaction_cut', order: 1 }),
+        finding(3, { group: 'g', posture: 'untested', order: 2 }),
+        finding(4, { group: 'h', posture: 'held_inferred', order: 0 }),
+        finding(5, { group: 'h', posture: 'bypassed', order: 1 }),
       ]);
 
       await render(TEMPLATE);
 
+      const g = find(SELECTORS.group('g'));
+
       assert
-        .dom(SELECTORS.groupOutcome)
+        .dom(SELECTORS.groupOutcome, g)
+        .hasAttribute(
+          'data-test-offensiveSecurity-findingsList-groupOutcome',
+          'neutralized'
+        );
+      assert.dom(SELECTORS.groupCount, g).hasText('2/3');
+
+      const h = find(SELECTORS.group('h'));
+
+      assert
+        .dom(SELECTORS.groupOutcome, h)
         .hasAttribute(
           'data-test-offensiveSecurity-findingsList-groupOutcome',
           'bypassed'
         );
+      assert
+        .dom(SELECTORS.groupCount, h)
+        .hasText('1/2', 'an inferred hold was deduced, not seen firing');
     });
 
-    test('an unbypassed check that fired at runtime shows as triggered', async function (assert) {
+    test('a check that fired without a bypass counts as triggered in its group', async function (assert) {
       this.set('findings', [
-        finding(1, { outcome: 'not_attempted', triggered: true }),
+        finding(1, { group: 'g', outcome: 'resisted' }),
+        finding(2, { group: 'g', outcome: 'not_attempted', triggered: true }),
       ]);
 
       await render(TEMPLATE);
 
-      assert
-        .dom(SELECTORS.groupOutcome)
-        .hasAttribute(
-          'data-test-offensiveSecurity-findingsList-groupOutcome',
-          'triggered'
-        );
-      assert.dom(SELECTORS.groupCount).hasText('1/1');
+      assert.dom(SELECTORS.groupCount).hasText('2/2');
     });
 
     test('clicking a group hands back the id of its first finding', async function (assert) {
@@ -339,185 +392,50 @@ module(
 
     // ─── Posture ───────────────────────────────────────────────────────────────
 
-    test('the posture summary counts each group once and lists segments worst first', async function (assert) {
+    test('the posture summary counts each shown group once and lists segments worst first', async function (assert) {
       this.set('findings', [
-        finding(1, { group: 'a', outcome: 'bypassed' }),
-        finding(2, { group: 'b', outcome: 'resisted' }),
-        finding(3, { group: 'c', outcome: 'resisted' }),
-        finding(4, { group: 'd', outcome: 'not_attempted', triggered: true }),
-        finding(5, { group: 'e', outcome: 'error' }),
+        finding(1, { group: 'a', posture: 'bypassed' }),
+        finding(2, { group: 'b', posture: 'reaction_cut' }),
+        finding(3, { group: 'c', posture: 'bypassed_inferred' }),
+        finding(4, { group: 'd', posture: 'held' }),
+        finding(5, { group: 'e', posture: 'active_untested' }),
+        finding(6, { group: 'f', posture: 'not_enforced' }),
       ]);
 
       await render(TEMPLATE);
 
+      assert.dom(SELECTORS.anyLegend).exists({ count: 3 });
       assert
         .dom(SELECTORS.legend('bypassed'))
-        .hasText(`${t('offensiveSecurity.bypassedHeader')} 1`);
+        .hasText(`${t('offensiveSecurity.outcome.bypassed')} 1`);
+      assert
+        .dom(SELECTORS.legend('neutralized'))
+        .hasText(`${t('offensiveSecurity.outcome.neutralized')} 2`);
       assert
         .dom(SELECTORS.legend('held'))
-        .hasText(`${t('offensiveSecurity.postureHeld')} 2`);
-      assert
-        .dom(SELECTORS.legend('triggered'))
-        .hasText(`${t('offensiveSecurity.outcome.triggered')} 1`);
-      assert.dom(SELECTORS.legend('untested')).hasText(`${t('untested')} 1`);
-
-      const segments = findAll(SELECTORS.anySegment);
+        .hasText(`${t('offensiveSecurity.postureHeld')} 1`);
 
       assert.deepEqual(
-        segments.map(
+        findAll(SELECTORS.anySegment).map(
           (el) => el.dataset.testOffensivesecurityFindingslistPosturesegment
         ),
-        ['bypassed', 'held', 'triggered', 'untested']
+        ['bypassed', 'neutralized', 'held']
       );
     });
 
-    test('postures with no defenses get no bar segment', async function (assert) {
+    test('a posture with no protections keeps its legend entry but gets no bar segment', async function (assert) {
       this.set('findings', [finding(1, { group: 'a', outcome: 'resisted' })]);
 
       await render(TEMPLATE);
 
       assert.dom(SELECTORS.anySegment).exists({ count: 1 });
       assert.dom(SELECTORS.postureSegment('held')).exists();
-      assert.dom(SELECTORS.postureSegment('bypassed')).doesNotExist();
-    });
-
-    test('a group takes the posture the API gives it ahead of its outcome', async function (assert) {
-      this.set('findings', [
-        finding(1, {
-          group: 'a',
-          outcome: 'resisted',
-          posture: 'held_inferred',
-        }),
-        finding(2, {
-          group: 'b',
-          outcome: 'not_attempted',
-          triggered: true,
-          posture: 'reaction_cut',
-        }),
-        finding(3, {
-          group: 'c',
-          outcome: 'not_attempted',
-          triggered: true,
-          posture: 'not_enforced',
-        }),
-        finding(4, {
-          group: 'd',
-          outcome: 'bypassed',
-          posture: 'bypassed_inferred',
-        }),
-        finding(5, { group: 'e', outcome: 'resisted', posture: 'held' }),
-      ]);
-
-      await render(TEMPLATE);
-
-      const statusOf = (key) =>
-        this.element.querySelector(
-          `${SELECTORS.group(key)} ${SELECTORS.groupOutcome}`
-        ).dataset.testOffensivesecurityFindingslistGroupoutcome;
-
-      assert.strictEqual(statusOf('a'), 'held_inferred');
-      assert.strictEqual(statusOf('b'), 'reaction_cut');
-      assert.strictEqual(statusOf('c'), 'not_enforced');
-      assert.strictEqual(statusOf('d'), 'bypassed_inferred');
-      assert.strictEqual(statusOf('e'), 'resisted');
-
-      assert.deepEqual(
-        findAll(SELECTORS.anySegment).map(
-          (el) => el.dataset.testOffensivesecurityFindingslistPosturesegment
-        ),
-        ['bypassed', 'reaction_cut', 'held', 'held_inferred', 'not_enforced'],
-        'an inferred bypass is still a bypass; each new posture gets its own segment'
-      );
-      ['reaction_cut', 'held_inferred', 'not_enforced'].forEach((key) => {
-        const label = t(`offensiveSecurity.outcome.${key}`);
-
-        assert.dom(SELECTORS.legend(key)).hasText(`${label} 1`);
-      });
-    });
-
-    test('an untested posture falls back to the outcome and trigger', async function (assert) {
-      this.set('findings', [
-        finding(1, {
-          group: 'a',
-          outcome: 'not_attempted',
-          triggered: true,
-          posture: 'untested',
-        }),
-        finding(2, {
-          group: 'b',
-          outcome: 'not_attempted',
-          triggered: false,
-          posture: 'untested',
-        }),
-      ]);
-
-      await render(TEMPLATE);
-
       assert
-        .dom(`${SELECTORS.group('a')} ${SELECTORS.groupOutcome}`)
-        .hasText(t('offensiveSecurity.outcome.triggered'));
+        .dom(SELECTORS.legend('bypassed'))
+        .hasText(`${t('offensiveSecurity.outcome.bypassed')} 0`);
       assert
-        .dom(`${SELECTORS.group('b')} ${SELECTORS.groupOutcome}`)
-        .hasText(t('offensiveSecurity.outcome.not_attempted'));
-      assert.dom(SELECTORS.postureSegment('triggered')).exists();
-      assert.dom(SELECTORS.postureSegment('untested')).exists();
-    });
-
-    // ─── Bypass note ───────────────────────────────────────────────────────────
-
-    test('the note is hidden for checks the app ignored or that run on in a bypassed app', async function (assert) {
-      this.set('findings', [
-        finding(1, {
-          group: 'a',
-          outcome: 'not_attempted',
-          triggered: true,
-          posture: 'not_enforced',
-        }),
-        finding(2, {
-          group: 'b',
-          outcome: 'not_attempted',
-          triggered: true,
-          posture: 'reaction_cut',
-        }),
-      ]);
-
-      await render(TEMPLATE);
-
-      assert.dom(SELECTORS.bypassNote).doesNotExist();
-
-      this.set('findings', [
-        finding(1, {
-          outcome: 'not_attempted',
-          triggered: true,
-          posture: 'active_untested',
-        }),
-      ]);
-
-      assert.dom(SELECTORS.bypassNote).exists();
-    });
-
-    test('a finished run with untested or untriggered defenses shows the note', async function (assert) {
-      this.set('findings', [finding(1, { outcome: 'not_attempted' })]);
-
-      await render(TEMPLATE);
-
-      assert.dom(SELECTORS.bypassNote).exists();
-    });
-
-    test('the note is hidden when every defense was put to the test, or the run is live', async function (assert) {
-      this.set('findings', [
-        finding(1, { group: 'a', outcome: 'resisted' }),
-        finding(2, { group: 'b', outcome: 'bypassed' }),
-      ]);
-
-      await render(TEMPLATE);
-
-      assert.dom(SELECTORS.bypassNote).doesNotExist();
-
-      this.set('findings', [finding(1, { outcome: 'not_attempted' })]);
-      this.set('scan', this.pushScan(SCAN_STATUS.RUNNING));
-
-      assert.dom(SELECTORS.bypassNote).doesNotExist();
+        .dom(SELECTORS.legend('neutralized'))
+        .hasText(`${t('offensiveSecurity.outcome.neutralized')} 0`);
     });
   }
 );

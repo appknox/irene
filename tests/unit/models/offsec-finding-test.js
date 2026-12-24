@@ -25,7 +25,7 @@ module('Unit | Model | offsec-finding', function (hooks) {
       [
         POSTURE.BYPASSED_INFERRED,
         'resisted',
-        [true, false, true, false, false, false, false],
+        [true, false, true, true, false, false, false],
       ],
       [
         POSTURE.HELD,
@@ -65,7 +65,7 @@ module('Unit | Model | offsec-finding', function (hooks) {
           finding.isExploited,
           finding.isResisted,
           finding.isInferred,
-          finding.isReactionCut,
+          finding.isNeutralized,
           finding.isNotEnforced,
           finding.isTriggered,
           finding.isUntriggered,
@@ -102,7 +102,7 @@ module('Unit | Model | offsec-finding', function (hooks) {
         expected
       );
       assert.false(finding.isInferred);
-      assert.false(finding.isReactionCut);
+      assert.false(finding.isNeutralized);
       assert.false(finding.isNotEnforced);
     }
   );

@@ -961,7 +961,7 @@
     "noArtifacts": "No artifacts were generated during this run.",
     "artifactsGenerating": "Artifacts are being generated — check back once the run completes.",
     "noEvidence": "No evidence was recorded for this finding.",
-    "noFindings": "No findings were recorded for this run.",
+    "noProtectionsToList": "No protection was bypassed, neutralized or held in this run.",
     "findingsRecording": "The agent is running — findings will appear once the scan completes.",
     "noLogRecorded": "No agent log was recorded for this run.",
     "noMatchingTargets": "No runs match these filters. Try a different platform, scan type, risk or status.",
@@ -1089,11 +1089,8 @@
     "businessRisksIntro": "The business risks the agent set out to prove. Each can be reached through a family of techniques — used on their own or chained together. The status shows how far the agent got: <strong>Exploited</strong> (carried through to a working exploit), <strong>Partly exploited</strong>, <strong>Weakness found</strong> (a real weakness not yet exploited), <strong>Untested</strong>, or <strong>Not vulnerable</strong>.",
     "defensesIntro": "The protections found in this app, and how each one fared during the assessment: <strong>Bypassed</strong> (the agent attacked it and defeated it), <strong>Neutralized</strong> (never attacked directly, but it no longer stood in the way once the app was unblocked), or <strong>Held</strong> (the agent attacked it and it stopped the attack).",
     "checksTriggeredHeader": "Checks triggered",
-    "bypassedHeader": "Bypassed",
     "defensePosture": "Protection posture",
     "postureHeld": "Held",
-    "bypassNotCompleted": "Bypass testing not completed.",
-    "bypassNotCompletedDetail": "{active} protections are confirmed active but the agent did not attempt to defeat them, and {untested} were never reached.",
     "risksAssessed": "Business risks assessed",
     "updatingLive": "In Progress · updating live",
     "noBusinessRisks": "No business risks were assessed in this run.",
@@ -1135,15 +1132,9 @@
     "objective": "Objective",
     "outcome": {
       "bypassed": "Bypassed",
-      "bypassed_inferred": "Bypassed (inferred)",
-      "error": "Error",
-      "held_inferred": "Held (inferred)",
-      "not_attempted": "Untriggered",
+      "neutralized": "Neutralized",
       "not_enforced": "Not enforced",
-      "reaction_cut": "Still runs, app bypassed",
-      "unassessed": "Untriggered",
-      "resisted": "Held",
-      "triggered": "Neutralized"
+      "triggered": "Triggered"
     },
     "runOutcome": {
       "appExploited": "App exploited",
