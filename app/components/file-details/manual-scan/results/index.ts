@@ -46,6 +46,7 @@ export default class FileDetailsManualScanResultsComponent extends Component<Fil
         name: this.intl.t('title'),
         width: 250,
         valuePath: 'vulnerability.name',
+        component: 'file-details/vulnerability-analysis/vulnerability-name',
         isSortable: false,
       },
     ];

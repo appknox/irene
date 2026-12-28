@@ -30,6 +30,11 @@
       @setAppBarData={{@setAppBarData}}
       @setActiveComponent={{this.setActiveComponent}}
       @drawerCloseHandler={{@drawerCloseHandler}}
+      @onActionComplete={{this.handleActionComplete}}
     />
   {{/let}}
 </div>
+
+{{#if this.showsSlaNote}}
+  <AnalysisRisk::OverrideEditDrawer::SlaNote />
+{{/if}}

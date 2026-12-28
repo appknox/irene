@@ -11,6 +11,11 @@ import {
   enableKnoxiqForTests,
   setupKnoxiqScanStatusMirage,
 } from 'irene/tests/helpers/knoxiq-test-utils';
+import {
+  assertSlaIndicatorRows,
+  createSlaAnalyses,
+  SLA_INDICATOR_ROW_ASSERTIONS,
+} from 'irene/tests/helpers/vulnerability-sla-test-utils';
 
 // ─── Selectors ───────────────────────────────────────────────────────────────
 const selectors = {
@@ -203,6 +208,26 @@ module(
       await render(TEMPLATE);
 
       await assertVulnerabilityTableType(assert, 'legacy');
+    });
+
+    // ─── SLA indicator ──────────────────────────────────────────────────────
+    test('it shows the SLA indicator next to the name only for analyses with an SLA', async function (assert) {
+      assert.expect(SLA_INDICATOR_ROW_ASSERTIONS);
+
+      enableKnoxiqForTests(this, { knoxiq: false });
+      createSlaAnalyses(
+        this.server,
+        this.file.id,
+        ENUMS.VULNERABILITY_TYPE.API
+      );
+
+      setupKnoxiqScanStatusMirage(this.server, {
+        api: ENUMS.KNOXIQ_SCAN_STATUS.NOT_TRIGGERED,
+      });
+
+      await render(TEMPLATE);
+
+      await assertSlaIndicatorRows(assert);
     });
   }
 );

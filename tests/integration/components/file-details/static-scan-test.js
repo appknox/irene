@@ -9,6 +9,11 @@ import Service from '@ember/service';
 import ENUMS from 'irene/enums';
 import { setupFileModelEndpoints } from 'irene/tests/helpers/file-model-utils';
 import { setupKnoxiqScanStatusMirage } from 'irene/tests/helpers/knoxiq-test-utils';
+import {
+  assertSlaIndicatorRows,
+  createSlaAnalyses,
+  SLA_INDICATOR_ROW_ASSERTIONS,
+} from 'irene/tests/helpers/vulnerability-sla-test-utils';
 
 class NotificationsStub extends Service {
   errorMsg = null;
@@ -246,6 +251,25 @@ module('Integration | Component | file-details/static-scan', function (hooks) {
       await assertVulnerabilityTableType(assert, tableType);
     }
   );
+
+  test('it shows the SLA indicator next to the name only for analyses with an SLA', async function (assert) {
+    assert.expect(SLA_INDICATOR_ROW_ASSERTIONS);
+
+    createSlaAnalyses(
+      this.server,
+      this.file.id,
+      ENUMS.VULNERABILITY_TYPE.STATIC
+    );
+
+    setupKnoxiqScanStatusMirage(this.server, {
+      sast: ENUMS.KNOXIQ_SCAN_STATUS.NOT_TRIGGERED,
+      dast: ENUMS.KNOXIQ_SCAN_STATUS.NOT_TRIGGERED,
+    });
+
+    await render(hbs`<FileDetails::StaticScan @file={{this.file}} />`);
+
+    await assertSlaIndicatorRows(assert);
+  });
 
   test('KnoxIQ table is sorted by highest exploitability likelihood by default', async function (assert) {
     const makeAnalysis = (name, risk, likelihood) => {

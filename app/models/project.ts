@@ -83,6 +83,12 @@ export default class ProjectModel extends ModelBaseMixin {
     return platformIconClass(this.platform);
   }
 
+  getOverdueVulnerabilitiesCount() {
+    const adapter = this.store.adapterFor('project');
+
+    return adapter.getOverdueVulnerabilitiesCount(this);
+  }
+
   get isAPIScanEnabled() {
     const platform = this.platform;
 

@@ -68,6 +68,7 @@ export default class FileDetailsStaticScan extends Component<FileDetailsStaticSc
         name: this.intl.t('title'),
         width: 250,
         valuePath: 'vulnerability.name',
+        component: 'file-details/vulnerability-analysis/vulnerability-name',
         isSortable: false,
       },
     ];

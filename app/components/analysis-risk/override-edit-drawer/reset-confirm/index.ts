@@ -14,6 +14,7 @@ export interface AnalysisRiskOverrideEditDrawerResetConfirmSignature {
     dataModel: AnalysisRiskDataModel;
     setAppBarData: (appBarData: OverrideEditDrawerAppBarData) => void;
     setActiveComponent: (component: ActiveContentComponent) => void;
+    onActionComplete?: () => void;
   };
 }
 
@@ -70,6 +71,7 @@ export default class AnalysisRiskOverrideEditDrawerResetConfirmComponent extends
         this.showResetSuccess = true;
 
         this.args.setAppBarData({ title: this.intl.t('successMessage') });
+        this.args.onActionComplete?.();
       }
     } catch (error) {
       this.notify.error((error as AdapterError).payload.message);
