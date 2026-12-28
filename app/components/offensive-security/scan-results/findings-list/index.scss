@@ -225,12 +225,11 @@
   );
 }
 
-// Bypassed indirectly: the bypass colour, faded
+// Same blue as the Neutralized badge
 .segment-neutralized {
   background-color: var(
-    --offensive-security-scan-results-findings-list-stat-exploited-color
+    --offensive-security-scan-results-findings-list-neutralized-color
   );
-  opacity: 0.55;
 }
 
 .posture-legend {

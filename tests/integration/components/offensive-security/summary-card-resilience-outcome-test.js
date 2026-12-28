@@ -19,6 +19,18 @@ const SELECTORS = {
   legendCount: '[data-test-offensiveSecurity-outcomeGroupLegendItem-count]',
 };
 
+const protection = (id, group, posture) => ({
+  id,
+  group,
+  signature_id: `sig-${id}`,
+  name: `Check ${id}`,
+  category: group,
+  outcome: 'not_attempted',
+  detected: true,
+  posture,
+  order: id,
+});
+
 // ─── Template ──────────────────────────────────────────────────────────────────
 
 const TEMPLATE = hbs`<OffensiveSecurity::ScanResults::SummaryCard::ResilienceOutcome
@@ -39,11 +51,11 @@ module(
     hooks.beforeEach(function () {
       const store = this.owner.lookup('service:store');
 
-      this.pushScan = (counts) => {
+      this.pushScan = (findings) => {
         const scan = this.server.create('offsec-scan', {
           status: ENUMS.OFFSEC_SCAN_STATUS.COMPLETED,
           assessment_type: 'resilience',
-          ...counts,
+          findings,
         });
 
         return store.push(store.normalize('offsec-scan', scan.toJSON()));
@@ -57,61 +69,61 @@ module(
     });
 
     test.each(
-      'it states the outcome with each protection count',
+      'it counts the protections the way the App Resilience list shows them',
       [
         [
           OffsecResilienceOutcomeEnum.BREACHED,
-          {
-            protections_detected: 7,
-            protections_bypassed: 2,
-            findings_assessed: 5,
-            findings_unassessed: 2,
-          },
+          [
+            protection(1, 'root', 'bypassed'),
+            protection(2, 'root', 'held'),
+            protection(3, 'ssl', 'bypassed'),
+            protection(4, 'hook', 'reaction_cut'),
+            protection(5, 'frida', 'bypassed_inferred'),
+            protection(6, 'emulator', 'reaction_cut'),
+            protection(7, 'debugger', 'held_inferred'),
+            protection(8, 'tamper', 'active_untested'),
+            protection(9, 'usb', 'not_enforced'),
+            protection(10, 'dev-options', 'untested'),
+          ],
           {
             legend: [
               ['offensiveSecurity.bypassed', 2],
-              ['offensiveSecurity.postureHeld', 3],
-              ['untested', 2],
+              ['offensiveSecurity.outcome.neutralized', 3],
+              ['offensiveSecurity.postureHeld', 1],
             ],
-            segments: ['bypassed', 'held', 'untested'],
+            segments: ['bypassed', 'neutralized', 'held'],
           },
         ],
         [
           OffsecResilienceOutcomeEnum.HELD,
-          {
-            protections_detected: 4,
-            protections_bypassed: 0,
-            findings_assessed: 4,
-            findings_unassessed: 0,
-          },
+          [protection(1, 'root', 'held'), protection(2, 'ssl', 'held')],
           {
             legend: [
               ['offensiveSecurity.bypassed', 0],
-              ['offensiveSecurity.postureHeld', 4],
+              ['offensiveSecurity.outcome.neutralized', 0],
+              ['offensiveSecurity.postureHeld', 2],
             ],
             segments: ['held'],
           },
         ],
         [
           OffsecResilienceOutcomeEnum.UNTESTED,
-          {
-            protections_detected: 3,
-            protections_bypassed: 0,
-            findings_assessed: 0,
-            findings_unassessed: 3,
-          },
+          [
+            protection(1, 'root', 'active_untested'),
+            protection(2, 'ssl', 'untested'),
+          ],
           {
             legend: [
               ['offensiveSecurity.bypassed', 0],
+              ['offensiveSecurity.outcome.neutralized', 0],
               ['offensiveSecurity.postureHeld', 0],
-              ['untested', 3],
             ],
-            segments: ['untested'],
+            segments: [],
           },
         ],
       ],
-      async function (assert, [outcome, counts, expected]) {
-        this.setProperties({ scan: this.pushScan(counts), outcome });
+      async function (assert, [outcome, findings, expected]) {
+        this.setProperties({ scan: this.pushScan(findings), outcome });
 
         await render(TEMPLATE);
 
@@ -142,11 +154,7 @@ module(
 
     test('clicking the link asks to see the details', async function (assert) {
       this.setProperties({
-        scan: this.pushScan({
-          protections_detected: 2,
-          protections_bypassed: 1,
-          findings_assessed: 2,
-        }),
+        scan: this.pushScan([protection(1, 'root', 'bypassed')]),
         outcome: OffsecResilienceOutcomeEnum.BREACHED,
       });
 

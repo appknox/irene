@@ -45,6 +45,8 @@ const SELECTORS = {
   summaryCard: '[data-test-offensiveSecurity-summaryCard]',
   outcomeGroup: (kind) =>
     `[data-test-offensiveSecurity-outcomeGroup="${kind}"]`,
+  outcomeGroupLegendItem: (key) =>
+    `[data-test-offensiveSecurity-outcomeGroupLegendItem="${key}"]`,
   outcomeGroupLegendCount: (key) =>
     `[data-test-offensiveSecurity-outcomeGroupLegendItem="${key}"] [data-test-offensiveSecurity-outcomeGroupLegendItem-count]`,
   outcomeGroupLink: '[data-test-offensiveSecurity-outcomeGroup-link]',
@@ -86,6 +88,21 @@ function createScan(test, overrides = {}) {
     error_message: null,
     ...overrides,
   });
+}
+
+// One protection in its own group, placed in the given posture
+function protection(id, posture) {
+  return {
+    id,
+    group: `protection-${id}`,
+    signature_id: `sig-${id}`,
+    name: `Check ${id}`,
+    category: 'resilience',
+    outcome: 'not_attempted',
+    detected: true,
+    posture,
+    order: id,
+  };
 }
 
 function serveScan(test, scan) {
@@ -147,13 +164,22 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
     assert.dom(SELECTORS.header).containsText('Target ID - 79');
   });
 
-  test('the resilience card counts the protections bypassed and untested from the scan', async function (assert) {
+  test('the resilience card counts the protections the way the App Resilience list does', async function (assert) {
     const scan = createScan(this, {
       assessment_type: 'resilience',
-      protections_detected: 10,
-      protections_bypassed: 2,
+      protections_detected: 7,
+      protections_bypassed: 5,
       findings_assessed: 6,
-      findings_unassessed: 4,
+      findings_unassessed: 1,
+      findings: [
+        protection(1, 'bypassed'),
+        protection(2, 'bypassed'),
+        protection(3, 'reaction_cut'),
+        protection(4, 'reaction_cut'),
+        protection(5, 'bypassed_inferred'),
+        protection(6, 'held'),
+        protection(7, 'active_untested'),
+      ],
     });
 
     serveScan(this, scan);
@@ -167,8 +193,14 @@ module('Integration | Component | offensive-security/scan-results', (hooks) => {
       .dom(`${group} ${SELECTORS.outcomeGroupLegendCount('bypassed')}`)
       .hasText('2');
     assert
-      .dom(`${group} ${SELECTORS.outcomeGroupLegendCount('untested')}`)
-      .hasText('4');
+      .dom(`${group} ${SELECTORS.outcomeGroupLegendCount('neutralized')}`)
+      .hasText('3');
+    assert
+      .dom(`${group} ${SELECTORS.outcomeGroupLegendCount('held')}`)
+      .hasText('1');
+    assert
+      .dom(`${group} ${SELECTORS.outcomeGroupLegendItem('untested')}`)
+      .doesNotExist();
   });
 
   test('the resilience card link opens the results on the App Resilience tab', async function (assert) {

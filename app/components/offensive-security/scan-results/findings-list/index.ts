@@ -1,25 +1,28 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 
-import { OffsecFindingPostureEnum } from 'irene/models/offsec-finding';
 import { OffsecRunVerdictEnum } from 'irene/models/offsec-scan';
+import {
+  PROTECTION_POSTURES,
+  groupProtections,
+  hasCheckFired,
+  protectionTitle,
+} from 'irene/utils/offsec-protection-posture';
 import type OffsecScanModel from 'irene/models/offsec-scan';
 import type { OffsecScanEmbeddedFinding } from 'irene/models/offsec-scan';
-
-/** The three postures the list shows; every other posture is left out. */
-export type FindingStatus = 'bypassed' | 'neutralized' | 'held';
+import type { ProtectionPosture } from 'irene/utils/offsec-protection-posture';
 
 export interface FindingGroup {
   key: string;
   title: string;
   summary: string;
-  status: FindingStatus;
+  status: ProtectionPosture;
   triggeredCount: number;
   findings: OffsecScanEmbeddedFinding[];
 }
 
 export interface PostureSummary {
-  key: FindingStatus;
+  key: ProtectionPosture;
   label: string;
   count: number;
 }
@@ -32,118 +35,37 @@ export interface OffensiveSecurityScanResultsFindingsListSignature {
   };
 }
 
-const POSTURE = OffsecFindingPostureEnum;
-
-/** Worst first: the order groups sort their findings in and the posture bar draws its segments in. */
-const STATUS_ORDER: FindingStatus[] = ['bypassed', 'neutralized', 'held'];
-
-/** Bypassed directly, bypassed indirectly (neutralized), or held; active_untested, not_enforced and untested are hidden. */
-const STATUS_BY_POSTURE: Record<string, FindingStatus> = {
-  [POSTURE.BYPASSED]: 'bypassed',
-  [POSTURE.REACTION_CUT]: 'neutralized',
-  [POSTURE.BYPASSED_INFERRED]: 'neutralized',
-  [POSTURE.HELD]: 'held',
-  [POSTURE.HELD_INFERRED]: 'held',
-};
-
-const STATUS_LABELS: Record<FindingStatus, string> = {
+const STATUS_LABELS: Record<ProtectionPosture, string> = {
   bypassed: 'offensiveSecurity.outcome.bypassed',
   neutralized: 'offensiveSecurity.outcome.neutralized',
   held: 'offensiveSecurity.postureHeld',
 };
 
-/** Postures that mean the check was seen firing; inferred ones were deduced, not watched. */
-const FIRED_POSTURES = new Set<string>([
-  POSTURE.BYPASSED,
-  POSTURE.HELD,
-  POSTURE.REACTION_CUT,
-  POSTURE.NOT_ENFORCED,
-  POSTURE.ACTIVE_UNTESTED,
-]);
-
 const VERDICTS: string[] = Object.values(OffsecRunVerdictEnum);
-
-/** The API's posture; scans synced before it sent one fall back to the outcome and trigger. */
-function postureOf(finding: OffsecScanEmbeddedFinding): string {
-  if (finding.posture) {
-    return finding.posture;
-  }
-
-  if (finding.outcome === 'bypassed') {
-    return POSTURE.BYPASSED;
-  }
-
-  if (finding.outcome === 'resisted') {
-    return POSTURE.HELD;
-  }
-
-  return finding.triggered ? POSTURE.ACTIVE_UNTESTED : POSTURE.UNTESTED;
-}
-
-function statusRank(finding: OffsecScanEmbeddedFinding): number {
-  const status = STATUS_BY_POSTURE[postureOf(finding)];
-
-  return status ? STATUS_ORDER.indexOf(status) : STATUS_ORDER.length;
-}
 
 export default class OffensiveSecurityScanResultsFindingsListComponent extends Component<OffensiveSecurityScanResultsFindingsListSignature> {
   get hasFindings() {
     return this.groupedFindings.length > 0;
   }
 
-  /**
-   * Groups findings by their key (e.g. "anti-debug-ptrace") with a Title Case name ("Anti Debug
-   * Ptrace"). A group takes the posture of its worst finding and is left out when that posture is
-   * not one the list shows.
-   */
+  /** Each protection, titled from its key ("anti-debug-ptrace" reads "Anti Debug Ptrace"). */
   get groupedFindings(): FindingGroup[] {
-    const groupMap = new Map<string, OffsecScanEmbeddedFinding[]>();
-
-    for (const finding of this.args.findings ?? []) {
-      const groupKey =
-        finding.group || finding.signature_id || finding.category || 'other';
-
-      groupMap.set(groupKey, [...(groupMap.get(groupKey) ?? []), finding]);
-    }
-
-    const groups: FindingGroup[] = [];
-
-    for (const [key, list] of groupMap.entries()) {
-      list.sort(
-        (a, b) =>
-          statusRank(a) - statusRank(b) || (a.order ?? 0) - (b.order ?? 0)
-      );
-
-      const status =
-        STATUS_BY_POSTURE[postureOf(list[0] as OffsecScanEmbeddedFinding)];
-
-      if (!status) {
-        continue;
-      }
-
-      groups.push({
-        key,
-        title: this.formatGroupTitle(key),
-        summary: list
-          .map((finding) => finding.name)
-          .filter(Boolean)
-          .join(', '),
-        status,
-        // A bypassed or held check must have fired, even without a backtrace flag
-        triggeredCount: list.filter(
-          (finding) =>
-            finding.triggered || FIRED_POSTURES.has(postureOf(finding))
-        ).length,
-        findings: list,
-      });
-    }
-
-    return groups;
+    return groupProtections(this.args.findings ?? []).map((group) => ({
+      key: group.key,
+      title: protectionTitle(group.key),
+      summary: group.findings
+        .map((finding) => finding.name)
+        .filter(Boolean)
+        .join(', '),
+      status: group.posture,
+      triggeredCount: group.findings.filter(hasCheckFired).length,
+      findings: group.findings,
+    }));
   }
 
-  /** Each shown posture with how many protections sit in it, worst first. */
+  /** Each reported posture with how many protections sit in it, worst first. */
   get postureSummary(): PostureSummary[] {
-    return STATUS_ORDER.map((key) => ({
+    return PROTECTION_POSTURES.map((key) => ({
       key,
       label: STATUS_LABELS[key],
       count: this.groupedFindings.filter((group) => group.status === key)
@@ -185,43 +107,11 @@ export default class OffensiveSecurityScanResultsFindingsListComponent extends C
     return VERDICTS.includes(verdict) ? verdict : 'none';
   }
 
-  formatGroupTitle(key: string) {
-    if (!key) {
-      return '';
-    }
-
-    const acronyms: Record<string, string> = {
-      ssl: 'SSL',
-      tls: 'TLS',
-      usb: 'USB',
-      sdk: 'SDK',
-      ocr: 'OCR',
-      api: 'API',
-      cwe: 'CWE',
-      cve: 'CVE',
-      apk: 'APK',
-      ipa: 'IPA',
-    };
-
-    return key
-      .split(/[-_/]+/)
-      .filter(Boolean)
-      .map((word) => {
-        const lower = word.toLowerCase();
-        if (acronyms[lower]) {
-          return acronyms[lower];
-        }
-
-        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-      })
-      .join(' ');
-  }
-
-  statusLabel(status: FindingStatus) {
+  statusLabel(status: ProtectionPosture) {
     return STATUS_LABELS[status];
   }
 
-  statusClass(status: FindingStatus) {
+  statusClass(status: ProtectionPosture) {
     switch (status) {
       case 'bypassed':
         return 'exploited';

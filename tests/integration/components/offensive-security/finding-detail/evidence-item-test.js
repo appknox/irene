@@ -13,7 +13,6 @@ const SELECTORS = {
   caption: '[data-test-offensiveSecurity-findingDetail-eviCaption]',
   code: '[data-test-offensiveSecurity-findingDetail-eviCode]',
   extra: '[data-test-findingDetailEvidenceItemTest-extra]',
-  action: '[data-test-findingDetailEvidenceItemTest-action]',
 };
 
 // ─── Template ──────────────────────────────────────────────────────────────────
@@ -28,17 +27,6 @@ const TEMPLATE = hbs`
     {{#if this.extra}}
       <span data-test-findingDetailEvidenceItemTest-extra>{{this.extra}}</span>
     {{/if}}
-  </OffensiveSecurity::FindingDetail::EvidenceItem>
-`;
-
-const TEMPLATE_WITH_ACTIONS = hbs`
-  <OffensiveSecurity::FindingDetail::EvidenceItem
-    @identifier={{this.identifier}}
-    @name={{this.name}}
-  >
-    <:actions>
-      <span data-test-findingDetailEvidenceItemTest-action>1 of 2</span>
-    </:actions>
   </OffensiveSecurity::FindingDetail::EvidenceItem>
 `;
 
@@ -94,12 +82,5 @@ module(
         assert.dom(SELECTORS.evi).exists();
       }
     );
-
-    test('it puts the actions it is given in its header row', async function (assert) {
-      await render(TEMPLATE_WITH_ACTIONS);
-
-      assert.dom(`${SELECTORS.evi} ${SELECTORS.action}`).hasText('1 of 2');
-      assert.dom(SELECTORS.identifier).hasText('file-exists');
-    });
   }
 );

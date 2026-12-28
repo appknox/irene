@@ -1,0 +1,89 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.375em;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  padding: 0.28571em 0.57143em;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  &.breach {
+    color: var(--offensive-security-finding-detail-posture-pill-breach-color);
+    border-color: var(
+      --offensive-security-finding-detail-posture-pill-breach-border
+    );
+    background-color: var(
+      --offensive-security-finding-detail-posture-pill-breach-bg
+    );
+
+    .dot {
+      background-color: var(
+        --offensive-security-finding-detail-posture-pill-breach-dot
+      );
+      box-shadow: var(
+        --offensive-security-finding-detail-posture-pill-breach-dot-shadow
+      );
+    }
+  }
+
+  &.defended {
+    color: var(--offensive-security-finding-detail-posture-pill-defended-color);
+    border-color: var(
+      --offensive-security-finding-detail-posture-pill-defended-border
+    );
+    background-color: var(
+      --offensive-security-finding-detail-posture-pill-defended-bg
+    );
+
+    .dot {
+      background-color: var(
+        --offensive-security-finding-detail-posture-pill-defended-dot
+      );
+    }
+  }
+
+  &.neutral {
+    color: var(
+      --offensive-security-finding-detail-posture-pill-text-secondary-color
+    );
+    border-color: var(
+      --offensive-security-finding-detail-posture-pill-border-color-1
+    );
+    background-color: var(
+      --offensive-security-finding-detail-posture-pill-background-light
+    );
+
+    .dot {
+      background-color: var(
+        --offensive-security-finding-detail-posture-pill-text-secondary-color
+      );
+    }
+  }
+
+  &.detected {
+    color: var(--offensive-security-finding-detail-posture-pill-detected-color);
+    border-color: var(
+      --offensive-security-finding-detail-posture-pill-detected-border
+    );
+    background-color: var(
+      --offensive-security-finding-detail-posture-pill-detected-bg
+    );
+
+    .dot {
+      background-color: var(
+        --offensive-security-finding-detail-posture-pill-detected-dot
+      );
+    }
+  }
+}

@@ -2,29 +2,32 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { setupIntl, t } from 'ember-intl/test-support';
-import { render } from '@ember/test-helpers';
+import { click, findAll, render, waitUntil } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
 // ─── Selectors ─────────────────────────────────────────────────────────────────
 
 const SELECTORS = {
-  heading: '[data-test-offensiveSecurity-findingDetail-heading]',
-  kicker: '[data-test-offensiveSecurity-findingDetail-kicker]',
   signature: '[data-test-offensiveSecurity-findingDetail-signature]',
-  title: '[data-test-offensiveSecurity-findingDetail-title]',
-  posture: '[data-test-offensiveSecurity-findingDetail-posture]',
   lede: '[data-test-offensiveSecurity-findingDetail-lede]',
+  checks: '[data-test-offensiveSecurity-findingDetail-checks]',
+  check: '[data-test-offensiveSecurity-findingDetail-heroFinding]',
+  checkName: '[data-test-offensiveSecurity-findingDetail-checkName]',
+  checkPosture: '[data-test-offensiveSecurity-findingDetail-checkPosture]',
   explanation: '[data-test-offensiveSecurity-findingDetail-explanation]',
+  checksBack: '[data-test-offensiveSecurity-findingDetail-checksBack]',
+  checksForward: '[data-test-offensiveSecurity-findingDetail-checksForward]',
 };
+
+const BYPASS_LEDE =
+  'Bypassed by a protection function disabled; the app went on past this check.';
+
+const withPresentation = (presentation) => ({ detail: { presentation } });
 
 // ─── Template ──────────────────────────────────────────────────────────────────
 
 const TEMPLATE = hbs`
-  <OffensiveSecurity::FindingDetail::Hero
-    @finding={{this.finding}}
-    @ledeDescription={{this.ledeDescription}}
-    @explanation={{this.explanation}}
-  />
+  <OffensiveSecurity::FindingDetail::Hero @findings={{this.findings}} />
 `;
 
 // ─── Test suite ────────────────────────────────────────────────────────────────
@@ -40,152 +43,179 @@ module(
       const store = this.owner.lookup('service:store');
 
       this.pushFinding = (attrs) => {
-        const record = this.server.create('offsec-finding', attrs);
+        const record = this.server.create('offsec-finding', {
+          rationale: '',
+          ...attrs,
+        });
 
         return store.push(store.normalize('offsec-finding', record.toJSON()));
       };
 
-      this.setProperties({
-        finding: this.pushFinding({ outcome: 'bypassed' }),
-        ledeDescription: '',
-      });
+      this.showFindings = (...attrsList) => {
+        this.set('findings', attrsList.map(this.pushFinding));
+      };
+
+      this.showFindings({ outcome: 'bypassed' });
     });
 
-    // ─── Heading ───────────────────────────────────────────────────────────────
+    // ─── Cards ─────────────────────────────────────────────────────────────────
 
-    test('it renders the signature and the finding name', async function (assert) {
-      await render(TEMPLATE);
-
-      assert
-        .dom(SELECTORS.kicker)
-        .containsText(t('offensiveSecurity.signature'));
-      assert.dom(SELECTORS.signature).hasText(this.finding.signatureId);
-      assert.dom(SELECTORS.title).hasText(this.finding.name);
-    });
-
-    // ─── Posture pill ──────────────────────────────────────────────────────────
-
-    test.each(
-      'the posture pill names the decided posture',
-      [
-        [{ outcome: 'bypassed' }, 'offensiveSecurity.bypassed'],
-        [
-          { outcome: 'resisted' },
-          'offensiveSecurity.findingDetail.statusResisted',
-        ],
-        [
-          {
-            outcome: 'not_attempted',
-            triggered: true,
-            posture: 'reaction_cut',
-          },
-          'offensiveSecurity.outcome.neutralized',
-        ],
-        [
-          { outcome: 'bypassed', posture: 'bypassed_inferred' },
-          'offensiveSecurity.outcome.neutralized',
-        ],
-        [
-          { outcome: 'bypassed', posture: 'bypassed' },
-          'offensiveSecurity.bypassed',
-        ],
-        [
-          {
-            outcome: 'not_attempted',
-            triggered: true,
-            posture: 'not_enforced',
-          },
-          'offensiveSecurity.outcome.not_enforced',
-        ],
-        [
-          { outcome: 'not_attempted', triggered: true },
-          'offensiveSecurity.outcome.triggered',
-        ],
-        [
-          {
-            outcome: 'not_attempted',
-            triggered: true,
-            posture: 'active_untested',
-          },
-          'offensiveSecurity.outcome.triggered',
-        ],
-        [
-          { outcome: 'not_attempted', triggered: false },
-          'offensiveSecurity.notTriggered',
-        ],
-        [
-          { outcome: '', triggered: false },
-          'offensiveSecurity.findingDetail.detected',
-        ],
-      ],
-      async function (assert, [attrs, key]) {
-        this.set('finding', this.pushFinding(attrs));
-
-        await render(TEMPLATE);
-
-        assert.dom(SELECTORS.posture).exists({ count: 1 });
-        assert.dom(`${SELECTORS.heading} ${SELECTORS.posture}`).hasText(t(key));
-      }
-    );
-
-    test('the posture pill shows the raw outcome when no posture applies', async function (assert) {
-      this.set(
-        'finding',
-        this.pushFinding({ outcome: 'error', triggered: false })
+    test('it shows each check as its own card with its signature', async function (assert) {
+      this.showFindings(
+        { signature_id: 'ios-jailbreak-block', outcome: 'bypassed' },
+        { signature_id: 'ios-jailbreak-probe', outcome: 'bypassed' }
       );
 
       await render(TEMPLATE);
 
-      assert.dom(SELECTORS.posture).hasText('error');
+      const checks = findAll(`${SELECTORS.checks} ${SELECTORS.check}`);
+
+      assert.strictEqual(checks.length, 2);
+      assert.dom(SELECTORS.signature, checks[0]).hasText('ios-jailbreak-block');
+      assert.dom(SELECTORS.signature, checks[1]).hasText('ios-jailbreak-probe');
     });
 
-    test('a hold deduced rather than watched shows only the resisted pill', async function (assert) {
-      this.set(
-        'finding',
-        this.pushFinding({ outcome: 'resisted', posture: 'held_inferred' })
+    // ─── Posture ───────────────────────────────────────────────────────────────
+
+    test('only a check whose posture differs from the first shows a pill', async function (assert) {
+      this.showFindings(
+        { outcome: 'bypassed', posture: 'bypassed' },
+        { outcome: 'resisted', posture: 'held' }
       );
 
       await render(TEMPLATE);
 
-      assert.dom(SELECTORS.posture).exists({ count: 1 });
+      const checks = findAll(SELECTORS.check);
+
+      assert.dom(SELECTORS.checkPosture).exists({ count: 1 });
+      assert.dom(SELECTORS.checkPosture, checks[0]).doesNotExist();
+
       assert
-        .dom(SELECTORS.posture)
+        .dom(SELECTORS.checkPosture, checks[1])
         .hasText(t('offensiveSecurity.findingDetail.statusResisted'));
     });
 
     // ─── Lede ──────────────────────────────────────────────────────────────────
 
-    test('it shows the lede when given', async function (assert) {
-      this.set(
-        'ledeDescription',
-        'Defeated at runtime. Build.TAGS returns release-keys.'
-      );
-
-      await render(TEMPLATE);
-
-      assert
-        .dom(SELECTORS.lede)
-        .hasText('Defeated at runtime. Build.TAGS returns release-keys.');
-    });
-
-    test('it hides the lede when absent', async function (assert) {
-      await render(TEMPLATE);
-
-      assert.dom(SELECTORS.lede).doesNotExist();
-    });
-
-    test('it explains the protection under the lede when told what it does', async function (assert) {
-      this.setProperties({
-        finding: this.server.create('offsec-finding', { outcome: 'bypassed' }),
-        ledeDescription: 'Bypassed by a hardware-breakpoint hold.',
-        explanation: 'The protection ends the app itself when a check fails.',
+    test('it shows the presentation summary as the lede over the rationale', async function (assert) {
+      this.showFindings({
+        rationale: 'Rationale text.',
+        ...withPresentation({ summary: BYPASS_LEDE }),
       });
 
       await render(TEMPLATE);
 
+      assert.dom(SELECTORS.lede).hasText(BYPASS_LEDE);
+    });
+
+    test('it falls back to the rationale for the lede', async function (assert) {
+      this.showFindings({ rationale: 'Rationale text.' });
+
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.lede).hasText('Rationale text.');
+    });
+
+    test('it hides the lede and the explanation when the finding has neither', async function (assert) {
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.lede).doesNotExist();
+      assert.dom(SELECTORS.explanation).doesNotExist();
+    });
+
+    test('each check shows its own lede in its card and the header shows none', async function (assert) {
+      this.showFindings(withPresentation({ summary: BYPASS_LEDE }), {
+        rationale: 'Reads build tags to spot a rooted build.',
+      });
+
+      await render(TEMPLATE);
+
+      const checks = findAll(SELECTORS.check);
+
+      assert.dom(SELECTORS.lede).exists({ count: 2 });
+      assert.dom(SELECTORS.lede, checks[0]).hasText(BYPASS_LEDE);
+
       assert
-        .dom(SELECTORS.explanation)
-        .hasText('The protection ends the app itself when a check fails.');
+        .dom(SELECTORS.lede, checks[1])
+        .hasText('Reads build tags to spot a rooted build.');
+    });
+
+    // ─── Checks ────────────────────────────────────────────────────────────────
+
+    test('it lists every finding of the protection as a check, in order, with what it does', async function (assert) {
+      this.showFindings(
+        {
+          name: 'jailbreak block reaction',
+          ...withPresentation({
+            explanation:
+              'When the app decides the device is jailbroken, it shows a screen that stops the user.',
+          }),
+        },
+        {
+          name: 'jailbreak file/path detection (15 checks)',
+          ...withPresentation({
+            explanation:
+              'The app looks for signs of a jailbroken device, such as the files and tools a jailbreak installs.',
+          }),
+        }
+      );
+
+      await render(TEMPLATE);
+
+      const checks = findAll(SELECTORS.check);
+
+      assert.strictEqual(checks.length, 2);
+
+      assert
+        .dom(SELECTORS.checkName, checks[0])
+        .hasText('jailbreak block reaction');
+
+      assert
+        .dom(SELECTORS.explanation, checks[0])
+        .hasText(
+          'When the app decides the device is jailbroken, it shows a screen that stops the user.'
+        );
+
+      assert
+        .dom(SELECTORS.checkName, checks[1])
+        .hasText('jailbreak file/path detection (15 checks)');
+
+      assert
+        .dom(SELECTORS.explanation, checks[1])
+        .hasText(
+          'The app looks for signs of a jailbroken device, such as the files and tools a jailbreak installs.'
+        );
+    });
+
+    // ─── Scrolling ─────────────────────────────────────────────────────────────
+
+    test('a lone check fills the row and shows no scroll arrows', async function (assert) {
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.check).exists({ count: 1 });
+      assert.dom(SELECTORS.checksBack).doesNotExist();
+      assert.dom(SELECTORS.checksForward).doesNotExist();
+    });
+
+    test('more checks than fit show an arrow toward the hidden ones', async function (assert) {
+      this.showFindings(
+        { name: 'Build tags and system properties' },
+        { name: 'Native libc path/exec probes' },
+        { name: '/proc scanning' }
+      );
+
+      await render(TEMPLATE);
+
+      await waitUntil(() => findAll(SELECTORS.checksForward).length > 0);
+
+      assert.dom(SELECTORS.check).exists({ count: 3 });
+      assert.dom(SELECTORS.checksBack).doesNotExist();
+      assert.dom(SELECTORS.checksForward).hasAria('label', t('next'));
+
+      await click(SELECTORS.checksForward);
+      await waitUntil(() => findAll(SELECTORS.checksBack).length > 0);
+
+      assert.dom(SELECTORS.checksBack).hasAria('label', t('previous'));
     });
   }
 );

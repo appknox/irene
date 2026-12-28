@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 
-export type OutcomeTone = 'bad' | 'ok' | 'neutral';
+export type OutcomeTone = 'bad' | 'ok' | 'neutral' | 'neutralized';
 
 export interface OffensiveSecurityScanResultsSummaryCardOutcomeGroupSignature {
   Args: {

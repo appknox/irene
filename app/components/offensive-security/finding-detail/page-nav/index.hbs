@@ -1,0 +1,36 @@
+<AkStack
+  @direction='row'
+  @justifyContent='space-between'
+  @alignItems='center'
+  @width='full'
+  local-class='page-nav'
+  data-test-offensiveSecurity-findingDetail-pageNav
+>
+  <AkBreadcrumbs::AutoTrail
+    aria-label={{t 'offensiveSecurity.findingDetail.breadcrumb'}}
+  />
+
+  <AkStack @alignItems='center' @spacing='1.5'>
+    {{#if @lead}}
+      <OffensiveSecurity::FindingDetail::PosturePill
+        @finding={{@lead}}
+        data-test-offensiveSecurity-findingDetail-pageNav-posture
+      />
+    {{/if}}
+
+    {{#if this.hasManyPages}}
+      <div data-test-offensiveSecurity-findingDetail-pageNav-pager>
+        <OffensiveSecurity::ScanResults::GoalVerdictView::Pager
+          @current={{@position}}
+          @total={{@total}}
+          @previousLabel={{t 'offensiveSecurity.previousFinding'}}
+          @nextLabel={{t 'offensiveSecurity.nextFinding'}}
+          @singleLabel=''
+          @alwaysShow={{true}}
+          @onPrevious={{@onPrevious}}
+          @onNext={{@onNext}}
+        />
+      </div>
+    {{/if}}
+  </AkStack>
+</AkStack>

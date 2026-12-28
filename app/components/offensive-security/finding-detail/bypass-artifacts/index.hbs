@@ -1,0 +1,55 @@
+{{#if this.hasArtifacts}}
+  <OffensiveSecurity::FindingDetail::Card
+    @title={{t 'offensiveSecurity.findingDetail.bypassArtifacts'}}
+    @testKey='bypassArtifacts'
+  >
+    <:glyph><AkIcon @iconName='hexagon-outline' @size='small' /></:glyph>
+    <:actions>
+      {{#if this.hasPatchedApk}}
+        <AkButton
+          @variant='outlined'
+          @disabled={{this.downloadPatchedApk.isRunning}}
+          local-class='download-apk-btn'
+          title={{t
+            'offensiveSecurity.findingDetail.downloadFile'
+            name=this.patchedApkName
+          }}
+          {{on 'click' this.handleApkDownload}}
+          data-test-offensiveSecurity-findingDetail-downloadApk
+        >
+          <:leftIcon>
+            <AkIcon @iconName='download' @size='small' />
+          </:leftIcon>
+
+          <:default>
+            {{#if this.downloadPatchedApk.isRunning}}
+              {{t 'offensiveSecurity.findingDetail.preparing'}}
+            {{else}}
+              {{t 'offensiveSecurity.findingDetail.downloadPatchedApk'}}
+            {{/if}}
+          </:default>
+        </AkButton>
+      {{/if}}
+    </:actions>
+
+    <:default>
+      {{#if this.smaliPatch}}
+        <OffensiveSecurity::FindingDetail::EvidenceItem
+          @name={{this.smaliPatchPath}}
+          @code={{this.smaliPatchText}}
+        />
+      {{else if this.hasPatchedApk}}
+        <div
+          class='offsec-prose'
+          local-class='empty-msg'
+          data-test-offensiveSecurity-findingDetail-patchedApkAvailable
+        >
+          {{t
+            'offensiveSecurity.findingDetail.patchedApkAvailable'
+            name=this.patchedApkName
+          }}
+        </div>
+      {{/if}}
+    </:default>
+  </OffensiveSecurity::FindingDetail::Card>
+{{/if}}

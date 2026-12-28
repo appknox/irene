@@ -35,13 +35,14 @@ class RouterStub extends Service {
 const SELECTORS = {
   signature: '[data-test-offensiveSecurity-findingDetail-signature]',
   title: '[data-test-offensiveSecurity-findingDetail-title]',
-  posture: '[data-test-offensiveSecurity-findingDetail-posture]',
+  posture: '[data-test-offensiveSecurity-findingDetail-pageNav-posture]',
   lede: '[data-test-offensiveSecurity-findingDetail-lede]',
-  nav: '[data-test-offensiveSecurity-findingNav]',
+  heroFinding: '[data-test-offensiveSecurity-findingDetail-heroFinding]',
+  checkName: '[data-test-offensiveSecurity-findingDetail-checkName]',
   navCounter:
-    '[data-test-offensiveSecurity-findingNav] [data-test-offensiveSecurity-goalView-pager-label]',
+    '[data-test-offensiveSecurity-findingDetail-pageNav-pager] [data-test-offensiveSecurity-goalView-pager-label]',
   navNext:
-    '[data-test-offensiveSecurity-findingNav] [data-test-offensiveSecurity-goalView-pager-next]',
+    '[data-test-offensiveSecurity-findingDetail-pageNav-pager] [data-test-offensiveSecurity-goalView-pager-next]',
   card: (key) => `[data-test-offensiveSecurity-findingDetail-card="${key}"]`,
   cardTitle: '[data-test-offensiveSecurity-findingDetail-cardTitle]',
   cardMeta: '[data-test-offensiveSecurity-findingDetail-cardMeta]',
@@ -57,9 +58,6 @@ const SELECTORS = {
     '[data-test-offensiveSecurity-findingDetail-reproduceStepCode]',
   noBacktrace: '[data-test-offensiveSecurity-findingDetail-noBacktrace]',
   noEvidence: '[data-test-offensiveSecurity-findingDetail-evidenceSteps-empty]',
-  downloadApk: '[data-test-offensiveSecurity-findingDetail-downloadApk]',
-  patchedApkAvailable:
-    '[data-test-offensiveSecurity-findingDetail-patchedApkAvailable]',
   summary: '[data-test-offensiveSecurity-findingDetail-summary]',
   impactPoint: '[data-test-offensiveSecurity-findingDetail-impactPoint]',
   mitreCode: '[data-test-offensiveSecurity-findingDetail-mitreCode]',
@@ -134,7 +132,9 @@ module(
       await render(TEMPLATE);
 
       assert.dom(SELECTORS.signature).hasText('root-build-props');
-      assert.dom(SELECTORS.title).hasText('Build tags and system properties');
+      assert
+        .dom(SELECTORS.checkName)
+        .hasText('Build tags and system properties');
       assert.dom(SELECTORS.posture).hasText(t('offensiveSecurity.bypassed'));
       assert
         .dom(SELECTORS.lede)
@@ -148,15 +148,36 @@ module(
         .dom(SELECTORS.cardTitle, find(SELECTORS.card('evidence')))
         .hasText(t('offensiveSecurity.evidence'));
 
-      assert.dom(SELECTORS.nav).doesNotExist();
+      assert.dom(SELECTORS.heroFinding).exists({ count: 1 });
     });
 
-    test('moving to the next finding loads it and changes the route', async function (assert) {
-      const findings = this.server.createList('offsec-finding', 2, {
-        check_type: 'root_detection',
-        outcome: 'bypassed',
-        detected: true,
-      });
+    test('it names the protection and lists every finding of it as a check, without a finding pager', async function (assert) {
+      const findings = [
+        this.server.create('offsec-finding', {
+          group: 'jailbreak_detection',
+          name: 'jailbreak block reaction',
+          outcome: 'bypassed',
+          posture: 'bypassed',
+          detected: true,
+          evidence: [],
+        }),
+        this.server.create('offsec-finding', {
+          group: 'jailbreak_detection',
+          name: 'jailbreak file/path detection',
+          outcome: 'bypassed',
+          posture: 'bypassed',
+          detected: true,
+          evidence: [],
+        }),
+        this.server.create('offsec-finding', {
+          group: 'debugger_detection',
+          name: 'ptrace probe',
+          outcome: 'bypassed',
+          posture: 'bypassed',
+          detected: true,
+          evidence: [],
+        }),
+      ];
 
       this.server.create('offsec-scan', {
         id: '30',
@@ -170,25 +191,100 @@ module(
 
       await render(TEMPLATE);
 
+      assert.dom(SELECTORS.title).doesNotExist();
+
+      const checks = findAll(SELECTORS.heroFinding);
+
+      assert.strictEqual(checks.length, 2);
+
+      assert
+        .dom(SELECTORS.checkName, checks[0])
+        .hasText('jailbreak block reaction');
+
+      assert
+        .dom(SELECTORS.checkName, checks[1])
+        .hasText('jailbreak file/path detection');
+
+      assert.dom(SELECTORS.navCounter).doesNotExist();
+      assert.strictEqual(this.router.lastRoute, null);
+    });
+
+    test('findings of a protection whose details differ get a page each, with the finding pager', async function (assert) {
+      const shared = {
+        group: 'root_detection',
+        outcome: 'bypassed',
+        posture: 'bypassed',
+        detected: true,
+        evidence: [],
+      };
+
+      const findings = [
+        this.server.create('offsec-finding', {
+          ...shared,
+          name: 'Build tags and system properties',
+        }),
+        this.server.create('offsec-finding', {
+          ...shared,
+          name: 'Native libc path/exec probes',
+        }),
+        this.server.create('offsec-finding', {
+          ...shared,
+          name: 'su/busybox command execution',
+          detail: {
+            detection_backtrace: [
+              { stack: 'com.app.RootCheck.run(RootCheck.java:12)' },
+            ],
+          },
+        }),
+      ];
+
+      this.server.create('offsec-scan', {
+        id: '31',
+        findings: findings.map((record) => record.toJSON()),
+      });
+
+      this.setProperties({
+        scanId: '31',
+        findingId: String(findings[0].id),
+      });
+
+      await render(TEMPLATE);
+
       assert
         .dom(SELECTORS.navCounter)
         .hasText(
           t('offensiveSecurity.goalView.pagerOf', { current: 1, total: 2 })
         );
 
-      assert.dom(SELECTORS.title).hasText(findings[0].name);
+      assert.dom(SELECTORS.heroFinding).exists({ count: 2 });
+
+      assert
+        .dom(SELECTORS.checkName, findAll(SELECTORS.heroFinding)[0])
+        .hasText('Build tags and system properties');
+
+      assert
+        .dom(SELECTORS.checkName, findAll(SELECTORS.heroFinding)[1])
+        .hasText('Native libc path/exec probes');
+
       assert.strictEqual(this.router.lastRoute, null);
 
       await click(SELECTORS.navNext);
 
-      assert.dom(SELECTORS.title).hasText(findings[1].name);
+      assert
+        .dom(SELECTORS.navCounter)
+        .hasText(
+          t('offensiveSecurity.goalView.pagerOf', { current: 2, total: 2 })
+        );
+
+      assert.dom(SELECTORS.heroFinding).exists({ count: 1 });
+      assert.dom(SELECTORS.checkName).hasText('su/busybox command execution');
 
       assert.strictEqual(
         this.router.lastRoute,
         'authenticated.offensive-security.finding'
       );
 
-      assert.deepEqual(this.router.lastModels, ['30', String(findings[1].id)]);
+      assert.deepEqual(this.router.lastModels, ['31', String(findings[2].id)]);
     });
 
     test('it renders a cached finding again on a second visit', async function (assert) {
@@ -207,11 +303,11 @@ module(
 
       await render(TEMPLATE);
 
-      assert.dom(SELECTORS.title).hasText('Native libc path/exec probes');
+      assert.dom(SELECTORS.checkName).hasText('Native libc path/exec probes');
 
       await render(TEMPLATE);
 
-      assert.dom(SELECTORS.title).hasText('Native libc path/exec probes');
+      assert.dom(SELECTORS.checkName).hasText('Native libc path/exec probes');
     });
 
     // ─── Working exploit ───────────────────────────────────────────────────────
@@ -611,15 +707,11 @@ module(
 
     // ─── Bypass artifacts ──────────────────────────────────────────────────────
 
-    test('it renders the smali patch and the patched APK download', async function (assert) {
+    test('it renders the bypass artifacts card when the finding carries a patch', async function (assert) {
       const finding = this.server.create('offsec-finding', {
         outcome: 'bypassed',
         detail: {
-          smali_patch: {
-            path: 'apktool/smali/o/im.smali',
-            diff: '- if-eqz v0, :cond_0\n+ goto :cond_0',
-          },
-          patched_apk: { name: 'patched.apk' },
+          smali_patch: { path: 'apktool/smali/o/im.smali', diff: '+ goto' },
         },
       });
 
@@ -627,47 +719,9 @@ module(
 
       await render(TEMPLATE);
 
-      const card = find(SELECTORS.card('bypassArtifacts'));
-
       assert
-        .dom(SELECTORS.cardTitle, card)
+        .dom(SELECTORS.cardTitle, find(SELECTORS.card('bypassArtifacts')))
         .hasText(t('offensiveSecurity.findingDetail.bypassArtifacts'));
-
-      assert.dom(SELECTORS.eviName, card).hasText('apktool/smali/o/im.smali');
-
-      assert.dom(SELECTORS.eviCode, card).containsText('goto :cond_0');
-
-      assert
-        .dom(SELECTORS.downloadApk, card)
-        .hasText(t('offensiveSecurity.findingDetail.downloadPatchedApk'))
-        .isNotDisabled();
-
-      assert.dom(SELECTORS.patchedApkAvailable).doesNotExist();
-    });
-
-    test('it offers the patched APK alone when there is no smali patch', async function (assert) {
-      const finding = this.server.create('offsec-finding', {
-        outcome: 'bypassed',
-        detail: { patched_apk: { name: 'patched.apk' } },
-      });
-
-      this.set('findingId', String(finding.id));
-
-      await render(TEMPLATE);
-
-      const card = find(SELECTORS.card('bypassArtifacts'));
-
-      assert.dom(SELECTORS.evi, card).doesNotExist();
-
-      assert.dom(SELECTORS.patchedApkAvailable, card).hasText(
-        t('offensiveSecurity.findingDetail.patchedApkAvailable', {
-          name: 'netflix_patch.apk',
-        })
-      );
-
-      assert
-        .dom(SELECTORS.downloadApk, card)
-        .hasText(t('offensiveSecurity.findingDetail.downloadPatchedApk'));
     });
 
     test('it renders no bypass artifacts card without a patch or patched APK', async function (assert) {

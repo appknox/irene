@@ -5,10 +5,14 @@ import { tracked } from '@glimmer/tracking';
 import type { OffsecFindingEvidence } from 'irene/models/offsec-finding';
 
 export interface OffensiveSecurityFindingDetailEvidenceStepsSignature {
+  Element: HTMLElement;
   Args: {
     evidence: OffsecFindingEvidence[];
     /** The step whose screen the run chose as proof. */
     proofEvidenceId?: string | null;
+  };
+  Blocks: {
+    default: [];
   };
 }
 

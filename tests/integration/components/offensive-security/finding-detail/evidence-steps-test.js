@@ -1,7 +1,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { setupIntl, t } from 'ember-intl/test-support';
-import { click, render, settled } from '@ember/test-helpers';
+import { click, find, render, settled } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
 // ─── Selectors ─────────────────────────────────────────────────────────────────
@@ -9,6 +9,11 @@ import { hbs } from 'ember-cli-htmlbars';
 const NAV = '[data-test-offensiveSecurity-findingDetail-evidenceSteps-nav]';
 
 const SELECTORS = {
+  card: '[data-test-offensiveSecurity-findingDetail-card="evidence"]',
+  cardTitle: '[data-test-offensiveSecurity-findingDetail-cardTitle]',
+  cardMeta: '[data-test-offensiveSecurity-findingDetail-cardMeta]',
+  cardHeaderNav: `[data-test-offensiveSecurity-findingDetail-cardMeta] + ${NAV}`,
+  note: '[data-test-findingDetailEvidenceStepsTest-note]',
   steps: '[data-test-offensiveSecurity-findingDetail-evidenceSteps]',
   empty: '[data-test-offensiveSecurity-findingDetail-evidenceSteps-empty]',
   nav: NAV,
@@ -82,6 +87,12 @@ const TEMPLATE = hbs`
   />
 `;
 
+const TEMPLATE_WITH_NOTE = hbs`
+  <OffensiveSecurity::FindingDetail::EvidenceSteps @evidence={{this.evidence}}>
+    <p data-test-findingDetailEvidenceStepsTest-note>Run note</p>
+  </OffensiveSecurity::FindingDetail::EvidenceSteps>
+`;
+
 // ─── Test suite ────────────────────────────────────────────────────────────────
 
 module(
@@ -92,6 +103,32 @@ module(
 
     hooks.beforeEach(function () {
       this.setProperties({ evidence: STEPS, proofEvidenceId: null });
+    });
+
+    // ─── Card ──────────────────────────────────────────────────────────────────
+
+    test('it renders the evidence card with the run count and the pager after it in the header', async function (assert) {
+      await render(TEMPLATE);
+
+      assert.dom(SELECTORS.card).exists({ count: 1 });
+
+      assert
+        .dom(SELECTORS.cardTitle, find(SELECTORS.card))
+        .hasText(t('offensiveSecurity.evidence'));
+
+      assert
+        .dom(SELECTORS.cardMeta)
+        .hasText(t('offensiveSecurity.verifierRunsCount', { count: 3 }));
+
+      assert.dom(SELECTORS.cardHeaderNav).exists({ count: 1 });
+      assert.dom(SELECTORS.pagerLabel).hasText(pagerOf(1, 3));
+    });
+
+    test('it shows what it is given above the steps', async function (assert) {
+      await render(TEMPLATE_WITH_NOTE);
+
+      assert.dom(`${SELECTORS.card} ${SELECTORS.note}`).hasText('Run note');
+      assert.dom(SELECTORS.steps).exists();
     });
 
     // ─── Empty and single ──────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 
 export interface OffensiveSecurityFindingDetailEvidenceItemSignature {
+  Element: HTMLDivElement;
   Args: {
     identifier?: string;
     name?: string;
@@ -11,8 +12,6 @@ export interface OffensiveSecurityFindingDetailEvidenceItemSignature {
   };
   Blocks: {
     default: [];
-    /** Controls at the end of the header row, such as a pager. */
-    actions: [];
   };
 }
 

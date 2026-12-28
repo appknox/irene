@@ -889,7 +889,6 @@
     "allTargetsSubtitle": "Every build the offensive-security agents have attacked, with the outcome of each assessment.",
     "previousFinding": "Previous Finding",
     "nextFinding": "Next Finding",
-    "signature": "Signature",
     "notTriggered": "Not triggered",
     "triggeredChecksCount": "{count, plural, one {# triggered check} other {# triggered checks}}",
     "staticEvidenceCount": "{count} from static analysis",

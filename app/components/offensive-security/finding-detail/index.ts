@@ -8,6 +8,8 @@ import type IntlService from 'ember-intl/services/intl';
 import type RouterService from '@ember/routing/router-service';
 
 import parseError from 'irene/utils/parse-error';
+import { findProtection } from 'irene/utils/offsec-protection-posture';
+import { pageFindingsByContent } from 'irene/utils/offsec-finding-content';
 import { parseOffsecStack } from 'irene/utils/offsec-backtrace';
 import type OffsecFindingModel from 'irene/models/offsec-finding';
 import type {
@@ -42,8 +44,6 @@ interface PresentationExploit {
 }
 
 interface FindingPresentation {
-  summary?: string;
-  explanation?: string;
   detected?: PresentationPanel | null;
   exploit?: PresentationExploit | null;
   reproduce?: string[];
@@ -64,10 +64,11 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
   @service declare intl: IntlService;
   @service declare router: RouterService;
   @service('browser/window') declare window: Window;
-  @service('browser/document') declare document: Document;
   @service('notifications') declare notify: NotificationService;
 
   @tracked finding: OffsecFindingModel | null = null;
+  // The opened finding and the rest of its protection, worst first as the protection list orders them.
+  @tracked groupFindings: OffsecFindingModel[] = [];
   @tracked scan: OffsecScanModel | null = null;
   // The exploit script read from the scan artifact the exploit names.
   @tracked artifactScript = '';
@@ -325,6 +326,32 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     return raw && typeof raw === 'object' ? (raw as FindingPresentation) : null;
   }
 
+  // Findings of the protection that show the same page body share a page; the rest are paged.
+  get pages(): OffsecFindingModel[][] {
+    return pageFindingsByContent(this.groupFindings);
+  }
+
+  get pageIndex(): number {
+    const id = String(this.finding?.id ?? '');
+
+    return this.pages.findIndex((page) =>
+      page.some((finding) => String(finding.id) === id)
+    );
+  }
+
+  get pagePosition(): number {
+    return this.pageIndex + 1;
+  }
+
+  get pageFindings(): OffsecFindingModel[] {
+    return this.pages[this.pageIndex] ?? (this.finding ? [this.finding] : []);
+  }
+
+  // The page's worst finding, whose posture the page shows beside the pager.
+  get pageLead(): OffsecFindingModel | undefined {
+    return this.pageFindings[0];
+  }
+
   get presentationExploit(): PresentationExploit | null {
     return this.presentation?.exploit ?? null;
   }
@@ -339,10 +366,6 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
 
   get detectedPanel(): PresentationPanel | null {
     return this.presentation?.detected ?? null;
-  }
-
-  get explanation(): string {
-    return this.presentation?.explanation ?? '';
   }
 
   sectionNote = (key: string): string => {
@@ -364,83 +387,6 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
 
   get hasBacktrace() {
     return this.detectionBacktrace.length > 0;
-  }
-
-  get smaliPatch(): Record<string, unknown> | null {
-    const raw = this.finding?.detail?.['smali_patch'];
-
-    return raw && typeof raw === 'object'
-      ? (raw as Record<string, unknown>)
-      : null;
-  }
-
-  get smaliPatchText(): string {
-    const patch = this.smaliPatch;
-    const diff = patch?.['diff'] ?? patch?.['new_body'];
-
-    return typeof diff === 'string' ? diff : '';
-  }
-
-  get smaliPatchPath(): string {
-    const path = this.smaliPatch?.['path'];
-
-    return typeof path === 'string' ? path : '';
-  }
-
-  get patchedApkServerName(): string {
-    const raw = this.finding?.detail?.['patched_apk'];
-    const name =
-      raw && typeof raw === 'object'
-        ? (raw as Record<string, unknown>)['name']
-        : undefined;
-
-    return typeof name === 'string' && name ? name : 'patched.apk';
-  }
-
-  get patchedApkBaseName(): string {
-    let candidate =
-      this.scan?.appName ||
-      this.scan?.displayName ||
-      this.scan?.fileName ||
-      this.targetPackage ||
-      '';
-
-    if (!candidate && this.scanName && !this.scanName.startsWith('Scan')) {
-      candidate = this.scanName;
-    }
-
-    if (!candidate) {
-      return '';
-    }
-
-    const clean = candidate.replace(/\.(apk|ipa|aab|zip)$/i, '');
-
-    return clean
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_+/, '')
-      .replace(/_+$/, '');
-  }
-
-  get patchedApkName(): string {
-    const base = this.patchedApkBaseName;
-    if (base) {
-      return `${base}_patch.apk`;
-    }
-
-    const serverName = this.patchedApkServerName;
-    if (serverName && serverName !== 'patched.apk') {
-      return serverName;
-    }
-
-    return 'patch.apk';
-  }
-
-  get hasPatchedApk() {
-    const raw = this.finding?.detail?.['patched_apk'];
-
-    return Boolean(raw) && Boolean(this.scanId);
   }
 
   get reproduceSteps(): ReproduceStep[] {
@@ -471,18 +417,6 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
         text: this.intl.t('offensiveSecurity.findingDetail.reproduceConfirm'),
       },
     ];
-  }
-
-  get ledeDescription(): string {
-    if (this.presentation?.summary) {
-      return this.presentation.summary;
-    }
-
-    if (this.finding?.rationale) {
-      return this.finding.rationale;
-    }
-
-    return '';
   }
 
   get rawImpact(): unknown {
@@ -619,55 +553,60 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     );
   }
 
-  get scanName(): string {
+  async findFinding(
+    findingId: string,
+    reload = false
+  ): Promise<OffsecFindingModel> {
+    const cached = reload
+      ? null
+      : (this.store.peekRecord(
+          'offsec-finding',
+          findingId
+        ) as OffsecFindingModel | null);
+
     return (
-      this.scan?.displayName || (this.scanId ? `Scan ${this.scanId}` : 'Scan')
+      cached ??
+      ((await this.store.findRecord(
+        'offsec-finding',
+        findingId,
+        reload ? { reload: true } : undefined
+      )) as OffsecFindingModel)
     );
   }
 
-  async triggerFileDownload(url: string, fileName: string): Promise<void> {
-    try {
-      const response = await fetch(url);
-      if (response.ok) {
-        const blob = await response.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        const link = this.document.createElement('a');
-        link.style.display = 'none';
-        link.href = blobUrl;
-        link.download = fileName;
-        this.document.body.appendChild(link);
-        link.click();
-        setTimeout(() => {
-          link.remove();
-          URL.revokeObjectURL(blobUrl);
-        }, 100);
+  // Ids of every finding in the protection the opened finding belongs to; just its own when the scan doesn't list it.
+  protectionFindingIds(findingId: string): string[] {
+    const group = findProtection(this.scan?.findingList ?? [], findingId);
 
-        return;
-      }
-    } catch {
-      // Direct fetch failed (e.g. CORS restriction)
+    return group ? group.findings.map((f) => String(f.id)) : [findingId];
+  }
+
+  // Shows the page's first finding in place and points the url at it; its siblings are loaded already.
+  showPage(index: number): void {
+    const target = this.pages[index]?.[0];
+
+    if (!target || !this.scanId) {
+      return;
     }
 
-    const link = this.document.createElement('a');
-    link.style.display = 'none';
-    link.href = url;
-    link.download = fileName;
-    link.rel = 'noopener noreferrer';
-    this.document.body.appendChild(link);
-    link.click();
-    setTimeout(() => {
-      link.remove();
-    }, 100);
+    this.finding = target;
+    this.loadExploitScript.perform();
+
+    this.router.transitionTo(
+      'authenticated.offensive-security.finding',
+      this.scanId,
+      String(target.id)
+    );
   }
 
   @action
-  triggerApkDownload(): void {
-    this.downloadPatchedApk.perform();
+  handlePreviousPage(): void {
+    this.showPage(this.pageIndex - 1);
   }
 
   @action
-  handleNavigate(findingId: string): void {
-    this.loadFinding.perform(findingId);
+  handleNextPage(): void {
+    this.showPage(this.pageIndex + 1);
   }
 
   @action
@@ -689,59 +628,6 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
       this.window.history.back();
     }
   }
-
-  downloadPatchedApk = task({ drop: true }, async () => {
-    const serverName = this.patchedApkServerName;
-    const fileName = this.patchedApkName;
-    const scanId = this.scanId;
-    if (!fileName || !scanId) {
-      return;
-    }
-    try {
-      let url: string | undefined;
-      try {
-        const adapter = this.store.adapterFor(
-          'offsec-scan'
-        ) as unknown as OffsecScanAdapter;
-        const details = await adapter.fetchArtifactDownloadUrl(
-          'offsec-scan',
-          scanId,
-          serverName,
-          fileName
-        );
-        url = details?.download_url || details?.url;
-      } catch {
-        // Fallback to embedded URL if adapter fails
-      }
-
-      if (!url) {
-        const raw = this.finding?.detail?.['patched_apk'];
-        if (raw && typeof raw === 'object') {
-          url =
-            ((raw as Record<string, unknown>)['download_url'] as string) ||
-            ((raw as Record<string, unknown>)['url'] as string);
-        }
-      }
-
-      if (!url && this.scan?.artifacts) {
-        const matched = this.scan.artifacts.find(
-          (a) =>
-            a.name === serverName ||
-            a.name === fileName ||
-            a.name === 'patched.apk'
-        );
-        url = matched?.download_url;
-      }
-
-      if (url) {
-        await this.triggerFileDownload(url, fileName);
-      } else {
-        throw new Error('No download URL returned');
-      }
-    } catch (error) {
-      this.notify?.error?.(parseError(error, this.intl.t('pleaseTryAgain')));
-    }
-  });
 
   // A finding can name its script (`frida-bypass.js`) without carrying it; the text is a run artifact.
   loadExploitScript = task({ restartable: true }, async () => {
@@ -790,22 +676,9 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
     { drop: true },
     async (findingId: string, options?: { reload?: boolean }) => {
       try {
-        const cachedFinding = !options?.reload
-          ? (this.store.peekRecord(
-              'offsec-finding',
-              findingId
-            ) as OffsecFindingModel | null)
-          : null;
+        const finding = await this.findFinding(findingId, options?.reload);
 
-        if (cachedFinding) {
-          this.finding = cachedFinding;
-        } else {
-          this.finding = (await this.store.findRecord(
-            'offsec-finding',
-            findingId,
-            options?.reload ? { reload: true } : undefined
-          )) as OffsecFindingModel;
-        }
+        this.finding = finding;
 
         if (!this.scan && this.scanId) {
           this.scan =
@@ -818,6 +691,14 @@ export default class OffensiveSecurityFindingDetailComponent extends Component<O
               this.scanId
             )) as OffsecScanModel);
         }
+
+        const siblingIds = this.protectionFindingIds(findingId);
+
+        this.groupFindings = await Promise.all(
+          siblingIds.map((id) =>
+            id === String(finding.id) ? finding : this.findFinding(id)
+          )
+        );
 
         this.loadExploitScript.perform();
       } catch (error) {

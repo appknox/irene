@@ -5,139 +5,8 @@
     --offensive-security-finding-detail-hero-background-main
   );
   box-shadow: var(--offensive-security-finding-detail-hero-box-shadow-3);
-  overflow: hidden;
-  margin-bottom: 1.5em;
-}
-
-.hero-grid {
-  display: block;
-}
-
-.hero-main {
   padding: 1.25em;
-}
-
-.hero-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75em;
-  margin-bottom: 0.375em;
-}
-
-.kicker {
-  min-width: 0;
-  font-size: 13px;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--offensive-security-finding-detail-hero-warn-dark-color);
-  margin: 0;
-}
-
-.kicker-sep {
-  margin: 0 0.25em;
-  opacity: 0.4;
-}
-
-// Signature ids are one long token; let it break rather than push the hero past a phone's edge
-.kicker-value {
-  text-transform: none;
-  overflow-wrap: anywhere;
-}
-
-.title {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--offensive-security-finding-detail-hero-text-primary-color);
-  margin: 0 0 0.4em;
-  overflow-wrap: anywhere;
-}
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 0.375em;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
-  padding: 0.28571em 0.57143em;
-  border-radius: 9999px;
-  border: 1px solid transparent;
-
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-  }
-
-  &.breach {
-    color: var(--offensive-security-finding-detail-hero-pill-breach-color);
-    border-color: var(
-      --offensive-security-finding-detail-hero-pill-breach-border
-    );
-    background-color: var(
-      --offensive-security-finding-detail-hero-pill-breach-bg
-    );
-
-    .dot {
-      background-color: var(
-        --offensive-security-finding-detail-hero-pill-breach-dot
-      );
-      box-shadow: var(
-        --offensive-security-finding-detail-hero-pill-breach-dot-shadow
-      );
-    }
-  }
-
-  &.defended {
-    color: var(--offensive-security-finding-detail-hero-pill-defended-color);
-    border-color: var(
-      --offensive-security-finding-detail-hero-pill-defended-border
-    );
-    background-color: var(
-      --offensive-security-finding-detail-hero-pill-defended-bg
-    );
-
-    .dot {
-      background-color: var(
-        --offensive-security-finding-detail-hero-pill-defended-dot
-      );
-    }
-  }
-
-  &.neutral {
-    color: var(--offensive-security-finding-detail-hero-text-secondary-color);
-    border-color: var(--offensive-security-finding-detail-hero-border-color-1);
-    background-color: var(
-      --offensive-security-finding-detail-hero-background-light
-    );
-
-    .dot {
-      background-color: var(
-        --offensive-security-finding-detail-hero-text-secondary-color
-      );
-    }
-  }
-
-  &.detected {
-    color: var(--offensive-security-finding-detail-hero-pill-detected-color);
-    border-color: var(
-      --offensive-security-finding-detail-hero-pill-detected-border
-    );
-    background-color: var(
-      --offensive-security-finding-detail-hero-pill-detected-bg
-    );
-
-    .dot {
-      background-color: var(
-        --offensive-security-finding-detail-hero-pill-detected-dot
-      );
-    }
-  }
+  margin-bottom: 1.5em;
 }
 
 .lede {
@@ -147,9 +16,96 @@
   margin: 0;
 }
 
-.lede-explain {
-  margin: 0.21429em 0 0;
-  color: var(--offensive-security-finding-detail-hero-text-secondary-color);
-  font-size: 13px;
-  line-height: 1.5;
+// Holds the arrows over the row's edges
+.checks-viewport {
+  position: relative;
+}
+
+// Shown only toward hidden cards, so the reader knows the row goes on
+.scroll-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+  background-color: var(
+    --offensive-security-finding-detail-hero-background-main
+  );
+  box-shadow: var(--offensive-security-finding-detail-hero-box-shadow-3);
+}
+
+.scroll-back {
+  left: -0.85714em;
+}
+
+.scroll-forward {
+  right: -0.85714em;
+}
+
+// Two cards in view, the rest scroll sideways; the arrows replace the hidden scrollbar
+.checks {
+  display: flex;
+  gap: 1em;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.check {
+  display: flex;
+  flex: 0 0 max(260px, calc(50% - 0.5em));
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5em;
+  min-width: 0;
+  padding: 1.25em;
+  border: 1px solid var(--offensive-security-finding-detail-hero-border-color-1);
+  border-radius: var(--offensive-security-finding-detail-hero-border-radius-8);
+  scroll-snap-align: start;
+
+  &:only-child {
+    flex-basis: 100%;
+  }
+}
+
+.check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75em;
+  width: 100%;
+}
+
+// Check names arrive in lower case from the run; only their first letter is raised
+.check-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--offensive-security-finding-detail-hero-text-primary-color);
+  overflow-wrap: anywhere;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+// Signature ids are one long token; let it break rather than push the card past a phone's edge
+.signature {
+  max-width: 100%;
+  padding: 0.28571em 0.71429em;
+  border: 1px solid var(--offensive-security-finding-detail-hero-border-color-1);
+  border-radius: 9999px;
+  background-color: var(
+    --offensive-security-finding-detail-hero-background-light
+  );
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--offensive-security-finding-detail-hero-warn-dark-color);
+  overflow-wrap: anywhere;
 }

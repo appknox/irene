@@ -2,6 +2,10 @@ import Controller from '@ember/controller';
 import { service } from '@ember/service';
 import type IntlService from 'ember-intl/services/intl';
 
+import {
+  findProtection,
+  protectionTitle,
+} from 'irene/utils/offsec-protection-posture';
 import type { AkBreadcrumbsItemProps } from 'irene/services/ak-breadcrumbs';
 import type OffsecScanModel from 'irene/models/offsec-scan';
 import type OffsecFindingModel from 'irene/models/offsec-finding';
@@ -11,12 +15,25 @@ export default class AuthenticatedOffensiveSecurityFindingController extends Con
 
   declare model: { scan: OffsecScanModel; finding: OffsecFindingModel };
 
+  // The page shows the finding's whole protection, so the crumb names the protection.
+  get findingTitle(): string {
+    const finding = this.model?.finding;
+    const group = finding
+      ? findProtection(this.model.scan?.findingList ?? [], String(finding.id))
+      : undefined;
+
+    if (group) {
+      return protectionTitle(group.key);
+    }
+
+    return finding?.name || this.intl.t('offensiveSecurity.finding');
+  }
+
   get breadcrumbs(): AkBreadcrumbsItemProps {
     const scanTitle =
       this.model?.scan?.displayName ||
       this.intl.t('offensiveSecurity.attackRun');
-    const findingTitle =
-      this.model?.finding?.name || this.intl.t('offensiveSecurity.finding');
+    const findingTitle = this.findingTitle;
     const scanId = this.model?.scan?.id;
     const findingId = this.model?.finding?.id;
 

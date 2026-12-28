@@ -1,51 +1,64 @@
-{{#if this.hasEvidence}}
-  <div
-    local-class='steps-layout'
-    {{did-update this.resetPosition @evidence}}
-    data-test-offensiveSecurity-findingDetail-evidenceSteps
-  >
-    <div local-class='steps-main'>
-      {{#if this.currentStep}}
-        <OffensiveSecurity::FindingDetail::EvidenceItem
-          @name={{this.currentStep.tool}}
-          @caption={{this.currentStep.summary}}
-          @code={{this.currentRecord}}
-          @codeMaxHeight='480px'
-        >
-          <:actions>
-            {{#if this.hasManySteps}}
-              <div data-test-offensiveSecurity-findingDetail-evidenceSteps-nav>
-                <OffensiveSecurity::ScanResults::GoalVerdictView::Pager
-                  @current={{this.currentPosition}}
-                  @total={{this.total}}
-                  @previousLabel={{t
-                    'offensiveSecurity.findingDetail.previousStep'
-                  }}
-                  @nextLabel={{t 'offensiveSecurity.findingDetail.nextStep'}}
-                  @singleLabel=''
-                  @onPrevious={{this.goToPrevious}}
-                  @onNext={{this.goToNext}}
-                />
-              </div>
-            {{/if}}
-          </:actions>
-        </OffensiveSecurity::FindingDetail::EvidenceItem>
-      {{/if}}
-    </div>
+<OffensiveSecurity::FindingDetail::Card
+  @title={{t 'offensiveSecurity.evidence'}}
+  @meta={{t 'offensiveSecurity.verifierRunsCount' count=this.total}}
+  @testKey='evidence'
+>
+  <:glyph><AkIcon @iconName='check' @size='small' /></:glyph>
 
-    {{#if this.hasProofScreen}}
-      <OffensiveSecurity::FindingDetail::EvidenceSteps::ProofScreens
-        @proofImage={{this.proofImage}}
-        @beforeImage={{this.beforeImage}}
-        @afterImage={{this.afterImage}}
-        local-class='proof-col {{if this.hasBeforeAfter "is-pair"}}'
-      />
+  <:actions>
+    {{#if this.hasManySteps}}
+      <div
+        local-class='steps-nav'
+        data-test-offensiveSecurity-findingDetail-evidenceSteps-nav
+      >
+        <OffensiveSecurity::ScanResults::GoalVerdictView::Pager
+          @current={{this.currentPosition}}
+          @total={{this.total}}
+          @previousLabel={{t 'offensiveSecurity.findingDetail.previousStep'}}
+          @nextLabel={{t 'offensiveSecurity.findingDetail.nextStep'}}
+          @singleLabel=''
+          @onPrevious={{this.goToPrevious}}
+          @onNext={{this.goToNext}}
+        />
+      </div>
     {{/if}}
-  </div>
-{{else}}
-  <p
-    class='offsec-prose'
-    local-class='empty'
-    data-test-offensiveSecurity-findingDetail-evidenceSteps-empty
-  >{{t 'offensiveSecurity.findingDetail.noVerifierRuns'}}</p>
-{{/if}}
+  </:actions>
+
+  <:default>
+    {{yield}}
+
+    {{#if this.hasEvidence}}
+      <div
+        local-class='steps-layout'
+        {{did-update this.resetPosition @evidence}}
+        data-test-offensiveSecurity-findingDetail-evidenceSteps
+      >
+        <div local-class='steps-main'>
+          {{#if this.currentStep}}
+            <OffensiveSecurity::FindingDetail::EvidenceItem
+              @name={{this.currentStep.tool}}
+              @caption={{this.currentStep.summary}}
+              @code={{this.currentRecord}}
+              @codeMaxHeight='480px'
+            />
+          {{/if}}
+        </div>
+
+        {{#if this.hasProofScreen}}
+          <OffensiveSecurity::FindingDetail::EvidenceSteps::ProofScreens
+            @proofImage={{this.proofImage}}
+            @beforeImage={{this.beforeImage}}
+            @afterImage={{this.afterImage}}
+            local-class='proof-col {{if this.hasBeforeAfter "is-pair"}}'
+          />
+        {{/if}}
+      </div>
+    {{else}}
+      <p
+        class='offsec-prose'
+        local-class='empty'
+        data-test-offensiveSecurity-findingDetail-evidenceSteps-empty
+      >{{t 'offensiveSecurity.findingDetail.noVerifierRuns'}}</p>
+    {{/if}}
+  </:default>
+</OffensiveSecurity::FindingDetail::Card>

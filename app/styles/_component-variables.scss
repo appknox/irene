@@ -5917,6 +5917,9 @@ body {
   --offensive-security-scan-results-findings-list-detected-bg-color: var(
     --offensive-security-detected-bg
   );
+  --offensive-security-scan-results-findings-list-neutralized-color: var(
+    --offensive-security-detected-color
+  );
 
   // variables for offensive-security/scan-results/summary-card
   --offensive-security-scan-results-summary-card-divider-color: var(
@@ -5965,8 +5968,8 @@ body {
   --offensive-security-scan-results-summary-card-outcome-group-bar-segment-ok-color: var(
     --success-main
   );
-  --offensive-security-scan-results-summary-card-outcome-group-bar-segment-neutral-color: var(
-    --neutral-grey-400
+  --offensive-security-scan-results-summary-card-outcome-group-bar-segment-neutralized-color: var(
+    --offensive-security-detected-color
   );
 
   // variables for offensive-security/scan-results/summary-card/outcome-group/legend-item
@@ -5982,8 +5985,8 @@ body {
   --offensive-security-scan-results-summary-card-outcome-group-legend-item-ok-color: var(
     --success-main
   );
-  --offensive-security-scan-results-summary-card-outcome-group-legend-item-neutral-color: var(
-    --neutral-grey-400
+  --offensive-security-scan-results-summary-card-outcome-group-legend-item-neutralized-color: var(
+    --offensive-security-detected-color
   );
   --offensive-security-scan-results-summary-card-outcome-group-legend-item-border-radius: var(
     --border-radius
@@ -6246,44 +6249,60 @@ body {
   --offensive-security-finding-detail-hero-background-light: var(
     --background-light
   );
-  --offensive-security-finding-detail-hero-pill-breach-color: var(
+
+  // variables for offensive-security/finding-detail/posture-pill
+  --offensive-security-finding-detail-posture-pill-border-color-1: var(
+    --border-color-1
+  );
+  --offensive-security-finding-detail-posture-pill-text-secondary-color: var(
+    --text-secondary
+  );
+  --offensive-security-finding-detail-posture-pill-background-light: var(
+    --background-light
+  );
+  --offensive-security-finding-detail-posture-pill-breach-color: var(
     --offensive-security-finding-detail-amber-kicker
   );
-  --offensive-security-finding-detail-hero-pill-breach-border: var(
+  --offensive-security-finding-detail-posture-pill-breach-border: var(
     --offensive-security-finding-detail-amber-border
   );
-  --offensive-security-finding-detail-hero-pill-breach-bg: var(
+  --offensive-security-finding-detail-posture-pill-breach-bg: var(
     --offensive-security-finding-detail-amber-bg
   );
-  --offensive-security-finding-detail-hero-pill-breach-dot: var(
+  --offensive-security-finding-detail-posture-pill-breach-dot: var(
     --offensive-security-finding-detail-amber-accent
   );
-  --offensive-security-finding-detail-hero-pill-breach-dot-shadow: var(
+  --offensive-security-finding-detail-posture-pill-breach-dot-shadow: var(
     --offensive-security-finding-detail-amber-shadow
   );
-  --offensive-security-finding-detail-hero-pill-defended-color: var(
+  --offensive-security-finding-detail-posture-pill-defended-color: var(
     --offensive-security-finding-detail-green-dark
   );
-  --offensive-security-finding-detail-hero-pill-defended-border: var(
+  --offensive-security-finding-detail-posture-pill-defended-border: var(
     --offensive-security-finding-detail-green-border
   );
-  --offensive-security-finding-detail-hero-pill-defended-bg: var(
+  --offensive-security-finding-detail-posture-pill-defended-bg: var(
     --offensive-security-finding-detail-green-bg
   );
-  --offensive-security-finding-detail-hero-pill-defended-dot: var(
+  --offensive-security-finding-detail-posture-pill-defended-dot: var(
     --offensive-security-finding-detail-green-accent
   );
-  --offensive-security-finding-detail-hero-pill-detected-color: var(
+  --offensive-security-finding-detail-posture-pill-detected-color: var(
     --offensive-security-detected-color
   );
-  --offensive-security-finding-detail-hero-pill-detected-border: var(
+  --offensive-security-finding-detail-posture-pill-detected-border: var(
     --offensive-security-finding-detail-blue-border
   );
-  --offensive-security-finding-detail-hero-pill-detected-bg: var(
+  --offensive-security-finding-detail-posture-pill-detected-bg: var(
     --offensive-security-detected-bg
   );
-  --offensive-security-finding-detail-hero-pill-detected-dot: var(
+  --offensive-security-finding-detail-posture-pill-detected-dot: var(
     --offensive-security-finding-detail-blue-accent
+  );
+
+  // variables for offensive-security/finding-detail/bypass-artifacts
+  --offensive-security-finding-detail-bypass-artifacts-text-disabled-color: var(
+    --text-disabled
   );
 
   // variables for offensive-security/finding-detail/card

@@ -1,102 +1,77 @@
 <section local-class='hero'>
-  <div local-class='hero-grid'>
-    <div local-class='hero-main'>
-      <div
-        local-class='hero-heading'
-        data-test-offensiveSecurity-findingDetail-heading
+  <div local-class='checks-viewport'>
+    {{#if this.canScrollBack}}
+      <AkIconButton
+        @variant='outlined'
+        @size='small'
+        local-class='scroll-btn scroll-back'
+        aria-label={{t 'previous'}}
+        {{on 'click' this.handleScrollBack}}
+        data-test-offensiveSecurity-findingDetail-checksBack
       >
-        <p
-          local-class='kicker'
-          data-test-offensiveSecurity-findingDetail-kicker
+        <AkIcon @iconName='chevron-left' @size='small' />
+      </AkIconButton>
+    {{/if}}
+
+    {{#if this.canScrollForward}}
+      <AkIconButton
+        @variant='outlined'
+        @size='small'
+        local-class='scroll-btn scroll-forward'
+        aria-label={{t 'next'}}
+        {{on 'click' this.handleScrollForward}}
+        data-test-offensiveSecurity-findingDetail-checksForward
+      >
+        <AkIcon @iconName='chevron-right' @size='small' />
+      </AkIconButton>
+    {{/if}}
+
+    <ul
+      local-class='checks'
+      {{did-insert this.setupChecks}}
+      {{did-update this.updateScrollState @findings}}
+      {{on 'scroll' this.updateScrollState}}
+      data-test-offensiveSecurity-findingDetail-checks
+    >
+      {{#each @findings as |finding|}}
+        <li
+          local-class='check'
+          data-test-offensiveSecurity-findingDetail-heroFinding={{finding.id}}
         >
-          {{t 'offensiveSecurity.signature'}}
-          <span local-class='kicker-sep'>·</span>
+          <div local-class='check-head'>
+            <h2
+              local-class='check-name'
+              data-test-offensiveSecurity-findingDetail-checkName
+            >{{finding.name}}</h2>
+
+            {{#if (this.differsFromLead finding)}}
+              <OffensiveSecurity::FindingDetail::PosturePill
+                @finding={{finding}}
+                data-test-offensiveSecurity-findingDetail-checkPosture
+              />
+            {{/if}}
+          </div>
+
           <span
-            local-class='kicker-value'
+            local-class='signature'
             data-test-offensiveSecurity-findingDetail-signature
-          >{{@finding.signatureId}}</span>
-        </p>
+          >{{finding.signatureId}}</span>
 
-        {{#if @finding.isNeutralized}}
-          <span
-            local-class='pill detected'
-            data-test-offensiveSecurity-findingDetail-posture
-          >
-            <span local-class='dot'></span>
-            {{t 'offensiveSecurity.outcome.neutralized'}}
-          </span>
-        {{else if @finding.isExploited}}
-          <span
-            local-class='pill breach'
-            data-test-offensiveSecurity-findingDetail-posture
-          >
-            <span local-class='dot'></span>
-            {{t 'offensiveSecurity.bypassed'}}
-          </span>
-        {{else if @finding.isResisted}}
-          <span
-            local-class='pill defended'
-            data-test-offensiveSecurity-findingDetail-posture
-          >
-            <span local-class='dot'></span>
-            {{t 'offensiveSecurity.findingDetail.statusResisted'}}
-          </span>
-        {{else if @finding.isNotEnforced}}
-          <span
-            local-class='pill neutral'
-            data-test-offensiveSecurity-findingDetail-posture
-          >
-            <span local-class='dot'></span>
-            {{t 'offensiveSecurity.outcome.not_enforced'}}
-          </span>
-        {{else if @finding.isTriggered}}
-          <span
-            local-class='pill detected'
-            data-test-offensiveSecurity-findingDetail-posture
-          >
-            <span local-class='dot'></span>
-            {{t 'offensiveSecurity.outcome.triggered'}}
-          </span>
-        {{else if @finding.isUntriggered}}
-          <span
-            local-class='pill neutral'
-            data-test-offensiveSecurity-findingDetail-posture
-          >
-            <span local-class='dot'></span>
-            {{t 'offensiveSecurity.notTriggered'}}
-          </span>
-        {{else}}
-          <span
-            local-class='pill neutral'
-            data-test-offensiveSecurity-findingDetail-posture
-          >
-            <span local-class='dot'></span>
-            {{or
-              @finding.outcome
-              (t 'offensiveSecurity.findingDetail.detected')
-            }}
-          </span>
-        {{/if}}
-      </div>
+          {{#if (this.ledeOf finding)}}
+            <p
+              local-class='lede'
+              data-test-offensiveSecurity-findingDetail-lede
+            >{{this.ledeOf finding}}</p>
+          {{/if}}
 
-      <h1
-        local-class='title'
-        data-test-offensiveSecurity-findingDetail-title
-      >{{@finding.name}}</h1>
-
-      {{#if @ledeDescription}}
-        <p
-          local-class='lede'
-          data-test-offensiveSecurity-findingDetail-lede
-        >{{@ledeDescription}}</p>
-      {{/if}}
-      {{#if @explanation}}
-        <p
-          local-class='lede-explain'
-          data-test-offensiveSecurity-findingDetail-explanation
-        >{{@explanation}}</p>
-      {{/if}}
-    </div>
-
+          {{#if (this.explanationOf finding)}}
+            <p
+              local-class='lede'
+              data-test-offensiveSecurity-findingDetail-explanation
+            >{{this.explanationOf finding}}</p>
+          {{/if}}
+        </li>
+      {{/each}}
+    </ul>
   </div>
 </section>

@@ -9,19 +9,15 @@
       <AkSkeleton @width='100%' @height='340px' />
     </AkStack>
   {{else if this.finding}}
-    <OffensiveSecurity::FindingDetail::FindingNav
-      @scan={{this.scan}}
-      @finding={{this.finding}}
-      @findingId={{@findingId}}
-      @scanId={{this.scanId}}
-      @onNavigate={{this.handleNavigate}}
+    <OffensiveSecurity::FindingDetail::PageNav
+      @lead={{this.pageLead}}
+      @position={{this.pagePosition}}
+      @total={{this.pages.length}}
+      @onPrevious={{this.handlePreviousPage}}
+      @onNext={{this.handleNextPage}}
     />
 
-    <OffensiveSecurity::FindingDetail::Hero
-      @finding={{this.finding}}
-      @ledeDescription={{this.ledeDescription}}
-      @explanation={{this.explanation}}
-    />
+    <OffensiveSecurity::FindingDetail::Hero @findings={{this.pageFindings}} />
 
     <div local-class='content-grid'>
       {{#if this.detectedPanel}}
@@ -140,84 +136,24 @@
         </OffensiveSecurity::FindingDetail::Card>
       {{/if}}
 
-      {{#if (or this.smaliPatch this.hasPatchedApk)}}
-        <OffensiveSecurity::FindingDetail::Card
-          @title={{t 'offensiveSecurity.findingDetail.bypassArtifacts'}}
-          @testKey='bypassArtifacts'
-        >
-          <:glyph><AkIcon @iconName='hexagon-outline' @size='small' /></:glyph>
-          <:actions>
-            {{#if this.hasPatchedApk}}
-              <AkButton
-                @variant='outlined'
-                @disabled={{this.downloadPatchedApk.isRunning}}
-                local-class='download-apk-btn'
-                title={{t
-                  'offensiveSecurity.findingDetail.downloadFile'
-                  name=this.patchedApkName
-                }}
-                {{on 'click' this.triggerApkDownload}}
-                data-test-offensiveSecurity-findingDetail-downloadApk
-              >
-                <:leftIcon>
-                  <AkIcon @iconName='download' @size='small' />
-                </:leftIcon>
+      <OffensiveSecurity::FindingDetail::BypassArtifacts
+        @finding={{this.finding}}
+        @scan={{this.scan}}
+        @scanId={{this.scanId}}
+        @packageName={{this.targetPackage}}
+      />
 
-                <:default>
-                  {{#if this.downloadPatchedApk.isRunning}}
-                    {{t 'offensiveSecurity.findingDetail.preparing'}}
-                  {{else}}
-                    {{t 'offensiveSecurity.findingDetail.downloadPatchedApk'}}
-                  {{/if}}
-                </:default>
-              </AkButton>
-            {{/if}}
-          </:actions>
-
-          <:default>
-            {{#if this.smaliPatch}}
-              <OffensiveSecurity::FindingDetail::EvidenceItem
-                @name={{this.smaliPatchPath}}
-                @code={{this.smaliPatchText}}
-              />
-            {{else if this.hasPatchedApk}}
-              <div
-                class='offsec-prose'
-                local-class='empty-msg'
-                data-test-offensiveSecurity-findingDetail-patchedApkAvailable
-              >
-                {{t
-                  'offensiveSecurity.findingDetail.patchedApkAvailable'
-                  name=this.patchedApkName
-                }}
-              </div>
-            {{/if}}
-          </:default>
-        </OffensiveSecurity::FindingDetail::Card>
-      {{/if}}
-
-      <OffensiveSecurity::FindingDetail::Card
-        @title={{t 'offensiveSecurity.evidence'}}
-        @meta={{t
-          'offensiveSecurity.verifierRunsCount'
-          count=this.evidence.length
-        }}
-        @testKey='evidence'
+      <OffensiveSecurity::FindingDetail::EvidenceSteps
+        @evidence={{this.evidence}}
+        @proofEvidenceId={{this.presentation.proof_evidence_id}}
       >
-        <:glyph><AkIcon @iconName='check' @size='small' /></:glyph>
-        <:default>
-          {{#if (this.sectionNote 'evidence')}}
-            <p
-              local-class='section-note'
-              data-test-offensiveSecurity-findingDetail-sectionNote
-            >{{this.sectionNote 'evidence'}}</p>
-          {{/if}}
-          <OffensiveSecurity::FindingDetail::EvidenceSteps
-            @evidence={{this.evidence}}
-            @proofEvidenceId={{this.presentation.proof_evidence_id}}
-          />
-        </:default>
-      </OffensiveSecurity::FindingDetail::Card>
+        {{#if (this.sectionNote 'evidence')}}
+          <p
+            local-class='section-note'
+            data-test-offensiveSecurity-findingDetail-sectionNote
+          >{{this.sectionNote 'evidence'}}</p>
+        {{/if}}
+      </OffensiveSecurity::FindingDetail::EvidenceSteps>
 
       {{#if this.hasImpact}}
         <OffensiveSecurity::FindingDetail::Card

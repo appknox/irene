@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 
+import { countProtections } from 'irene/utils/offsec-protection-posture';
 import type OffsecScanModel from 'irene/models/offsec-scan';
 import type { OffsecResilienceOutcomeEnum } from 'irene/models/offsec-scan';
 
@@ -12,20 +13,21 @@ export interface OffensiveSecurityScanResultsSummaryCardResilienceOutcomeSignatu
 }
 
 export default class OffensiveSecurityScanResultsSummaryCardResilienceOutcomeComponent extends Component<OffensiveSecurityScanResultsSummaryCardResilienceOutcomeSignature> {
+  /** Counted from the findings, so the card matches the App Resilience list. */
+  get counts() {
+    return countProtections(this.args.scan.findingList);
+  }
+
   get bypassed(): number {
-    return this.args.scan.protectionsBypassed ?? 0;
+    return this.counts.bypassed;
+  }
+
+  get neutralized(): number {
+    return this.counts.neutralized;
   }
 
   get held(): number {
-    return this.args.scan.protectionsResisted;
-  }
-
-  get untested(): number {
-    return this.args.scan.findingsUnassessed ?? 0;
-  }
-
-  get hasUntested(): boolean {
-    return this.untested > 0;
+    return this.counts.held;
   }
 }
 

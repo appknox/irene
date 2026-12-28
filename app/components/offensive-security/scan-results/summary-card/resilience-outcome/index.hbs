@@ -11,14 +11,14 @@
       @count={{this.bypassed}}
     />
     <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::BarSegment
+      @key='neutralized'
+      @tone='neutralized'
+      @count={{this.neutralized}}
+    />
+    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::BarSegment
       @key='held'
       @tone='ok'
       @count={{this.held}}
-    />
-    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::BarSegment
-      @key='untested'
-      @tone='neutral'
-      @count={{this.untested}}
     />
   </:bar>
 
@@ -30,19 +30,16 @@
       @count={{this.bypassed}}
     />
     <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::LegendItem
+      @key='neutralized'
+      @tone='neutralized'
+      @label={{t 'offensiveSecurity.outcome.neutralized'}}
+      @count={{this.neutralized}}
+    />
+    <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::LegendItem
       @key='held'
       @tone='ok'
       @label={{t 'offensiveSecurity.postureHeld'}}
       @count={{this.held}}
     />
-
-    {{#if this.hasUntested}}
-      <OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup::LegendItem
-        @key='untested'
-        @tone='neutral'
-        @label={{t 'untested'}}
-        @count={{this.untested}}
-      />
-    {{/if}}
   </:legend>
 </OffensiveSecurity::ScanResults::SummaryCard::OutcomeGroup>
