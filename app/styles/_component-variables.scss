@@ -3877,7 +3877,9 @@ body {
   --overdue-vulnerabilities-table-background-color: var(--background-main);
 
   // variables for overdue-vulnerabilities/table/overdue-by
-  --overdue-vulnerabilities-table-overdue-by-border-radius: var(--border-radius);
+  --overdue-vulnerabilities-table-overdue-by-border-radius: var(
+    --border-radius
+  );
   --overdue-vulnerabilities-table-overdue-by-background-color: var(
     --error-main-5
   );

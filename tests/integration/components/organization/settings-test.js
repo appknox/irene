@@ -137,7 +137,7 @@ module('Integration | Component | organization/settings', function (hooks) {
     assert.true(
       Boolean(
         vulnerabilitySla.compareDocumentPosition(editAnalysis) &
-          Node.DOCUMENT_POSITION_FOLLOWING
+        Node.DOCUMENT_POSITION_FOLLOWING
       ),
       'vulnerability SLA is rendered before edit analysis'
     );

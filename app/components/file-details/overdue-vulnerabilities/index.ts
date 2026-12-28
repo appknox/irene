@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { task } from 'ember-concurrency';
+import { waitForPromise } from '@ember/test-waiters';
 
 import type FileModel from 'irene/models/file';
 
@@ -35,7 +36,9 @@ export default class FileDetailsOverdueVulnerabilitiesComponent extends Componen
         return;
       }
 
-      const { count } = await project.getOverdueVulnerabilitiesCount();
+      const { count } = await waitForPromise(
+        project.getOverdueVulnerabilitiesCount()
+      );
 
       this.overdueCount = count;
     } catch {

@@ -5,12 +5,14 @@ import { setupIntl, t } from 'ember-intl/test-support';
 import { click, findAll, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
+import RouterService from '@ember/routing/router-service';
 import dayjs from 'dayjs';
 
 import ENUMS from 'irene/enums';
 import { analysisRiskStatus } from 'irene/helpers/analysis-risk-status';
 
-class RouterStub extends Service {
+// Extends the real service so links still generate their href
+class RouterStub extends RouterService {
   transitionedTo = null;
   urlForCalledWith = null;
 
@@ -99,9 +101,15 @@ module(
 
       this.setProperties({
         push,
-        rows: this.server
-          .createList('project-overdue-vulnerability', 3)
-          .map(push),
+        // Highest severity first, as the API returns them for the default ordering
+        rows: [ENUMS.RISK.CRITICAL, ENUMS.RISK.HIGH, ENUMS.RISK.LOW].map(
+          (risk) =>
+            push(
+              this.server.create('project-overdue-vulnerability', {
+                computed_risk: risk,
+              })
+            )
+        ),
         loading: false,
         ordering: '-severity',
         orderingChangedTo: null,
@@ -200,7 +208,7 @@ module(
       [
         ['-severity', 1, 'severity'],
         ['severity', 1, '-severity'],
-        ['-severity', 2, 'overdue_by'],
+        ['-severity', 2, '-overdue_by'],
       ],
       async function (assert, [ordering, headerIdx, expected]) {
         this.set('ordering', ordering);

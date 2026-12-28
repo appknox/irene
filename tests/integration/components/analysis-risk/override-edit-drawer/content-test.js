@@ -101,8 +101,27 @@ module(
         schema.organizationVulnerabilitySlas.find('1').toJSON()
       );
 
+      const pushAnalysis = () => {
+        const vulnerabilityRecord = this.server.create('vulnerability');
+
+        const vulnerability = store.push(
+          store.normalize('vulnerability', {
+            attributes: vulnerabilityRecord.toJSON(),
+            id: vulnerabilityRecord.id,
+            type: 'vulnerability',
+          })
+        );
+
+        const analysisRecord = this.server.create('analysis', {
+          vulnerability: vulnerability.id,
+        });
+
+        return store.push(store.normalize('analysis', analysisRecord.toJSON()));
+      };
+
       this.setProperties({
         pushOverrideRequest,
+        pushAnalysis,
         buildDataModel,
         setAppBarData: () => {},
         drawerCloseHandler: () => {},
@@ -244,6 +263,7 @@ module(
     test('the SLA note is hidden on the override success screen', async function (assert) {
       this.dataModel = this.buildDataModel({
         isOverridden: false,
+        model: this.pushAnalysis(),
         overrideSuccessMessage: 'Severity overridden',
         editSaveOverrideHandler: (...args) => this.set('saveCalledWith', args),
       });
@@ -276,27 +296,12 @@ module(
     });
 
     test('the SLA note warns on the reset override confirmation, not after it', async function (assert) {
-      const store = this.owner.lookup('service:store');
-      const vulnerabilityRecord = this.server.create('vulnerability');
-
-      const vulnerability = store.push(
-        store.normalize('vulnerability', {
-          attributes: vulnerabilityRecord.toJSON(),
-          id: vulnerabilityRecord.id,
-          type: 'vulnerability',
-        })
-      );
-
-      const analysisRecord = this.server.create('analysis', {
-        vulnerability: vulnerability.id,
-      });
-
       this.dataModel = this.buildDataModel({
         isOverridden: true,
         overriddenRisk: ENUMS.RISK.LOW,
         overriddenRiskComment: 'Accepted risk',
         overrideCriteria: 'current_file',
-        model: store.push(store.normalize('analysis', analysisRecord.toJSON())),
+        model: this.pushAnalysis(),
         resetConfirmComponent: RESET_CONFIRM_COMPONENT,
         resetOverrideHandler: (all) => this.set('resetCalledWith', all),
       });

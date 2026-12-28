@@ -146,7 +146,7 @@ module('Integration | Component | overdue-vulnerabilities', function (hooks) {
 
     await render(TEMPLATE);
 
-    assert.dom(selectors.count).hasText('0');
+    assert.dom(selectors.countChip).doesNotExist();
 
     assert
       .dom(selectors.emptyTitle)
@@ -460,17 +460,18 @@ module('Integration | Component | overdue-vulnerabilities', function (hooks) {
     assert.deepEqual(this.requests[1].queryParams, {
       limit: '10',
       offset: '0',
-      ordering: 'overdue_by',
+      ordering: '-overdue_by',
     });
 
     assert.deepEqual(this.router.transitionedTo, [
-      { queryParams: { limit: 10, offset: 0, ordering: 'overdue_by' } },
+      { queryParams: { limit: 10, offset: 0, ordering: '-overdue_by' } },
     ]);
   });
 
   // ─── SLA policy ────────────────────────────────────────────────────────────
   test('the SLA policy button opens the policy drawer', async function (assert) {
     this.server.create('profile', { id: '1' });
+    this.server.create('profile-sla-policy', { id: '1' });
     this.server.db.projects.update('1', { active_profile_id: 1 });
 
     this.server.get('/profiles/:id', (schema, req) =>
@@ -478,7 +479,7 @@ module('Integration | Component | overdue-vulnerabilities', function (hooks) {
     );
 
     this.server.get('/profiles/:id/sla_policy', (schema) =>
-      schema.profileSlaPolicies.create().toJSON()
+      schema.profileSlaPolicies.find('1').toJSON()
     );
 
     await render(TEMPLATE);

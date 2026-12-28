@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
 import { task } from 'ember-concurrency';
+import { waitForPromise } from '@ember/test-waiters';
 import type Store from 'ember-data/store';
 import type IntlService from 'ember-intl/services/intl';
 
@@ -76,16 +77,18 @@ export default class OverdueVulnerabilitiesSlaPolicyDrawerPoliciesComponent exte
     try {
       const project = await this.args.file.project;
 
-      const [organizationSla, profile] = await Promise.all([
-        this.ajax.request<OrganizationVulnerabilitySlaResponse>(
-          this.organizationSlaUrl
-        ),
-        this.store.findRecord('profile', project.activeProfileId),
-      ]);
+      const [organizationSla, profile] = await waitForPromise(
+        Promise.all([
+          this.ajax.request<OrganizationVulnerabilitySlaResponse>(
+            this.organizationSlaUrl
+          ),
+          this.store.findRecord('profile', project.activeProfileId),
+        ])
+      );
 
       this.isSlaEnabled = organizationSla.enabled;
       this.organizationPolicy = organizationSla.sla_policy;
-      this.projectPolicy = await profile.getSlaPolicy();
+      this.projectPolicy = await waitForPromise(profile.getSlaPolicy());
     } catch (error) {
       this.notify.error(parseError(error, this.intl.t('pleaseTryAgain')));
     }
