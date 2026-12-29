@@ -40,6 +40,11 @@ export const ReachabilityScanStatus = {
 export type ReachabilityScanStatusValue =
   (typeof ReachabilityScanStatus)[keyof typeof ReachabilityScanStatus];
 
+/** Enola's own run state, for the only case the UI words differently. */
+export const ReachabilityRunState = {
+  NOT_APPLICABLE: 'NOT_APPLICABLE',
+} as const;
+
 export const FindingExposure = {
   CONFIRMED: 'CONFIRMED_EXPOSURE',
   POTENTIAL: 'POTENTIAL_EXPOSURE',
@@ -92,6 +97,9 @@ export default class SbomFileModel extends Model {
   @attr('string')
   declare reachabilityError: string;
 
+  @attr('string')
+  declare reachabilityRunState: string;
+
   get isReachabilityRunning() {
     return (
       this.reachabilityStatus === ReachabilityScanStatus.PENDING ||
@@ -104,6 +112,14 @@ export default class SbomFileModel extends Model {
       this.reachabilityStatus === ReachabilityScanStatus.FAILED ||
       this.reachabilityStatus === ReachabilityScanStatus.SKIPPED ||
       this.reachabilityStatus === ReachabilityScanStatus.TIMED_OUT
+    );
+  }
+
+  /** Completed without a run, because the app has no vulnerable components. */
+  get hasNothingToTrace() {
+    return (
+      this.reachabilityStatus === ReachabilityScanStatus.COMPLETED &&
+      this.reachabilityRunState === ReachabilityRunState.NOT_APPLICABLE
     );
   }
 

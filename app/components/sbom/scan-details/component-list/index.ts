@@ -159,6 +159,12 @@ export default class SbomScanDetailsComponentListComponent extends Component<Sbo
       return this.intl.t('sbomModule.reachabilityInsights.failedDescription');
     }
 
+    if (this.args.sbomFile.hasNothingToTrace) {
+      return this.intl.t(
+        'sbomModule.reachabilityInsights.noVulnerableDescription'
+      );
+    }
+
     return this.intl.t('sbomModule.reachabilityInsights.emptyDescription');
   }
 

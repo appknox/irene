@@ -378,6 +378,41 @@ module(
       assert.strictEqual(this.clicks, 1);
     });
 
+    test('insights empty state says when there are no vulnerable components to check', async function (assert) {
+      this.server.get('/v2/sb_files/:scan_id/sb_file_components', () => ({
+        count: 0,
+        next: null,
+        previous: null,
+        results: [],
+      }));
+
+      await this.sbomService.reload();
+      this.sbomFile.reachabilityStatus = ReachabilityScanStatus.COMPLETED;
+      this.sbomFile.reachabilityRunState = 'NOT_APPLICABLE';
+
+      await render(hbs`
+        <Sbom::ScanDetails::ComponentList
+          @sbomProject={{this.sbomProject}}
+          @sbomFile={{this.sbomFile}}
+          @sbomScanSummary={{this.sbomScanSummary}}
+          @view='insights'
+          @showReachability={{true}}
+        />
+      `);
+
+      assert
+        .dom('[data-test-sbomComponent-insightsEmptyTitle]')
+        .hasText(t('sbomModule.reachabilityInsights.emptyTitle'));
+
+      assert
+        .dom('[data-test-sbomComponent-insightsEmptyDescription]')
+        .hasText(t('sbomModule.reachabilityInsights.noVulnerableDescription'));
+
+      assert
+        .dom('[data-test-sbomComponent-noReachabilityFindingsSvg]')
+        .exists();
+    });
+
     test('insights empty state says the analysis is in progress while the run is pending', async function (assert) {
       this.server.get('/v2/sb_files/:scan_id/sb_file_components', () => ({
         count: 0,

@@ -2934,6 +2934,7 @@
       "tab": "Reachability insights",
       "emptyTitle": "No reachability findings",
       "emptyDescription": "Reachability analysis ran on this scan, but no vulnerable component has a reachable, potentially reachable or inconclusive result.",
+      "noVulnerableDescription": "No vulnerable components were found, so there is nothing to check for reachability.",
       "viewComplete": "View complete analysis",
       "inProgressTitle": "Reachability analysis in progress",
       "inProgressDescription": "Findings will appear here once the analysis completes. You can view the complete analysis in the meantime.",
