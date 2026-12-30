@@ -351,6 +351,14 @@ module(
     [
       ['no last CocoaPods version is known', {}],
       ['the fix is on CocoaPods', { cocoapods_latest_version: '5.9.1' }],
+      [
+        'the new fields are empty strings',
+        {
+          swift_repository: '',
+          cocoapods_latest_version: '',
+          latest_version_source: '',
+        },
+      ],
     ].forEach(([scenario, attrs]) => {
       test(`the pod line stays when ${scenario}`, async function (assert) {
         this.audit = this.buildAudit(
