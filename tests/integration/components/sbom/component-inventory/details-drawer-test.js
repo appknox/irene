@@ -136,6 +136,30 @@ module(
         .hasText(dayjs(analysedOn).format('DD MMM YYYY'));
     });
 
+    test('it labels a latest version that comes from SwiftPM', async function (assert) {
+      const record = this.server.create('sbom-component-inventory', {
+        latest_version: '2.0.0',
+        latest_version_source: 'swiftpm',
+      });
+
+      this.component = await this.store.findRecord(
+        'sbom-component-inventory',
+        record.id
+      );
+
+      await render(hbs`
+        <Sbom::ComponentInventory::DetailsDrawer
+          @component={{this.component}}
+          @open={{true}}
+          @onClose={{this.onClose}}
+        />
+      `);
+
+      assert
+        .dom('[data-test-componentInventory-detailsLatestVersion]')
+        .hasText(t('sbomModule.versionViaSwiftpm', { version: '2.0.0' }));
+    });
+
     test('it hides the version rows for a versionless component', async function (assert) {
       const versionless = this.server.create('sbom-component-inventory', {
         version: '',

@@ -214,7 +214,7 @@
             {{/if}}
           </AkTypography>
 
-          {{#if this.isTransitive}}
+          {{#if this.showTransitiveUpgrade}}
             <AkTypography
               @variant='body2'
               data-test-sbomRemediation-transitiveUpgrade
@@ -239,7 +239,40 @@
             </AkTypography>
           {{/if}}
 
-          {{#if this.isCocoapods}}
+          {{#if this.isFrozenPod}}
+            <AkTypography data-test-sbomRemediation-frozenPod @variant='body2'>
+              {{t
+                'sbomModule.remediation.cocoapods.frozen'
+                component=this.componentName
+                last=this.component.cocoapodsLatestVersion
+                version=this.fixVersion
+              }}
+            </AkTypography>
+
+            {{#if this.usesSwiftPackageManager}}
+              <AkTypography
+                data-test-sbomRemediation-swiftpmRoute
+                @variant='body2'
+              >
+                {{#if this.isTransitive}}
+                  {{t
+                    'sbomModule.remediation.cocoapods.useSwiftpmTransitive'
+                    parent=this.parentName
+                  }}
+                {{else}}
+                  {{t 'sbomModule.remediation.cocoapods.useSwiftpm'}}
+                {{/if}}
+              </AkTypography>
+            {{/if}}
+
+            <AkTypography
+              data-test-sbomRemediation-gitTagNote
+              @variant='body2'
+              @color='textSecondary'
+            >
+              {{t 'sbomModule.remediation.cocoapods.gitTagNote'}}
+            </AkTypography>
+          {{else if this.isCocoapods}}
             <AkTypography
               data-test-sbomRemediation-cocoapodsCaution
               @variant='body2'
@@ -261,6 +294,33 @@
               @code={{this.upgradeSnippet}}
               data-test-sbomRemediation-codeBlock='upgrade'
             />
+          {{/if}}
+
+          {{#if this.usesSwiftPackageManager}}
+            <AkTypography @variant='body2' @fontWeight='bold'>
+              {{t 'sbomModule.remediation.swift.xcodeTitle'}}
+            </AkTypography>
+
+            <ol local-class='xcode-steps' data-test-sbomRemediation-xcodeSteps>
+              <li>
+                <AkTypography @variant='body2'>
+                  {{t 'sbomModule.remediation.swift.xcodeOpen'}}
+                </AkTypography>
+              </li>
+              <li>
+                <AkTypography @variant='body2'>
+                  {{t
+                    'sbomModule.remediation.swift.xcodeRule'
+                    version=this.fixVersion
+                  }}
+                </AkTypography>
+              </li>
+              <li>
+                <AkTypography @variant='body2'>
+                  {{t 'sbomModule.remediation.swift.xcodeUpdate'}}
+                </AkTypography>
+              </li>
+            </ol>
           {{/if}}
         </AkStack>
       </div>

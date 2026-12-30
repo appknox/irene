@@ -154,7 +154,11 @@ export default class SbomComponentInsightsVulnerabilitiesComponent extends Compo
 
     return this.intl.t('sbomModule.componentInsights.outdated', {
       current: cleanVersion,
-      latest: cleanLatestVersion,
+      latest: this.args.sbomComponent.isLatestVersionFromSwiftpm
+        ? this.intl.t('sbomModule.versionViaSwiftpm', {
+            version: cleanLatestVersion,
+          })
+        : cleanLatestVersion,
     });
   }
 

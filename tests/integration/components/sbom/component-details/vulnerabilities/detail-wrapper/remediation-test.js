@@ -23,6 +23,10 @@ const selectors = {
   chain: '[data-test-sbomRemediation-chain]',
   patchNote: '[data-test-sbomRemediation-patchNote]',
   cocoapodsCaution: '[data-test-sbomRemediation-cocoapodsCaution]',
+  frozenPod: '[data-test-sbomRemediation-frozenPod]',
+  swiftpmRoute: '[data-test-sbomRemediation-swiftpmRoute]',
+  gitTagNote: '[data-test-sbomRemediation-gitTagNote]',
+  xcodeSteps: '[data-test-sbomRemediation-xcodeSteps]',
   retestTitle: '[data-test-sbomRemediation-retestTitle]',
   retestRow: '[data-test-sbomRemediation-retestRow]',
   retestEntry: '[data-test-sbomRemediation-retestEntry]',
@@ -309,6 +313,98 @@ module(
       assert.dom(selectors.code('upgrade')).includesText('pod update');
       // Gradle guidance must not leak into a pod.
       assert.dom(selectors.detailsToggle).doesNotExist();
+    });
+
+    const REPO = 'github.com/Alamofire/Alamofire';
+
+    const buildPod = (context, attrs) =>
+      context.buildComponent({
+        name: 'Alamofire',
+        version: '4.0.0',
+        bom_ref: 'cocoapods::Alamofire',
+        ...attrs,
+      });
+
+    test('a swift package gets a Package.swift line and Xcode steps', async function (assert) {
+      this.audit = this.buildAudit(
+        { exposure: FindingExposure.CONFIRMED },
+        FIXED_AT('5.9.1')
+      );
+      this.component = this.buildComponent({
+        name: 'Alamofire',
+        version: '5.0.0',
+        bom_ref: `swift::${REPO}`,
+      });
+
+      await render(TEMPLATE);
+
+      assert
+        .dom(selectors.findText)
+        .hasText(t('sbomModule.remediation.find.swift'));
+      assert
+        .dom(selectors.code('upgrade'))
+        .includesText(`.package(url: "https://${REPO}", from: "5.9.1")`);
+      assert.dom(selectors.xcodeSteps).exists();
+      assert.dom(selectors.frozenPod).doesNotExist();
+    });
+
+    [
+      ['no last CocoaPods version is known', {}],
+      ['the fix is on CocoaPods', { cocoapods_latest_version: '5.9.1' }],
+    ].forEach(([scenario, attrs]) => {
+      test(`the pod line stays when ${scenario}`, async function (assert) {
+        this.audit = this.buildAudit(
+          { exposure: FindingExposure.CONFIRMED },
+          FIXED_AT('5.9.1')
+        );
+        this.component = buildPod(this, { swift_repository: REPO, ...attrs });
+
+        await render(TEMPLATE);
+
+        assert.dom(selectors.code('upgrade')).includesText('pod update');
+        assert.dom(selectors.cocoapodsCaution).exists();
+        assert.dom(selectors.frozenPod).doesNotExist();
+        assert.dom(selectors.xcodeSteps).doesNotExist();
+      });
+    });
+
+    test('a fix newer than the last pod release points to SwiftPM', async function (assert) {
+      this.audit = this.buildAudit(
+        { exposure: FindingExposure.CONFIRMED },
+        FIXED_AT('5.9.1')
+      );
+      this.component = buildPod(this, {
+        swift_repository: REPO,
+        cocoapods_latest_version: '5.8.0',
+      });
+
+      await render(TEMPLATE);
+
+      assert.dom(selectors.frozenPod).includesText('5.8.0');
+      assert
+        .dom(selectors.swiftpmRoute)
+        .hasText(t('sbomModule.remediation.cocoapods.useSwiftpm'));
+      assert.dom(selectors.gitTagNote).exists();
+      assert.dom(selectors.cocoapodsCaution).doesNotExist();
+      assert.dom(selectors.code('upgrade')).includesText('.package(url:');
+      assert.dom(selectors.code('upgrade')).doesNotIncludeText('pod ');
+      assert.dom(selectors.xcodeSteps).exists();
+    });
+
+    test('a frozen pod without a repository shows no upgrade line', async function (assert) {
+      this.audit = this.buildAudit(
+        { exposure: FindingExposure.CONFIRMED },
+        FIXED_AT('5.9.1')
+      );
+      this.component = buildPod(this, { cocoapods_latest_version: '5.8.0' });
+
+      await render(TEMPLATE);
+
+      assert.dom(selectors.frozenPod).exists();
+      assert.dom(selectors.gitTagNote).exists();
+      assert.dom(selectors.swiftpmRoute).doesNotExist();
+      assert.dom(selectors.code('upgrade')).doesNotExist();
+      assert.dom(selectors.xcodeSteps).doesNotExist();
     });
 
     test('retest lists the entry point when a witness exists', async function (assert) {

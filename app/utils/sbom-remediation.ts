@@ -4,6 +4,7 @@ export const RemediationEcosystem = {
   MAVEN: 'maven',
   NPM: 'npm',
   COCOAPODS: 'cocoapods',
+  SWIFT: 'swift',
   OTHER: 'other',
 } as const;
 
@@ -14,6 +15,7 @@ const SUPPORTED: Record<string, RemediationEcosystemValue> = {
   maven: RemediationEcosystem.MAVEN,
   npm: RemediationEcosystem.NPM,
   cocoapods: RemediationEcosystem.COCOAPODS,
+  swift: RemediationEcosystem.SWIFT,
 };
 
 /** Ecosystem from the bom ref's prefix (`maven::com.adobe.xmp:xmpcore`); unknown ones fall back to a generic block. */
@@ -125,6 +127,17 @@ export function podfileSnippet(name: string, fixVersion: string) {
     '',
     `# then: pod update ${name}`,
   ].join('\n');
+}
+
+/** `github.com/owner/repo` from the backend or a `swift::` coordinate; null when it is only a package name. */
+export function swiftRepositoryPath(value?: string | null): string | null {
+  const path = (value ?? '').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+
+  return /^[^/\s]+\.[^/\s]+\/[^\s]+$/.test(path) ? path : null;
+}
+
+export function swiftPackageSnippet(repository: string, fixVersion: string) {
+  return `.package(url: "https://${repository}", from: "${fixVersion}")`;
 }
 
 const VERSION_SEGMENT = /\d+|[a-z]+/gi;

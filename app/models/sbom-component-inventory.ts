@@ -35,6 +35,9 @@ export default class SbomComponentInventoryModel extends Model {
   declare latestVersion: string;
 
   @attr('string')
+  declare latestVersionSource: string | null;
+
+  @attr('string')
   declare status: SbomComponentInventoryStatus;
 
   get displayName() {
@@ -55,6 +58,10 @@ export default class SbomComponentInventoryModel extends Model {
 
   get cleanLatestVersion() {
     return (this.latestVersion || '').trim().replace(/(^")|("$)/g, '');
+  }
+
+  get isLatestVersionFromSwiftpm() {
+    return this.latestVersionSource === 'swiftpm';
   }
 
   get isMLModel() {

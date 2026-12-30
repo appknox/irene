@@ -21,6 +21,8 @@ import {
   releaseLine,
   upgradeCoverage,
   versionCatalogAlias,
+  swiftPackageSnippet,
+  swiftRepositoryPath,
 } from 'irene/utils/sbom-remediation';
 
 // Four-segment versions are built so they are not read as IP addresses.
@@ -43,7 +45,7 @@ module('Unit | Utility | sbom-remediation', function () {
 
     // Anything without specific guidance falls back to the generic block.
     assert.strictEqual(
-      ecosystemFromBomRef('swift::SwiftTerm'),
+      ecosystemFromBomRef('pypi::requests'),
       RemediationEcosystem.OTHER
     );
     assert.strictEqual(ecosystemFromBomRef(null), RemediationEcosystem.OTHER);
@@ -134,6 +136,24 @@ module('Unit | Utility | sbom-remediation', function () {
 
     assert.true(snippet.includes("pod 'AFNetworking', '~> 4.0.1'"));
     assert.true(snippet.includes('pod update AFNetworking'));
+  });
+
+  test('a swift package is declared by its repository url', function (assert) {
+    assert.strictEqual(
+      swiftPackageSnippet('github.com/Alamofire/Alamofire', '5.9.1'),
+      '.package(url: "https://github.com/Alamofire/Alamofire", from: "5.9.1")'
+    );
+    assert.strictEqual(
+      swiftRepositoryPath('https://github.com/Alamofire/Alamofire/'),
+      'github.com/Alamofire/Alamofire'
+    );
+    // A bare package name is not a repository.
+    assert.strictEqual(swiftRepositoryPath('Alamofire'), null);
+    assert.strictEqual(swiftRepositoryPath(null), null);
+    assert.strictEqual(
+      ecosystemFromBomRef('swift::github.com/Alamofire/Alamofire'),
+      'swift'
+    );
   });
 
   test('versions compare numerically, including a fourth segment', function (assert) {

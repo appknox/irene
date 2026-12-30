@@ -69,6 +69,17 @@ export default class SbomComponentModel extends Model {
   @attr('string')
   declare latestVersion: string;
 
+  /** `github.com/owner/repo`; absent when the backend knows no Swift package for the component. */
+  @attr('string')
+  declare swiftRepository: string | null;
+
+  /** Last version published on CocoaPods. */
+  @attr('string')
+  declare cocoapodsLatestVersion: string | null;
+
+  @attr('string')
+  declare latestVersionSource: string | null;
+
   /**
    * Properties of component containes ecosystem can be an empty array
    */
@@ -161,6 +172,10 @@ export default class SbomComponentModel extends Model {
 
   get cleanLatestVersion() {
     return this.latestVersion.trim().replace(/(^")|("$)/g, '');
+  }
+
+  get isLatestVersionFromSwiftpm() {
+    return this.latestVersionSource === 'swiftpm';
   }
 
   get evidenceLocations() {

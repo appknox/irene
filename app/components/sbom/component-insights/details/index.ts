@@ -41,7 +41,13 @@ export default class SbomComponentInsightsDetailsComponent extends Component<Sbo
       cleanLatestVersion && {
         key: 'latest',
         icon: 'mdi:arrow-up-circle-outline',
-        label: `${this.intl.t('sbomModule.componentInsights.latest')} ${cleanLatestVersion}`,
+        label: `${this.intl.t('sbomModule.componentInsights.latest')} ${
+          component.isLatestVersionFromSwiftpm
+            ? this.intl.t('sbomModule.versionViaSwiftpm', {
+                version: cleanLatestVersion,
+              })
+            : cleanLatestVersion
+        }`,
       },
       component.licenses?.length && {
         key: 'license',

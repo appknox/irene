@@ -110,6 +110,26 @@ module(
       });
     });
 
+    test('it labels a latest version that comes from SwiftPM', async function (assert) {
+      const store = this.owner.lookup('service:store');
+      const record = this.server.create('sbom-component', {
+        id: 5,
+        version: '1.0.0',
+        latest_version: '2.0.0',
+        latest_version_source: 'swiftpm',
+      });
+
+      this.sbomComponent = store.push(
+        store.normalize('sbom-component', record.toJSON())
+      );
+
+      await render(TEMPLATE);
+
+      assert
+        .dom(selectors.row(t('sbomModule.latestVersion')))
+        .containsText(t('sbomModule.versionViaSwiftpm', { version: '2.0.0' }));
+    });
+
     test('it renders a reachability row when a path was found', async function (assert) {
       const store = this.owner.lookup('service:store');
       const record = this.server.create('sbom-component', {

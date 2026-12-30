@@ -10,6 +10,7 @@ import {
   type RemediationEcosystemValue,
   appCallerIndex,
   applicableFixVersion,
+  compareVersions,
   coordinateFromBomRef,
   ecosystemFromBomRef,
   gradleConstraintSnippet,
@@ -26,6 +27,8 @@ import {
   parentCoordinate,
   podfileSnippet,
   releaseLine,
+  swiftPackageSnippet,
+  swiftRepositoryPath,
   upgradeCoverage,
   versionCatalogAlias,
 } from 'irene/utils/sbom-remediation';
@@ -42,6 +45,7 @@ const FIND_KEYS: Record<RemediationEcosystemValue, string> = {
   [RemediationEcosystem.MAVEN]: 'sbomModule.remediation.find.maven',
   [RemediationEcosystem.NPM]: 'sbomModule.remediation.find.npm',
   [RemediationEcosystem.COCOAPODS]: 'sbomModule.remediation.find.cocoapods',
+  [RemediationEcosystem.SWIFT]: 'sbomModule.remediation.find.swift',
   [RemediationEcosystem.OTHER]: 'sbomModule.remediation.find.other',
 };
 
@@ -174,7 +178,37 @@ export default class SbomComponentDetailsVulnerabilitiesDetailWrapperRemediation
   }
 
   get hasUpgradeSnippet() {
+    if (this.isSwift || this.isFrozenPod) {
+      return Boolean(this.swiftRepository);
+    }
+
     return Boolean(this.coordinate);
+  }
+
+  get isSwift() {
+    return this.ecosystem === RemediationEcosystem.SWIFT;
+  }
+
+  /** The fix was released after the pod stopped being published, so no `pod` line can reach it. */
+  get isFrozenPod() {
+    const lastPodVersion = this.component?.cocoapodsLatestVersion;
+
+    return Boolean(
+      this.isCocoapods &&
+      lastPodVersion &&
+      compareVersions(this.fixVersion, lastPodVersion) > 0
+    );
+  }
+
+  get swiftRepository() {
+    return (
+      swiftRepositoryPath(this.component?.swiftRepository) ??
+      (this.isSwift ? swiftRepositoryPath(this.coordinate) : null)
+    );
+  }
+
+  get usesSwiftPackageManager() {
+    return this.hasUpgradeSnippet && (this.isSwift || this.isFrozenPod);
   }
 
   get component() {
@@ -211,6 +245,11 @@ export default class SbomComponentDetailsVulnerabilitiesDetailWrapperRemediation
 
   get isTransitive() {
     return Boolean(this.component?.isDependency && this.parentName);
+  }
+
+  /** A frozen pod has no version to pin, so the pinning advice does not apply to it. */
+  get showTransitiveUpgrade() {
+    return this.isTransitive && !this.isFrozenPod;
   }
 
   get parentName() {
@@ -282,6 +321,10 @@ export default class SbomComponentDetailsVulnerabilitiesDetailWrapperRemediation
   get upgradeSnippet() {
     const fix = this.fixVersion as string;
 
+    if (this.usesSwiftPackageManager) {
+      return swiftPackageSnippet(this.swiftRepository as string, fix);
+    }
+
     if (this.isNpm) {
       return this.isTransitive
         ? npmOverridesSnippet(this.coordinate, fix)
@@ -300,6 +343,10 @@ export default class SbomComponentDetailsVulnerabilitiesDetailWrapperRemediation
   get upgradeFileLabel() {
     if (this.isNpm) {
       return 'package.json';
+    }
+
+    if (this.usesSwiftPackageManager) {
+      return 'Package.swift';
     }
 
     if (this.isCocoapods) {

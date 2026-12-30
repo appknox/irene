@@ -2721,6 +2721,7 @@
     "lastSbomAnalysisOn": "Last SCA Analysis On",
     "dependencyType": "依存関係タイプ",
     "latestVersion": "Latest Version",
+    "versionViaSwiftpm": "{version}（Swift Package Manager経由）",
     "parentComponentNotFound": "Parent component not found",
     "pastSbomAnalyses": "Past SCA Analyses",
     "pastSbomAnalysesDescription": "Here you can see all SCA reports related to the {projectName} project.",
@@ -2971,7 +2972,11 @@
         "managerNote": "Use whichever block matches your package manager."
       },
       "cocoapods": {
-        "caution": "If another pod needs a different version, update that pod instead."
+        "caution": "If another pod needs a different version, update that pod instead.",
+        "frozen": "{component}はCocoaPodsでは更新されていません（最終バージョン：{last}）。そのためpodの指定では{version}を取得できません。",
+        "useSwiftpm": "PodfileからこのPodを削除し、Swift Package Managerで追加してください。",
+        "gitTagNote": "Gitタグを指定するpodの記述は、リポジトリにpodspecがまだ含まれている場合にのみ機能します。",
+        "useSwiftpmTransitive": "このPodは{parent}経由で取り込まれています。ライブラリが二重にリンクされないように、{parent}もSwift Package Managerに移行してください。"
       },
       "action": "Upgrade {component} {current}",
       "actionNoCurrent": "Upgrade {component} to",
@@ -2985,9 +2990,16 @@
         "npm": "It is listed in package.json.",
         "cocoapods": "It is listed in your Podfile.",
         "other": "Look for {component} in your package manifest.",
-        "transitive": "You won't find {component} in your build file. It comes in through {parent}."
+        "transitive": "You won't find {component} in your build file. It comes in through {parent}.",
+        "swift": "XcodeプロジェクトのPackage Dependencies、またはPackage.swiftに記載されています。"
       },
-      "upgradeBody": "Change {component} to {version}."
+      "upgradeBody": "Change {component} to {version}.",
+      "swift": {
+        "xcodeTitle": "Xcodeでの手順",
+        "xcodeOpen": "プロジェクトを選択し、Package Dependenciesを開きます。パッケージがない場合は、File > Add Package Dependenciesから上記のURLを指定して追加します。",
+        "xcodeRule": "依存ルールを「Up to Next Major Version」にし、開始バージョンを{version}に設定します。",
+        "xcodeUpdate": "File > Packages > Update to Latest Package Versionsを選択します。"
+      }
     }
   },
   "scan": "診断",

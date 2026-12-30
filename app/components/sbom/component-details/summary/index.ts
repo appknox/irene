@@ -44,6 +44,18 @@ export default class SbomComponentDetailsSummaryComponent extends Component<Sbom
     return semver.lt(latestVersion, version);
   }
 
+  get latestVersionValue() {
+    if (this.isLatestVersionLess) {
+      return '-';
+    }
+
+    const version = this.args.sbomComponent?.cleanLatestVersion;
+
+    return this.args.sbomComponent?.isLatestVersionFromSwiftpm
+      ? this.intl.t('sbomModule.versionViaSwiftpm', { version })
+      : version;
+  }
+
   get isLiscenceAvailable() {
     return (
       this.args.sbomComponent?.licenses &&
@@ -85,9 +97,7 @@ export default class SbomComponentDetailsSummaryComponent extends Component<Sbom
       },
       this.args.sbomComponent?.cleanLatestVersion && {
         label: this.intl.t('sbomModule.latestVersion'),
-        value: this.isLatestVersionLess
-          ? '-'
-          : this.args.sbomComponent?.cleanLatestVersion,
+        value: this.latestVersionValue,
       },
       {
         label: this.intl.t('status'),

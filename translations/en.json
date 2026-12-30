@@ -2721,6 +2721,7 @@
     "lastSbomAnalysisOn": "Last SCA Analysis On",
     "dependencyType": "Dependency Type",
     "latestVersion": "Latest Version",
+    "versionViaSwiftpm": "{version} via Swift Package Manager",
     "parentComponentNotFound": "Parent component not found",
     "pastSbomAnalyses": "Past SCA Analyses",
     "pastSbomAnalysesDescription": "Here you can see all SCA reports related to the {projectName} project.",
@@ -2971,7 +2972,11 @@
         "managerNote": "Use whichever block matches your package manager."
       },
       "cocoapods": {
-        "caution": "If another pod needs a different version, update that pod instead."
+        "caution": "If another pod needs a different version, update that pod instead.",
+        "frozen": "{component} is no longer updated on CocoaPods (last version {last}), so a pod line cannot get {version}.",
+        "useSwiftpm": "Remove the pod from your Podfile and add it with Swift Package Manager.",
+        "gitTagNote": "A pod line that points to the Git tag works only if the repository still ships a podspec.",
+        "useSwiftpmTransitive": "{parent} brings this pod in. Move {parent} to Swift Package Manager too, or the app will link the library twice."
       },
       "action": "Upgrade {component} {current}",
       "actionNoCurrent": "Upgrade {component} to",
@@ -2985,9 +2990,16 @@
         "npm": "It is listed in package.json.",
         "cocoapods": "It is listed in your Podfile.",
         "other": "Look for {component} in your package manifest.",
-        "transitive": "You won't find {component} in your build file. It comes in through {parent}."
+        "transitive": "You won't find {component} in your build file. It comes in through {parent}.",
+        "swift": "It is listed in your Xcode project's Package Dependencies, or in Package.swift."
       },
-      "upgradeBody": "Change {component} to {version}."
+      "upgradeBody": "Change {component} to {version}.",
+      "swift": {
+        "xcodeTitle": "In Xcode",
+        "xcodeOpen": "Select your project and open Package Dependencies. If the package is not listed, add it with File > Add Package Dependencies and the URL above.",
+        "xcodeRule": "Set the dependency rule to \"Up to Next Major Version\" from {version}.",
+        "xcodeUpdate": "Choose File > Packages > Update to Latest Package Versions."
+      }
     }
   },
   "scan": "scan(s)",

@@ -109,7 +109,14 @@
             </AkTypography>
 
             <AkTypography data-test-componentInventory-detailsLatestVersion>
-              {{@component.latestVersion}}
+              {{#if @component.isLatestVersionFromSwiftpm}}
+                {{t
+                  'sbomModule.versionViaSwiftpm'
+                  version=@component.latestVersion
+                }}
+              {{else}}
+                {{@component.latestVersion}}
+              {{/if}}
             </AkTypography>
           </AkStack>
         {{/if}}
